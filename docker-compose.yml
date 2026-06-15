@@ -5,8 +5,10 @@ services:
       POSTGRES_USER: ${DB_USERNAME:-warehouse}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-warehouse}
       POSTGRES_DB: ${DB_NAME:-warehouse}
+    # The DB is reached by the server over the compose network (db:5432).
+    # Expose it on the host only if you set DB_HOST_PORT (avoids clashing with a local Postgres).
     ports:
-      - '5432:5432'
+      - '${DB_HOST_PORT:-5432}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -15,20 +17,21 @@ services:
     env_file: ./server/.env
     environment:
       DB_HOST: db
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:3000}
     depends_on:
       - db
     ports:
-      - '4000:4000'
+      - '${SERVER_HOST_PORT:-4000}:4000'
 
   client:
     build: ./client
     env_file: ./client/.env
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
     depends_on:
       - server
     ports:
-      - '3000:3000'
+      - '${CLIENT_HOST_PORT:-3000}:3000'
 
 volumes:
   pgdata:
