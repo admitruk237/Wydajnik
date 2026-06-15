@@ -13,6 +13,23 @@ pay based on configurable productivity thresholds.
 3. `docker compose up --build`
 4. API: http://localhost:4000 — Client: http://localhost:3000
 
+OAuth is optional: with empty `GOOGLE_*` / `FACEBOOK_*` values the server still
+boots and email/password auth works; the Google/Facebook buttons activate once
+you add real credentials.
+
+### Port overrides
+
+If ports 5432 / 4000 / 3000 are already taken on your machine, override the host
+ports (the containers keep talking to each other internally regardless):
+
+```bash
+DB_HOST_PORT=5433 SERVER_HOST_PORT=4000 CLIENT_HOST_PORT=3001 \
+  CLIENT_URL=http://localhost:3001 docker compose up --build
+# then open the client at http://localhost:3001
+```
+
+`CLIENT_URL` must match the client's host URL so the API's CORS allows it.
+
 ## Local dev (server only)
 
 ```bash
