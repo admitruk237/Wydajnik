@@ -48,3 +48,24 @@ export function Header() {
     </header>
   );
 }
+
+export function Footer() {
+  const t = useTranslations('legal');
+  const tCommon = useTranslations('common');
+
+  return (
+    <footer className="border-t">
+      <div className="container flex h-16 items-center justify-between gap-4 text-sm text-muted-foreground">
+        <span>{tCommon('appName')}</span>
+        <nav className="flex items-center gap-4">
+          <Link href="/privacy" className="hover:underline">
+            {t('privacyTitle')}
+          </Link>
+          <Link href="/terms" className="hover:underline">
+            {t('termsTitle')}
+          </Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}

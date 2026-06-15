@@ -5,7 +5,7 @@ import { hasLocale } from 'next-intl';
 import { routing } from '@/i18n/routing';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AuthProvider } from '@/lib/auth/auth-context';
-import { Header } from '@/components/header';
+import { Header, Footer } from '@/components/header';
 import { Toaster } from '@/components/ui/sonner';
 
 export function generateStaticParams() {
@@ -38,6 +38,7 @@ export default async function LocaleLayout({
         <AuthProvider>
           <Header />
           <main className="container py-6">{children}</main>
+          <Footer />
           <Toaster />
         </AuthProvider>
       </ThemeProvider>
