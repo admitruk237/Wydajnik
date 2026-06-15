@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useRouter } from '@/i18n/navigation';
 
-export default function AuthCallbackPage() {
+function AuthCallbackContent() {
   const t = useTranslations('auth');
   const searchParams = useSearchParams();
   const { setTokensAndLoadUser } = useAuth();
@@ -55,5 +55,13 @@ export default function AuthCallbackPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function AuthCallbackPage() {
+  return (
+    <Suspense fallback={null}>
+      <AuthCallbackContent />
+    </Suspense>
   );
 }

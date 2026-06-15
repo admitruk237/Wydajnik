@@ -23,6 +23,8 @@ services:
   client:
     build: ./client
     env_file: ./client/.env
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
     depends_on:
       - server
     ports:

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { EntryForm, defaultDate } from '@/components/entry-form';
@@ -9,7 +9,7 @@ import { useRouter } from '@/i18n/navigation';
 import { getSettings } from '@/lib/api/settings';
 import type { ProductivityMeasure } from '@/lib/types';
 
-export default function LogPage() {
+function LogPageContent() {
   const t = useTranslations('log');
   const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
@@ -48,5 +48,13 @@ export default function LogPage() {
       <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
       <EntryForm date={date} productivityMeasure={productivityMeasure} />
     </div>
+  );
+}
+
+export default function LogPage() {
+  return (
+    <Suspense fallback={null}>
+      <LogPageContent />
+    </Suspense>
   );
 }
