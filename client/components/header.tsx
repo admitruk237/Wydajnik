@@ -1,0 +1,50 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { useAuth } from '@/lib/auth/auth-context';
+
+export function Header() {
+  const t = useTranslations('nav');
+  const tCommon = useTranslations('common');
+  const { user, signOut } = useAuth();
+
+  return (
+    <header className="border-b">
+      <div className="container flex h-16 items-center justify-between gap-4">
+        <Link href="/" className="text-lg font-bold">
+          {tCommon('appName')}
+        </Link>
+
+        <nav className="flex items-center gap-2">
+          {user && (
+            <>
+              <Button asChild variant="ghost">
+                <Link href="/dashboard">{t('dashboard')}</Link>
+              </Button>
+              <Button asChild variant="ghost">
+                <Link href="/log">{t('log')}</Link>
+              </Button>
+              <Button asChild variant="ghost">
+                <Link href="/profile">{t('profile')}</Link>
+              </Button>
+              <Button variant="ghost" onClick={() => signOut()}>
+                {t('logout')}
+              </Button>
+            </>
+          )}
+          {!user && (
+            <Button asChild variant="ghost">
+              <Link href="/">{t('login')}</Link>
+            </Button>
+          )}
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </nav>
+      </div>
+    </header>
+  );
+}
