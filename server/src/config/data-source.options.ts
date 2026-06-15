@@ -1,0 +1,19 @@
+import { ConfigService } from '@nestjs/config';
+import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { User } from '../users/user.entity';
+import { UserSettings } from '../settings/user-settings.entity';
+import { Threshold } from '../settings/threshold.entity';
+import { DailyEntry } from '../entries/daily-entry.entity';
+
+export const buildDataSourceOptions = (
+  config: ConfigService,
+): TypeOrmModuleOptions => ({
+  type: 'postgres',
+  host: config.get<string>('DB_HOST', 'localhost'),
+  port: parseInt(config.get<string>('DB_PORT', '5432'), 10),
+  username: config.get<string>('DB_USERNAME', 'warehouse'),
+  password: config.get<string>('DB_PASSWORD', 'warehouse'),
+  database: config.get<string>('DB_NAME', 'warehouse'),
+  entities: [User, UserSettings, Threshold, DailyEntry],
+  synchronize: true, // dev only; replace with migrations for prod
+});
