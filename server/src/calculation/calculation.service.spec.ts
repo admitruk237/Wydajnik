@@ -71,3 +71,50 @@ describe('CalculationService.calculateDaily', () => {
     expect(r.basePay).toBeCloseTo(28000); // 28 * 1000 packages
   });
 });
+
+describe('CalculationService.calculateMonthly', () => {
+  const svc = new CalculationService();
+
+  it('recalculates from scratch using combined totals + summed bonuses', () => {
+    const entries = [
+      { totalValue: 1400, hoursWorked: 9, nightHours: 2, housingApplies: true },
+      { totalValue: 1600, hoursWorked: 9, nightHours: 0, housingApplies: false },
+    ];
+    const r = svc.calculateMonthly(entries, perHour);
+    // totals: value 3000, hours 18 -> productivity 166.67 -> level 4 rate 33
+    expect(r.totalValue).toBe(3000);
+    expect(r.totalHours).toBe(18);
+    expect(r.productivity).toBeCloseTo(166.67, 1);
+    expect(r.threshold?.level).toBe(4);
+    expect(r.basePay).toBeCloseTo(594); // 33 * 18
+    expect(r.nightBonus).toBeCloseTo(10); // 5 * 2
+    expect(r.housingBonus).toBeCloseTo(20); // one day
+    expect(r.total).toBeCloseTo(624);
+  });
+
+  it('handles an empty month', () => {
+    const r = svc.calculateMonthly([], perHour);
+    expect(r.total).toBe(0);
+    expect(r.threshold).toBeNull();
+    expect(r.productivity).toBeNull();
+  });
+});
+
+describe('CalculationService.calculateWidgets', () => {
+  const svc = new CalculationService();
+
+  it('computes buffer to current and points needed for next', () => {
+    const entries = [
+      { totalValue: 1400, hoursWorked: 9, nightHours: 0, housingApplies: false },
+      { totalValue: 1600, hoursWorked: 9, nightHours: 0, housingApplies: false },
+    ];
+    const w = svc.calculateWidgets(entries, perHour);
+    // productivity 166.67, current level 4 (min 156), next none -> nulls
+    expect(w.currentThreshold?.level).toBe(4);
+    expect(w.avgDailyHours).toBeCloseTo(9);
+    // buffer = 3000 - 156*18 = 3000 - 2808 = 192
+    expect(w.pointsBuffer).toBeCloseTo(192);
+    expect(w.pointsBufferPerHour).toBeCloseTo(10.67, 1);
+    expect(w.pointsToNext).toBeNull();
+  });
+});
