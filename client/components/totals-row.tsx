@@ -27,6 +27,7 @@ export function TotalsRow({ monthly }: TotalsRowProps) {
       <TableCell>
         <CountUp value={monthly.total} formatter={formatCurrency} />
       </TableCell>
+      <TableCell aria-hidden />
     </TableRow>
   );
 }
