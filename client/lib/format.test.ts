@@ -1,0 +1,39 @@
+import { describe, it, expect } from 'vitest';
+import { formatCurrency, formatNumber, formatHours } from './format';
+
+describe('formatCurrency', () => {
+  it('formats a positive number with two decimals and PLN suffix', () => {
+    expect(formatCurrency(1234.5)).toBe('1234.50 PLN');
+  });
+
+  it('formats zero', () => {
+    expect(formatCurrency(0)).toBe('0.00 PLN');
+  });
+
+  it('rounds to two decimals', () => {
+    expect(formatCurrency(99.999)).toBe('100.00 PLN');
+  });
+
+  it('formats negative numbers', () => {
+    expect(formatCurrency(-5.5)).toBe('-5.50 PLN');
+  });
+});
+
+describe('formatNumber', () => {
+  it('formats with up to two decimals, trimming trailing zeros', () => {
+    expect(formatNumber(155.5)).toBe('155.5');
+    expect(formatNumber(155)).toBe('155');
+    expect(formatNumber(155.55)).toBe('155.55');
+  });
+
+  it('returns a dash for null', () => {
+    expect(formatNumber(null)).toBe('—');
+  });
+});
+
+describe('formatHours', () => {
+  it('formats hours with one decimal', () => {
+    expect(formatHours(8)).toBe('8.0');
+    expect(formatHours(7.25)).toBe('7.3');
+  });
+});
