@@ -4,9 +4,10 @@ import { UserSettings } from './user-settings.entity';
 import { Threshold } from './threshold.entity';
 import { SettingsService } from './settings.service';
 import { SettingsController } from './settings.controller';
+import { UsersModule } from '../users/users.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([UserSettings, Threshold])],
+  imports: [TypeOrmModule.forFeature([UserSettings, Threshold]), UsersModule],
   providers: [SettingsService],
   controllers: [SettingsController],
   exports: [SettingsService],
