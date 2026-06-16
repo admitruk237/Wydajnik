@@ -17,6 +17,7 @@ services:
     env_file: ./server/.env
     environment:
       DB_HOST: db
+      DB_PORT: 5432
       CLIENT_URL: ${CLIENT_URL:-http://localhost:3000}
     depends_on:
       - db
