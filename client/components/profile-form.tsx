@@ -1,8 +1,11 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useForm, useFieldArray } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,14 +17,21 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from '@/components/ui/form';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { DeleteAccountDialog } from '@/components/delete-account-dialog';
 import { getSettings, updateSettings } from '@/lib/api/settings';
+import { requiredNumber, optionalNumber } from '@/lib/validation';
 import type {
   CurrentUser,
   PaymentType,
   ProductivityMeasure,
-  ThresholdDef,
   UpdateSettingsDto,
 } from '@/lib/types';
 
@@ -33,18 +43,100 @@ export function ProfileForm({ user }: ProfileFormProps) {
   const t = useTranslations('profile');
   const tOnboarding = useTranslations('onboarding');
   const tCommon = useTranslations('common');
+  const tv = useTranslations('validation');
 
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
 
-  const [productivityMeasure, setProductivityMeasure] =
-    useState<ProductivityMeasure>('points');
-  const [paymentType, setPaymentType] = useState<PaymentType>('per_hour');
-  const [nightBonusEnabled, setNightBonusEnabled] = useState(false);
-  const [nightBonusRate, setNightBonusRate] = useState('0');
-  const [housingBonusEnabled, setHousingBonusEnabled] = useState(false);
-  const [housingBonusAmount, setHousingBonusAmount] = useState('0');
-  const [thresholds, setThresholds] = useState<ThresholdDef[]>([]);
+  // Schema
+  const thresholdSchema = z
+    .object({
+      level: z.number(),
+      minValue: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+        z.number().min(0, tv('nonNegative')),
+      ),
+      maxValue: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+        z.number().min(0, tv('nonNegative')),
+      ),
+      rate: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+        z.number().min(0, tv('nonNegative')),
+      ),
+    })
+    .refine((d) => (d.maxValue as number) > (d.minValue as number), {
+      message: tv('minLessThanMax'),
+      path: ['maxValue'],
+    });
+
+  const schema = z
+    .object({
+      productivityMeasure: z.enum(['points', 'packages']),
+      paymentType: z.enum(['per_hour', 'per_package']),
+      nightBonusEnabled: z.boolean(),
+      nightBonusRate: optionalNumber({ number: tv('number') }),
+      housingBonusEnabled: z.boolean(),
+      housingBonusAmount: optionalNumber({ number: tv('number') }),
+      thresholds: z.array(thresholdSchema).min(1),
+    })
+    .superRefine((data, ctx) => {
+      if (data.nightBonusEnabled) {
+        if (data.nightBonusRate === undefined || data.nightBonusRate === null) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: tv('required'),
+            path: ['nightBonusRate'],
+          });
+        } else if ((data.nightBonusRate as number) < 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: tv('nonNegative'),
+            path: ['nightBonusRate'],
+          });
+        }
+      }
+      if (data.housingBonusEnabled) {
+        if (data.housingBonusAmount === undefined || data.housingBonusAmount === null) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: tv('required'),
+            path: ['housingBonusAmount'],
+          });
+        } else if ((data.housingBonusAmount as number) < 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: tv('nonNegative'),
+            path: ['housingBonusAmount'],
+          });
+        }
+      }
+    });
+
+  type FormInput = z.input<typeof schema>;
+  type FormOutput = z.output<typeof schema>;
+
+  const form = useForm<FormInput>({
+    mode: 'onBlur',
+    reValidateMode: 'onBlur',
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(schema) as any,
+    defaultValues: {
+      productivityMeasure: 'points',
+      paymentType: 'per_hour',
+      nightBonusEnabled: false,
+      nightBonusRate: '' as unknown as undefined,
+      housingBonusEnabled: false,
+      housingBonusAmount: '' as unknown as undefined,
+      thresholds: [],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: 'thresholds',
+  });
+
+  const productivityMeasure = form.watch('productivityMeasure');
+  const paymentType = form.watch('paymentType');
+  const nightBonusEnabled = form.watch('nightBonusEnabled');
+  const housingBonusEnabled = form.watch('housingBonusEnabled');
 
   useEffect(() => {
     let cancelled = false;
@@ -54,13 +146,20 @@ export function ProfileForm({ user }: ProfileFormProps) {
       try {
         const settings = await getSettings();
         if (cancelled) return;
-        setProductivityMeasure(settings.productivityMeasure);
-        setPaymentType(settings.paymentType);
-        setNightBonusEnabled(settings.nightBonusEnabled);
-        setNightBonusRate(String(settings.nightBonusRate));
-        setHousingBonusEnabled(settings.housingBonusEnabled);
-        setHousingBonusAmount(String(settings.housingBonusAmount));
-        setThresholds(settings.thresholds);
+        form.reset({
+          productivityMeasure: settings.productivityMeasure,
+          paymentType: settings.paymentType,
+          nightBonusEnabled: settings.nightBonusEnabled,
+          nightBonusRate: String(settings.nightBonusRate) as unknown as undefined,
+          housingBonusEnabled: settings.housingBonusEnabled,
+          housingBonusAmount: String(settings.housingBonusAmount) as unknown as undefined,
+          thresholds: settings.thresholds.map((th) => ({
+            level: th.level,
+            minValue: String(th.minValue) as unknown as undefined,
+            maxValue: String(th.maxValue) as unknown as undefined,
+            rate: String(th.rate) as unknown as undefined,
+          })),
+        });
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -70,64 +169,57 @@ export function ProfileForm({ user }: ProfileFormProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  function updateThreshold(
-    index: number,
-    field: keyof ThresholdDef,
-    value: number,
-  ) {
-    setThresholds((prev) =>
-      prev.map((th, i) => (i === index ? { ...th, [field]: value } : th)),
-    );
-  }
+  }, [form]);
 
   function addThreshold() {
-    setThresholds((prev) => {
-      if (prev.length >= 12) return prev;
-      const nextLevel = prev.length + 1;
-      const last = prev[prev.length - 1];
-      return [
-        ...prev,
-        {
-          level: nextLevel,
-          minValue: last ? last.maxValue + 0.01 : 0,
-          maxValue: last ? last.maxValue + 10 : 100,
-          rate: last ? last.rate + 1 : 25,
-        },
-      ];
+    const current = form.getValues('thresholds');
+    if (current.length >= 12) return;
+    const last = current[current.length - 1];
+    const lastMax = last ? Number(last.maxValue) : 0;
+    const lastRate = last ? Number(last.rate) : 25;
+    append({
+      level: current.length + 1,
+      minValue: String(lastMax + 0.01) as unknown as undefined,
+      maxValue: String(lastMax + 10) as unknown as undefined,
+      rate: String(lastRate + 1) as unknown as undefined,
     });
   }
 
   function removeThreshold(index: number) {
-    setThresholds((prev) =>
-      prev
-        .filter((_, i) => i !== index)
-        .map((th, i) => ({ ...th, level: i + 1 })),
-    );
+    remove(index);
+    setTimeout(() => {
+      const updated = form.getValues('thresholds');
+      updated.forEach((_, i) => {
+        form.setValue(`thresholds.${i}.level`, i + 1, { shouldValidate: false });
+      });
+    }, 0);
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function onValid(raw: FormInput) {
+    const data = raw as unknown as FormOutput;
 
     const dto: UpdateSettingsDto = {
-      productivityMeasure,
-      paymentType,
-      nightBonusEnabled,
-      nightBonusRate: Number(nightBonusRate) || 0,
-      housingBonusEnabled,
-      housingBonusAmount: Number(housingBonusAmount) || 0,
-      thresholds,
+      productivityMeasure: data.productivityMeasure as ProductivityMeasure,
+      paymentType: data.paymentType as PaymentType,
+      nightBonusEnabled: data.nightBonusEnabled,
+      nightBonusRate: data.nightBonusEnabled ? (data.nightBonusRate ?? 0) : 0,
+      housingBonusEnabled: data.housingBonusEnabled,
+      housingBonusAmount: data.housingBonusEnabled
+        ? (data.housingBonusAmount ?? 0)
+        : 0,
+      thresholds: data.thresholds.map((th, i) => ({
+        level: i + 1,
+        minValue: th.minValue,
+        maxValue: th.maxValue,
+        rate: th.rate,
+      })),
     };
 
-    setSaving(true);
     try {
       await updateSettings(dto);
       toast.success(t('saveSuccess'));
     } catch {
       toast.error(t('saveError'));
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -172,189 +264,258 @@ export function ProfileForm({ user }: ProfileFormProps) {
         </CardContent>
       </Card>
 
-      <form onSubmit={handleSubmit}>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('settingsSection')}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label>{t('measureLabel')}</Label>
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant={
-                    productivityMeasure === 'points' ? 'default' : 'outline'
-                  }
-                  onClick={() => setProductivityMeasure('points')}
-                >
-                  {tOnboarding('measurePoints')}
-                </Button>
-                <Button
-                  type="button"
-                  variant={
-                    productivityMeasure === 'packages' ? 'default' : 'outline'
-                  }
-                  onClick={() => setProductivityMeasure('packages')}
-                >
-                  {tOnboarding('measurePackages')}
-                </Button>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label>{t('paymentLabel')}</Label>
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant={paymentType === 'per_hour' ? 'default' : 'outline'}
-                  onClick={() => setPaymentType('per_hour')}
-                >
-                  {tOnboarding('paymentPerHour')}
-                </Button>
-                <Button
-                  type="button"
-                  variant={
-                    paymentType === 'per_package' ? 'default' : 'outline'
-                  }
-                  onClick={() => setPaymentType('per_package')}
-                >
-                  {tOnboarding('paymentPerPackage')}
-                </Button>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="night-bonus-enabled">
-                  {t('nightBonusLabel')}
-                </Label>
-                <Switch
-                  id="night-bonus-enabled"
-                  checked={nightBonusEnabled}
-                  onCheckedChange={setNightBonusEnabled}
-                />
-              </div>
-              {nightBonusEnabled && (
-                <div className="space-y-2">
-                  <Label htmlFor="night-bonus-rate">
-                    {t('nightBonusRateLabel')}
-                  </Label>
-                  <Input
-                    id="night-bonus-rate"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={nightBonusRate}
-                    onChange={(e) => setNightBonusRate(e.target.value)}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="housing-bonus-enabled">
-                  {t('housingBonusLabel')}
-                </Label>
-                <Switch
-                  id="housing-bonus-enabled"
-                  checked={housingBonusEnabled}
-                  onCheckedChange={setHousingBonusEnabled}
-                />
-              </div>
-              {housingBonusEnabled && (
-                <div className="space-y-2">
-                  <Label htmlFor="housing-bonus-amount">
-                    {t('housingBonusAmountLabel')}
-                  </Label>
-                  <Input
-                    id="housing-bonus-amount"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={housingBonusAmount}
-                    onChange={(e) => setHousingBonusAmount(e.target.value)}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              <Label>{t('thresholdsSection')}</Label>
-              <div className="grid grid-cols-[auto_1fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground">
-                <span>{tOnboarding('thresholdLevel')}</span>
-                <span>{tOnboarding('thresholdMin')}</span>
-                <span>{tOnboarding('thresholdMax')}</span>
-                <span>{tOnboarding('thresholdRate')}</span>
-                <span />
-              </div>
-              {thresholds.map((th, index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-[auto_1fr_1fr_1fr_auto] items-center gap-2"
-                >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-muted text-sm font-medium">
-                    {th.level}
-                  </span>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    value={th.minValue}
-                    onChange={(e) =>
-                      updateThreshold(index, 'minValue', Number(e.target.value))
-                    }
-                  />
-                  <Input
-                    type="number"
-                    step="0.01"
-                    value={th.maxValue}
-                    onChange={(e) =>
-                      updateThreshold(index, 'maxValue', Number(e.target.value))
-                    }
-                  />
-                  <Input
-                    type="number"
-                    step="0.01"
-                    value={th.rate}
-                    onChange={(e) =>
-                      updateThreshold(index, 'rate', Number(e.target.value))
-                    }
-                  />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onValid)}>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('settingsSection')}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label>{t('measureLabel')}</Label>
+                <div className="flex gap-3">
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeThreshold(index)}
-                    disabled={thresholds.length <= 1}
+                    variant={productivityMeasure === 'points' ? 'default' : 'outline'}
+                    onClick={() =>
+                      form.setValue('productivityMeasure', 'points', {
+                        shouldValidate: false,
+                      })
+                    }
                   >
-                    {tCommon('delete')}
+                    {tOnboarding('measurePoints')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={
+                      productivityMeasure === 'packages' ? 'default' : 'outline'
+                    }
+                    onClick={() =>
+                      form.setValue('productivityMeasure', 'packages', {
+                        shouldValidate: false,
+                      })
+                    }
+                  >
+                    {tOnboarding('measurePackages')}
                   </Button>
                 </div>
-              ))}
-              {thresholds.length < 12 ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={addThreshold}
-                >
-                  {tOnboarding('addThreshold')}
-                </Button>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  {tOnboarding('maxThresholdsReached')}
-                </p>
-              )}
-            </div>
-          </CardContent>
-          <CardContent className="border-t pt-4">
-            <Button type="submit" disabled={saving}>
-              {t('saveButton')}
-            </Button>
-          </CardContent>
-        </Card>
-      </form>
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('paymentLabel')}</Label>
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant={paymentType === 'per_hour' ? 'default' : 'outline'}
+                    onClick={() =>
+                      form.setValue('paymentType', 'per_hour', {
+                        shouldValidate: false,
+                      })
+                    }
+                  >
+                    {tOnboarding('paymentPerHour')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={paymentType === 'per_package' ? 'default' : 'outline'}
+                    onClick={() =>
+                      form.setValue('paymentType', 'per_package', {
+                        shouldValidate: false,
+                      })
+                    }
+                  >
+                    {tOnboarding('paymentPerPackage')}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="night-bonus-enabled">{t('nightBonusLabel')}</Label>
+                  <Switch
+                    id="night-bonus-enabled"
+                    checked={nightBonusEnabled}
+                    onCheckedChange={(v) =>
+                      form.setValue('nightBonusEnabled', v, {
+                        shouldValidate: false,
+                      })
+                    }
+                  />
+                </div>
+                {nightBonusEnabled && (
+                  <FormField
+                    control={form.control}
+                    name="nightBonusRate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <Label htmlFor="night-bonus-rate">
+                          {t('nightBonusRateLabel')}
+                        </Label>
+                        <FormControl>
+                          <Input
+                            id="night-bonus-rate"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            {...field}
+                            value={(field.value as string | undefined) ?? ''}
+                            onChange={(e) => field.onChange(e.target.value)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="housing-bonus-enabled">
+                    {t('housingBonusLabel')}
+                  </Label>
+                  <Switch
+                    id="housing-bonus-enabled"
+                    checked={housingBonusEnabled}
+                    onCheckedChange={(v) =>
+                      form.setValue('housingBonusEnabled', v, {
+                        shouldValidate: false,
+                      })
+                    }
+                  />
+                </div>
+                {housingBonusEnabled && (
+                  <FormField
+                    control={form.control}
+                    name="housingBonusAmount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <Label htmlFor="housing-bonus-amount">
+                          {t('housingBonusAmountLabel')}
+                        </Label>
+                        <FormControl>
+                          <Input
+                            id="housing-bonus-amount"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            {...field}
+                            value={(field.value as string | undefined) ?? ''}
+                            onChange={(e) => field.onChange(e.target.value)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <Label>{t('thresholdsSection')}</Label>
+                <div className="grid grid-cols-[auto_1fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground">
+                  <span>{tOnboarding('thresholdLevel')}</span>
+                  <span>{tOnboarding('thresholdMin')}</span>
+                  <span>{tOnboarding('thresholdMax')}</span>
+                  <span>{tOnboarding('thresholdRate')}</span>
+                  <span />
+                </div>
+                {fields.map((field, index) => (
+                  <div key={field.id} className="space-y-1">
+                    <div className="grid grid-cols-[auto_1fr_1fr_1fr_auto] items-start gap-2">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-muted text-sm font-medium">
+                        {index + 1}
+                      </span>
+                      <FormField
+                        control={form.control}
+                        name={`thresholds.${index}.minValue`}
+                        render={({ field: f }) => (
+                          <FormItem className="space-y-0">
+                            <FormControl>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                {...f}
+                                value={(f.value as string | undefined) ?? ''}
+                                onChange={(e) => f.onChange(e.target.value)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`thresholds.${index}.maxValue`}
+                        render={({ field: f }) => (
+                          <FormItem className="space-y-0">
+                            <FormControl>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                {...f}
+                                value={(f.value as string | undefined) ?? ''}
+                                onChange={(e) => f.onChange(e.target.value)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`thresholds.${index}.rate`}
+                        render={({ field: f }) => (
+                          <FormItem className="space-y-0">
+                            <FormControl>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                {...f}
+                                value={(f.value as string | undefined) ?? ''}
+                                onChange={(e) => f.onChange(e.target.value)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeThreshold(index)}
+                        disabled={fields.length <= 1}
+                      >
+                        {tCommon('delete')}
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                {fields.length < 12 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={addThreshold}
+                  >
+                    {tOnboarding('addThreshold')}
+                  </Button>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {tOnboarding('maxThresholdsReached')}
+                  </p>
+                )}
+              </div>
+            </CardContent>
+            <CardContent className="border-t pt-4">
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {t('saveButton')}
+              </Button>
+            </CardContent>
+          </Card>
+        </form>
+      </Form>
 
       <Card>
         <CardHeader>
