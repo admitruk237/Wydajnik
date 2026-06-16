@@ -3,17 +3,25 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { OAuthButtons } from '@/components/oauth-buttons';
 import { useAuth } from '@/lib/auth/auth-context';
 import { login, register } from '@/lib/api/auth';
@@ -21,15 +29,13 @@ import { useRouter } from '@/i18n/navigation';
 
 export default function LandingPage() {
   const t = useTranslations('landing');
+  const tv = useTranslations('validation');
   const { user, loading, setTokensAndLoadUser } = useAuth();
   const router = useRouter();
 
   const [tab, setTab] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [registerError, setRegisterError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && user) {
@@ -37,37 +43,58 @@ export default function LandingPage() {
     }
   }, [loading, user, router]);
 
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSubmitting(true);
+  // ── Login form ──────────────────────────────────────────────────────────────
+  const loginSchema = z.object({
+    email: z.string().email(tv('email')),
+    password: z.string().min(1, tv('required')),
+  });
+  type LoginValues = z.infer<typeof loginSchema>;
+
+  const loginForm = useForm<LoginValues>({
+    mode: 'onBlur',
+    reValidateMode: 'onBlur',
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  async function handleLogin(data: LoginValues) {
+    setLoginError(null);
     try {
-      const tokens = await login({ email, password });
+      const tokens = await login({ email: data.email, password: data.password });
       const me = await setTokensAndLoadUser(tokens);
       router.replace(me.onboardingCompleted ? '/dashboard' : '/onboarding');
     } catch {
-      setError(t('loginError'));
-    } finally {
-      setSubmitting(false);
+      setLoginError(t('loginError'));
     }
   }
 
-  async function handleRegister(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSubmitting(true);
+  // ── Register form ───────────────────────────────────────────────────────────
+  const registerSchema = z.object({
+    email: z.string().email(tv('email')),
+    password: z.string().min(8, tv('passwordMin')),
+    displayName: z.string().optional(),
+  });
+  type RegisterValues = z.infer<typeof registerSchema>;
+
+  const registerForm = useForm<RegisterValues>({
+    mode: 'onBlur',
+    reValidateMode: 'onBlur',
+    resolver: zodResolver(registerSchema),
+    defaultValues: { email: '', password: '', displayName: '' },
+  });
+
+  async function handleRegister(data: RegisterValues) {
+    setRegisterError(null);
     try {
       const tokens = await register({
-        email,
-        password,
-        displayName: displayName || undefined,
+        email: data.email,
+        password: data.password,
+        displayName: data.displayName || undefined,
       });
       const me = await setTokensAndLoadUser(tokens);
       router.replace(me.onboardingCompleted ? '/dashboard' : '/onboarding');
     } catch {
-      setError(t('registerError'));
-    } finally {
-      setSubmitting(false);
+      setRegisterError(t('registerError'));
     }
   }
 
@@ -92,75 +119,108 @@ export default function LandingPage() {
             </TabsList>
 
             <TabsContent value="login">
-              <form onSubmit={handleLogin} className="mt-4 space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="login-email">{t('email')}</Label>
-                  <Input
-                    id="login-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+              <Form {...loginForm}>
+                <form
+                  onSubmit={loginForm.handleSubmit(handleLogin)}
+                  className="mt-4 space-y-4"
+                >
+                  <FormField
+                    control={loginForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('email')}</FormLabel>
+                        <FormControl>
+                          <Input type="email" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="login-password">{t('password')}</Label>
-                  <Input
-                    id="login-password"
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                  <FormField
+                    control={loginForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('password')}</FormLabel>
+                        <FormControl>
+                          <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                {error && (
-                  <p className="text-sm text-destructive">{error}</p>
-                )}
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  {t('loginButton')}
-                </Button>
-              </form>
+                  {loginError && (
+                    <p className="text-sm text-destructive">{loginError}</p>
+                  )}
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={loginForm.formState.isSubmitting}
+                  >
+                    {t('loginButton')}
+                  </Button>
+                </form>
+              </Form>
             </TabsContent>
 
             <TabsContent value="register">
-              <form onSubmit={handleRegister} className="mt-4 space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="register-email">{t('email')}</Label>
-                  <Input
-                    id="register-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+              <Form {...registerForm}>
+                <form
+                  onSubmit={registerForm.handleSubmit(handleRegister)}
+                  className="mt-4 space-y-4"
+                >
+                  <FormField
+                    control={registerForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('email')}</FormLabel>
+                        <FormControl>
+                          <Input type="email" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="register-password">{t('password')}</Label>
-                  <Input
-                    id="register-password"
-                    type="password"
-                    required
-                    minLength={8}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                  <FormField
+                    control={registerForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('password')}</FormLabel>
+                        <FormControl>
+                          <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="register-name">{t('displayName')}</Label>
-                  <Input
-                    id="register-name"
-                    type="text"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
+                  <FormField
+                    control={registerForm.control}
+                    name="displayName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('displayName')}</FormLabel>
+                        <FormControl>
+                          <Input type="text" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                {error && (
-                  <p className="text-sm text-destructive">{error}</p>
-                )}
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  {t('registerButton')}
-                </Button>
-              </form>
+                  {registerError && (
+                    <p className="text-sm text-destructive">{registerError}</p>
+                  )}
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={registerForm.formState.isSubmitting}
+                  >
+                    {t('registerButton')}
+                  </Button>
+                </form>
+              </Form>
             </TabsContent>
           </Tabs>
         </CardHeader>

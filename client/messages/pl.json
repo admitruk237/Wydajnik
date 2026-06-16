@@ -142,6 +142,16 @@
     "deleteConfirmDescription": "Wszystkie Twoje dane (wpisy, ustawienia, progi) zostaną trwale usunięte. Tej operacji nie można odwrócić.",
     "deleteConfirmButton": "Tak, usuń na zawsze"
   },
+  "validation": {
+    "required": "To pole jest wymagane",
+    "number": "Musi być liczbą",
+    "email": "Podaj prawidłowy adres e-mail",
+    "passwordMin": "Hasło musi mieć co najmniej 8 znaków",
+    "min": "Wartość jest za mała",
+    "positive": "Musi być większe od zera",
+    "nonNegative": "Musi być zero lub więcej",
+    "minLessThanMax": "Minimum musi być mniejsze od maksimum"
+  },
   "legal": {
     "privacyTitle": "Polityka prywatności",
     "termsTitle": "Warunki korzystania",

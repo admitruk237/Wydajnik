@@ -142,6 +142,16 @@
     "deleteConfirmDescription": "Toate datele tale (înregistrări, setări, praguri) vor fi șterse definitiv. Această acțiune nu poate fi anulată.",
     "deleteConfirmButton": "Da, șterge definitiv"
   },
+  "validation": {
+    "required": "Acest câmp este obligatoriu",
+    "number": "Trebuie să fie un număr",
+    "email": "Introdu o adresă de e-mail validă",
+    "passwordMin": "Parola trebuie să aibă cel puțin 8 caractere",
+    "min": "Valoarea este prea mică",
+    "positive": "Trebuie să fie mai mare decât zero",
+    "nonNegative": "Trebuie să fie zero sau mai mult",
+    "minLessThanMax": "Minimul trebuie să fie mai mic decât maximul"
+  },
   "legal": {
     "privacyTitle": "Politica de confidențialitate",
     "termsTitle": "Termeni de utilizare",

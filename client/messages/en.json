@@ -142,6 +142,16 @@
     "deleteConfirmDescription": "All your data (entries, settings, thresholds) will be permanently deleted. This action cannot be undone.",
     "deleteConfirmButton": "Yes, delete permanently"
   },
+  "validation": {
+    "required": "This field is required",
+    "number": "Must be a number",
+    "email": "Enter a valid email address",
+    "passwordMin": "Password must be at least 8 characters",
+    "min": "Value is too small",
+    "positive": "Must be greater than zero",
+    "nonNegative": "Must be zero or greater",
+    "minLessThanMax": "Minimum must be less than maximum"
+  },
   "legal": {
     "privacyTitle": "Privacy Policy",
     "termsTitle": "Terms of Use",
