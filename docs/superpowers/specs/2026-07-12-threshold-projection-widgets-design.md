@@ -18,7 +18,9 @@
    скільки з них можна не працювати і залишитись на поточному порозі, яка
    мінімальна видайність потрібна на решту робочих годин інакше, і — якщо це
    реалістично (≤300 пунктів/год) — скільки пунктів і яка видайність/год
-   потрібні, щоб закрити наступний поріг.
+   потрібні, щоб закрити наступний поріг, а також **скільки PLN базової
+   оплати за місяць це дало б** (за ставкою наступного порогу, якщо його
+   дійсно закрити).
 
 Поле `estimatedUnitsToNext` (застаріла метрика "пунктів_до_наступного ÷
 середньогодин", яку ніде більше не використовують) прибирається — його
@@ -61,6 +63,14 @@
   `видайність_потрібна × решта_робочих_годин`.
   Показувати цей блок **лише якщо** `видайність_потрібна <= 300` (реалістична
   межа пунктів/год — константа `REALISTIC_MAX_RATE_PER_HOUR`).
+- **Потенційний заробіток при досягненні наступного порогу** (лише коли блок
+  "піднажми" показується, тобто досяжно): базова оплата за весь місяць за
+  ставкою наступного порогу, спроєктована на прогнозовані підсумкові
+  пункти/години:
+  - `per_hour`: `наступна_ставка × (totalHours + решта_робочих_годин)`
+  - `per_package`: `наступна_ставка × (totalValue + загальна_кількість_пунктів_на_піднажми)`
+  Це лише базова оплата (без нічного/житлового бонусу) за ставкою нового
+  порогу — так само, як існуючий `basePay` у `calculateMonthly`.
 - Якщо `avgDailyHours` невідомий (немає записів за місяць) або робочих днів
   не лишилось — прогнозні поля повертають `null` / секція не рендериться.
 - Якщо `currentThreshold.minValue <= 0` (найнижчий поріг від нуля) — "запас у
@@ -75,6 +85,7 @@ export interface WidgetData {
   currentThreshold: ThresholdDef | null;
   nextThreshold: ThresholdDef | null;   // НОВЕ — потрібне на клієнті для рівня/ставки/мінімуму наступного порогу
   productivity: number | null;           // НОВЕ — точна видайність (totalValue / totalHours)
+  paymentType: PaymentType;              // НОВЕ — потрібне клієнту для проєкції потенційного заробітку
   avgDailyHours: number | null;
   pointsBuffer: number | null;
   pointsBufferPerHour: number | null;
@@ -83,10 +94,13 @@ export interface WidgetData {
 }
 ```
 
-`CalculationService.calculateWidgets`: додати `productivity` й `nextThreshold`
-в обидва `return` (ранній вихід при `totalHours <= 0` і звичайний), прибрати
-обчислення `estimatedUnitsToNext`. Решта методу (пошук `current`/`next`,
-`pointsBuffer`, `pointsBufferPerHour`, `pointsToNext`) — без змін.
+`CalculationService.calculateWidgets`: додати `productivity`, `nextThreshold`
+й `settings.paymentType` в обидва `return` (ранній вихід при `totalHours <= 0`
+і звичайний), прибрати обчислення `estimatedUnitsToNext`. Решта методу (пошук
+`current`/`next`, `pointsBuffer`, `pointsBufferPerHour`, `pointsToNext`) —
+без змін. `totalHours`/`totalValue` клієнту брати не звідси, а з уже наявного
+`MonthResponse.monthly` (`totalHours`, `totalValue`) — нове поле для них у
+`WidgetData` не потрібне.
 
 ## 5. Клієнтські утиліти
 
@@ -134,19 +148,33 @@ export function calculateStayOnThreshold(
   remainingWorkingDays: number,
 ): StayOnThresholdProjection;
 
+export interface PushToNextInput {
+  nextThreshold: ThresholdSummary | null;
+  pointsToNext: number | null;
+  avgDailyHours: number | null;
+  remainingWorkingDays: number;
+  paymentType: 'per_hour' | 'per_package';
+  totalHours: number;   // from MonthResponse.monthly.totalHours
+  totalValue: number;   // from MonthResponse.monthly.totalValue
+}
+
 export interface PushToNextProjection {
   achievable: boolean;
   totalPointsNeeded: number | null;
   requiredRatePerHour: number | null;
+  /** PLN base pay projected for the whole month at the next threshold's
+   *  rate, assuming the required pace is hit — null when not achievable. */
+  potentialMonthlyEarnings: number | null;
 }
 
 export function calculatePushToNext(
-  nextThreshold: ThresholdSummary | null,
-  pointsToNext: number | null,
-  avgDailyHours: number | null,
-  remainingWorkingDays: number,
+  input: PushToNextInput,
 ): PushToNextProjection;
 ```
+
+Parameters are bundled into one input object (rather than positional args)
+because this function now takes 7 values — positional args at that count
+are error-prone to call correctly.
 
 ## 6. Клієнтський UI
 
@@ -165,14 +193,17 @@ export function calculatePushToNext(
   "можна не працювати {restableDays} дн." + "мінімальна видайність на решту:
   {minSustainableRate}".
 - Якщо `pushToNext.achievable` — блок "Піднажми!" з
-  `totalPointsNeeded`/`requiredRatePerHour`. Інакше блок не рендериться
-  (немає `next` порогу або нереалістично).
+  `totalPointsNeeded`/`requiredRatePerHour`/`potentialMonthlyEarnings`
+  (форматується через `formatCurrency`). Інакше блок не рендериться (немає
+  `next` порогу або нереалістично).
 
 `client/app/[locale]/dashboard/page.tsx`:
 - `showBufferWidgets` тепер на `isInLastThreeDaysOfMonth` замість
   `isInLastSevenDaysOfMonth`.
-- `EMPTY_WIDGETS` — додати `nextThreshold: null, productivity: null`,
-  прибрати `estimatedUnitsToNext`.
+- `EMPTY_WIDGETS` — додати `nextThreshold: null, productivity: null,
+  paymentType: 'per_hour'` (значення не використовується, доки є записи;
+  плейсхолдер лише для типу до першого реального завантаження), прибрати
+  `estimatedUnitsToNext`.
 
 ## 7. i18n (`uk`, `en`, `pl`, `ro`)
 
@@ -183,16 +214,17 @@ export function calculatePushToNext(
 відпочивати до кінця місяця"), `canRestDays` ("Можна не працювати:
 {days} дн."), `minSustainableRate` ("Мінімальна видайність на решту:
 {value}"), `pushToNextTitle` ("Піднажми!"), `pushToNextPoints` ("Треба
-закрити: {points} пунктів"), `pushToNextRate` ("{rate} пунктів/год").
-Прибрати `estimatedUnitsToNext`. У `common` додати `minutes` ("хв") поряд з
-існуючим `hours` ("год") для `formatHoursMinutes`.
+закрити: {points} пунктів"), `pushToNextRate` ("{rate} пунктів/год"),
+`pushToNextEarnings` ("Заробиш за місяць: {amount}"). Прибрати
+`estimatedUnitsToNext`. У `common` додати `minutes` ("хв") поряд з існуючим
+`hours` ("год") для `formatHoursMinutes`.
 
 ## 8. Поза межами цієї зміни
 
 - Державні свята й персональні вихідні працівника (явно відкладено).
-- Зміна на `per_package` тип оплати не впливає на цю логіку — вона вже і так
-  побудована навколо `totalValue`/`totalHours`/`productivity`, незалежних від
-  `paymentType`.
-- Історичні (застарілі) записи в БД не мігруються — це суто нове поле
+- Потенційний заробіток рахується лише як базова оплата за ставкою (без
+  проєкції нічного/житлового бонусу на решту місяця) — узгоджується з тим, що
+  й "пункти"/"видайність" по всьому цьому фічесеті не враховують бонуси.
+- Історичні (застарілі) записи в БД не мігруються — це суто нові поля
   відповіді API, зворотної несумісності немає (клієнт і сервер деплояться
   разом).
