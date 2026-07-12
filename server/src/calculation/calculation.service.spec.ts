@@ -112,18 +112,44 @@ describe('CalculationService.calculateMonthly', () => {
 describe('CalculationService.calculateWidgets', () => {
   const svc = new CalculationService();
 
-  it('computes buffer to current and points needed for next', () => {
+  it('computes buffer to current, productivity, and paymentType with no next threshold at the top bracket', () => {
     const entries = [
       { totalValue: 1400, hoursWorked: 9, nightHours: 0 },
       { totalValue: 1600, hoursWorked: 9, nightHours: 0 },
     ];
     const w = svc.calculateWidgets(entries, perHour);
-    // productivity 166.67, current level 4 (min 156), next none -> nulls
+    // productivity 166.67, current level 4 (min 156, top bracket) -> no next
     expect(w.currentThreshold?.level).toBe(4);
+    expect(w.nextThreshold).toBeNull();
+    expect(w.productivity).toBeCloseTo(166.67, 1);
+    expect(w.paymentType).toBe('per_hour');
     expect(w.avgDailyHours).toBeCloseTo(9);
     // buffer = 3000 - 156*18 = 3000 - 2808 = 192
     expect(w.pointsBuffer).toBeCloseTo(192);
     expect(w.pointsBufferPerHour).toBeCloseTo(10.67, 1);
+    expect(w.pointsToNext).toBeNull();
+  });
+
+  it('returns the next threshold when below the top bracket', () => {
+    const entries = [{ totalValue: 1200, hoursWorked: 10, nightHours: 0 }];
+    const w = svc.calculateWidgets(entries, perHour);
+    // productivity 120 -> level 2 (100-145.99, rate 28); next = level 3 (min 146)
+    expect(w.currentThreshold?.level).toBe(2);
+    expect(w.productivity).toBeCloseTo(120);
+    expect(w.nextThreshold?.level).toBe(3);
+    expect(w.nextThreshold?.minValue).toBe(146);
+    // pointsToNext = 146*10 - 1200 = 260
+    expect(w.pointsToNext).toBeCloseTo(260);
+  });
+
+  it('still returns paymentType and nulls when there are no hours worked', () => {
+    const w = svc.calculateWidgets([], perHour);
+    expect(w.currentThreshold).toBeNull();
+    expect(w.nextThreshold).toBeNull();
+    expect(w.productivity).toBeNull();
+    expect(w.paymentType).toBe('per_hour');
+    expect(w.avgDailyHours).toBeNull();
+    expect(w.pointsBuffer).toBeNull();
     expect(w.pointsToNext).toBeNull();
   });
 });

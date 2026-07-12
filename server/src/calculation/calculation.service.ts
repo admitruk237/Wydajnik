@@ -133,11 +133,13 @@ export class CalculationService {
     if (totalHours <= 0) {
       return {
         currentThreshold: null,
+        nextThreshold: null,
+        productivity: null,
+        paymentType: settings.paymentType,
         avgDailyHours,
         pointsBuffer: null,
         pointsBufferPerHour: null,
         pointsToNext: null,
-        estimatedUnitsToNext: null,
       };
     }
 
@@ -159,22 +161,19 @@ export class CalculationService {
       : sorted[0] ?? null;
 
     let pointsToNext: number | null = null;
-    let estimatedUnitsToNext: number | null = null;
     if (next) {
       pointsToNext = this.round(next.minValue * totalHours - totalValue);
-      estimatedUnitsToNext =
-        avgDailyHours && avgDailyHours > 0
-          ? this.round(pointsToNext / avgDailyHours)
-          : null;
     }
 
     return {
       currentThreshold: current,
+      nextThreshold: next,
+      productivity: this.round(productivity),
+      paymentType: settings.paymentType,
       avgDailyHours: avgDailyHours ? this.round(avgDailyHours) : null,
       pointsBuffer,
       pointsBufferPerHour,
       pointsToNext,
-      estimatedUnitsToNext,
     };
   }
 }
