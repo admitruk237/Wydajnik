@@ -32,6 +32,7 @@ import type {
 } from '@/lib/types';
 import { updateSettings, completeOnboarding } from '@/lib/api/settings';
 import { useRouter } from '@/i18n/navigation';
+import { useAuth } from '@/lib/auth/auth-context';
 
 const TOTAL_STEPS = 5;
 
@@ -40,6 +41,7 @@ export function OnboardingWizard() {
   const tCommon = useTranslations('common');
   const tv = useTranslations('validation');
   const router = useRouter();
+  const { refreshUser } = useAuth();
 
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -196,6 +198,7 @@ export function OnboardingWizard() {
       };
       await updateSettings(dto);
       await completeOnboarding();
+      await refreshUser();
       router.replace('/dashboard');
     } finally {
       setSubmitting(false);
