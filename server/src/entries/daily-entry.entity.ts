@@ -25,14 +25,17 @@ export class DailyEntry {
   @Column({ type: 'numeric', transformer: NumericTransformer })
   totalValue: number;
 
+  @Column({ type: 'time' })
+  startTime: string;
+
+  @Column({ type: 'time' })
+  endTime: string;
+
   @Column({ type: 'numeric', transformer: NumericTransformer })
   hoursWorked: number;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
   nightHours: number;
-
-  @Column({ default: false })
-  housingApplies: boolean;
 
   @CreateDateColumn()
   createdAt: Date;
