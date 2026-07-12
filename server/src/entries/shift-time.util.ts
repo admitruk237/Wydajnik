@@ -15,6 +15,9 @@ function parseTimeToMinutes(time: string): number {
 
 function nightOverlapMinutes(startMin: number, shiftEndMin: number): number {
   let total = 0;
+  // Offsets -1/0/1 cover every night window a shift could possibly touch: computeShift
+  // guarantees a duration strictly under 24h (equal-time guard + modulo-24h formula),
+  // so the shift interval can never reach a fourth window instance.
   for (const dayOffset of [-1, 0, 1]) {
     const windowStart = NIGHT_START_MIN + dayOffset * 24 * 60;
     const windowEnd = NIGHT_END_MIN + dayOffset * 24 * 60;

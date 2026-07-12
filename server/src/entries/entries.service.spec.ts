@@ -20,8 +20,8 @@ describe('EntriesService.getMonth', () => {
 
   const repo = {
     find: jest.fn().mockResolvedValue([
-      { id: 'e1', date: '2026-06-01', totalValue: 1400, hoursWorked: 9, nightHours: 2, startTime: '20:00', endTime: '05:00' },
-      { id: 'e2', date: '2026-06-02', totalValue: 1600, hoursWorked: 9, nightHours: 0, startTime: '08:00', endTime: '17:00' },
+      { id: 'e1', date: '2026-06-01', totalValue: 1400, hoursWorked: 9, nightHours: 2, startTime: '20:00:00', endTime: '05:00:00' },
+      { id: 'e2', date: '2026-06-02', totalValue: 1600, hoursWorked: 9, nightHours: 0, startTime: '08:00:00', endTime: '17:00:00' },
     ]),
   } as any;
 
@@ -36,6 +36,15 @@ describe('EntriesService.getMonth', () => {
     expect(result.days[0].endTime).toBe('05:00');
     expect(result.monthly.threshold?.level).toBe(3);
     expect(result.widgets.currentThreshold?.level).toBe(3);
+  });
+
+  it('strips seconds from Postgres time columns (HH:MM:SS -> HH:mm)', async () => {
+    const svc = new EntriesService(repo, calc, settingsService);
+    const result = await svc.getMonth('u1', '2026-06');
+    expect(result.days[0].startTime).toBe('20:00');
+    expect(result.days[0].endTime).toBe('05:00');
+    expect(result.days[1].startTime).toBe('08:00');
+    expect(result.days[1].endTime).toBe('17:00');
   });
 });
 

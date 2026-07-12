@@ -33,7 +33,6 @@ const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
   const t = useTranslations('log');
-  const tCommon = useTranslations('common');
   const tv = useTranslations('validation');
   const router = useRouter();
 
