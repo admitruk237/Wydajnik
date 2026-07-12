@@ -39,20 +39,20 @@ describe('CalculationService.calculateDaily', () => {
 
   it('computes productivity, threshold, and per-hour earnings with bonuses', () => {
     const r = svc.calculateDaily(
-      { totalValue: 1400, hoursWorked: 9, nightHours: 2, housingApplies: true },
+      { totalValue: 1400, hoursWorked: 9, nightHours: 2 },
       perHour,
     );
     expect(r.productivity).toBeCloseTo(155.555, 2);
     expect(r.threshold?.level).toBe(3);
     expect(r.basePay).toBeCloseTo(270); // 30 * 9
     expect(r.nightBonus).toBeCloseTo(10); // 5 * 2
-    expect(r.housingBonus).toBeCloseTo(20);
+    expect(r.housingBonus).toBeCloseTo(20); // account-level toggle, no per-day flag
     expect(r.total).toBeCloseTo(300);
   });
 
   it('returns null productivity when hours are zero', () => {
     const r = svc.calculateDaily(
-      { totalValue: 100, hoursWorked: 0, nightHours: 0, housingApplies: false },
+      { totalValue: 100, hoursWorked: 0, nightHours: 0 },
       perHour,
     );
     expect(r.productivity).toBeNull();
@@ -63,12 +63,21 @@ describe('CalculationService.calculateDaily', () => {
   it('pays per package when paymentType is per_package', () => {
     const perPackage: CalcSettings = { ...perHour, paymentType: 'per_package' };
     const r = svc.calculateDaily(
-      { totalValue: 1000, hoursWorked: 8, nightHours: 0, housingApplies: false },
+      { totalValue: 1000, hoursWorked: 8, nightHours: 0 },
       perPackage,
     );
     // 1000/8 = 125 -> level 2 (rate 28)
     expect(r.threshold?.level).toBe(2);
     expect(r.basePay).toBeCloseTo(28000); // 28 * 1000 packages
+  });
+
+  it('pays no housing bonus when the account-level toggle is off', () => {
+    const noHousing: CalcSettings = { ...perHour, housingBonusEnabled: false };
+    const r = svc.calculateDaily(
+      { totalValue: 1400, hoursWorked: 9, nightHours: 2 },
+      noHousing,
+    );
+    expect(r.housingBonus).toBe(0);
   });
 });
 
@@ -77,8 +86,8 @@ describe('CalculationService.calculateMonthly', () => {
 
   it('recalculates from scratch using combined totals + summed bonuses', () => {
     const entries = [
-      { totalValue: 1400, hoursWorked: 9, nightHours: 2, housingApplies: true },
-      { totalValue: 1600, hoursWorked: 9, nightHours: 0, housingApplies: false },
+      { totalValue: 1400, hoursWorked: 9, nightHours: 2 },
+      { totalValue: 1600, hoursWorked: 9, nightHours: 0 },
     ];
     const r = svc.calculateMonthly(entries, perHour);
     // totals: value 3000, hours 18 -> productivity 166.67 -> level 4 rate 33
@@ -88,8 +97,8 @@ describe('CalculationService.calculateMonthly', () => {
     expect(r.threshold?.level).toBe(4);
     expect(r.basePay).toBeCloseTo(594); // 33 * 18
     expect(r.nightBonus).toBeCloseTo(10); // 5 * 2
-    expect(r.housingBonus).toBeCloseTo(20); // one day
-    expect(r.total).toBeCloseTo(624);
+    expect(r.housingBonus).toBeCloseTo(40); // both days count now (2 * 20)
+    expect(r.total).toBeCloseTo(644);
   });
 
   it('handles an empty month', () => {
@@ -105,8 +114,8 @@ describe('CalculationService.calculateWidgets', () => {
 
   it('computes buffer to current and points needed for next', () => {
     const entries = [
-      { totalValue: 1400, hoursWorked: 9, nightHours: 0, housingApplies: false },
-      { totalValue: 1600, hoursWorked: 9, nightHours: 0, housingApplies: false },
+      { totalValue: 1400, hoursWorked: 9, nightHours: 0 },
+      { totalValue: 1600, hoursWorked: 9, nightHours: 0 },
     ];
     const w = svc.calculateWidgets(entries, perHour);
     // productivity 166.67, current level 4 (min 156), next none -> nulls

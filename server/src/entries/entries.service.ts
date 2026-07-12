@@ -6,6 +6,7 @@ import { CalculationService } from '../calculation/calculation.service';
 import { SettingsService } from '../settings/settings.service';
 import { UpsertEntryDto } from './dto/upsert-entry.dto';
 import { CalcSettings, DailyInput } from '../calculation/calculation.types';
+import { computeShift } from './shift-time.util';
 
 @Injectable()
 export class EntriesService {
@@ -37,7 +38,6 @@ export class EntriesService {
       totalValue: Number(e.totalValue),
       hoursWorked: Number(e.hoursWorked),
       nightHours: Number(e.nightHours),
-      housingApplies: e.housingApplies,
     };
   }
 
@@ -64,7 +64,8 @@ export class EntriesService {
         totalValue: Number(row.totalValue),
         hoursWorked: Number(row.hoursWorked),
         nightHours: Number(row.nightHours),
-        housingApplies: row.housingApplies,
+        startTime: row.startTime.slice(0, 5),
+        endTime: row.endTime.slice(0, 5),
         result: this.calc.calculateDaily(this.toInput(row), settings),
       })),
       monthly: this.calc.calculateMonthly(inputs, settings),
@@ -73,6 +74,11 @@ export class EntriesService {
   }
 
   async upsert(userId: string, dto: UpsertEntryDto) {
+    const { hoursWorked, nightHours } = computeShift(
+      dto.startTime,
+      dto.endTime,
+    );
+
     const existing = await this.entries.findOne({
       where: { user: { id: userId }, date: dto.date },
     });
@@ -80,9 +86,10 @@ export class EntriesService {
       existing ??
       this.entries.create({ user: { id: userId } as any, date: dto.date });
     entity.totalValue = dto.totalValue;
-    entity.hoursWorked = dto.hoursWorked;
-    entity.nightHours = dto.nightHours ?? 0;
-    entity.housingApplies = dto.housingApplies ?? false;
+    entity.startTime = dto.startTime;
+    entity.endTime = dto.endTime;
+    entity.hoursWorked = hoursWorked;
+    entity.nightHours = nightHours;
     return this.entries.save(entity);
   }
 

@@ -9,7 +9,6 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Form,
@@ -21,7 +20,7 @@ import {
 } from '@/components/ui/form';
 import { getMonth, upsertEntry } from '@/lib/api/entries';
 import { currentMonthString } from '@/lib/month';
-import { requiredNumber, optionalNumber } from '@/lib/validation';
+import { requiredNumber } from '@/lib/validation';
 import type { ProductivityMeasure } from '@/lib/types';
 import { useRouter } from '@/i18n/navigation';
 
@@ -30,23 +29,26 @@ interface EntryFormProps {
   productivityMeasure: ProductivityMeasure;
 }
 
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
   const t = useTranslations('log');
-  const tCommon = useTranslations('common');
   const tv = useTranslations('validation');
   const router = useRouter();
 
-  const schema = z.object({
-    date: z.string().min(1, tv('required')),
-    totalValue: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-      z.number().min(0, tv('nonNegative')),
-    ),
-    hoursWorked: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-      z.number().positive(tv('positive')),
-    ),
-    nightHours: optionalNumber({ number: tv('number') }),
-    housingApplies: z.boolean(),
-  });
+  const schema = z
+    .object({
+      date: z.string().min(1, tv('required')),
+      totalValue: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+        z.number().min(0, tv('nonNegative')),
+      ),
+      startTime: z.string().regex(TIME_PATTERN, tv('required')),
+      endTime: z.string().regex(TIME_PATTERN, tv('required')),
+    })
+    .refine((d) => d.startTime !== d.endTime, {
+      message: tv('minLessThanMax'),
+      path: ['endTime'],
+    });
 
   // Use the INPUT type (strings for number fields) so RHF fields hold raw input values
   type FormInput = z.input<typeof schema>;
@@ -61,9 +63,8 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
     defaultValues: {
       date,
       totalValue: '' as unknown as undefined,
-      hoursWorked: '' as unknown as undefined,
-      nightHours: '' as unknown as undefined,
-      housingApplies: false,
+      startTime: '',
+      endTime: '',
     },
   });
 
@@ -81,17 +82,15 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
           form.reset({
             date,
             totalValue: String(existing.totalValue) as unknown as undefined,
-            hoursWorked: String(existing.hoursWorked) as unknown as undefined,
-            nightHours: String(existing.nightHours) as unknown as undefined,
-            housingApplies: existing.housingApplies,
+            startTime: existing.startTime,
+            endTime: existing.endTime,
           });
         } else {
           form.reset({
             date,
             totalValue: '' as unknown as undefined,
-            hoursWorked: '' as unknown as undefined,
-            nightHours: '' as unknown as undefined,
-            housingApplies: false,
+            startTime: '',
+            endTime: '',
           });
         }
       } catch {
@@ -118,9 +117,8 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
     const dto = {
       date,
       totalValue: data.totalValue,
-      hoursWorked: data.hoursWorked,
-      nightHours: data.nightHours ?? 0,
-      housingApplies: data.housingApplies,
+      startTime: data.startTime,
+      endTime: data.endTime,
     };
 
     // Optimistic toast
@@ -180,21 +178,12 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
 
             <FormField
               control={form.control}
-              name="hoursWorked"
+              name="startTime"
               render={({ field }) => (
                 <FormItem className="space-y-1">
-                  <FormLabel>{t('hoursWorked')}</FormLabel>
+                  <FormLabel>{t('startTime')}</FormLabel>
                   <FormControl>
-                    <Input
-                      id="hoursWorked"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.1"
-                      min="0"
-                      {...field}
-                      value={(field.value as string | undefined) ?? ''}
-                      onChange={(e) => field.onChange(e.target.value)}
-                    />
+                    <Input id="startTime" type="time" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -203,40 +192,14 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
 
             <FormField
               control={form.control}
-              name="nightHours"
+              name="endTime"
               render={({ field }) => (
                 <FormItem className="space-y-1">
-                  <FormLabel>{t('nightHours')}</FormLabel>
+                  <FormLabel>{t('endTime')}</FormLabel>
                   <FormControl>
-                    <Input
-                      id="nightHours"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.1"
-                      min="0"
-                      {...field}
-                      value={(field.value as string | undefined) ?? ''}
-                      onChange={(e) => field.onChange(e.target.value)}
-                    />
+                    <Input id="endTime" type="time" {...field} />
                   </FormControl>
                   <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="housingApplies"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center gap-2 space-y-0">
-                  <FormControl>
-                    <Checkbox
-                      id="housingApplies"
-                      checked={field.value}
-                      onCheckedChange={(checked) => field.onChange(checked === true)}
-                    />
-                  </FormControl>
-                  <FormLabel className="!mt-0">{t('housingApplies')}</FormLabel>
                 </FormItem>
               )}
             />

@@ -32,7 +32,7 @@ export class CalculationService {
   }
 
   calculateDaily(input: DailyInput, settings: CalcSettings): DailyResult {
-    const { totalValue, hoursWorked, nightHours, housingApplies } = input;
+    const { totalValue, hoursWorked, nightHours } = input;
 
     if (!hoursWorked || hoursWorked <= 0) {
       return {
@@ -58,10 +58,9 @@ export class CalculationService {
       ? settings.nightBonusRate * nightHours
       : 0;
 
-    const housingBonus =
-      settings.housingBonusEnabled && housingApplies
-        ? settings.housingBonusAmount
-        : 0;
+    const housingBonus = settings.housingBonusEnabled
+      ? settings.housingBonusAmount
+      : 0;
 
     return {
       productivity,
@@ -85,8 +84,7 @@ export class CalculationService {
       ? settings.nightBonusRate * totalNightHours
       : 0;
     const housingBonus = settings.housingBonusEnabled
-      ? entries.filter((e) => e.housingApplies).length *
-        settings.housingBonusAmount
+      ? entries.length * settings.housingBonusAmount
       : 0;
 
     if (totalHours <= 0) {

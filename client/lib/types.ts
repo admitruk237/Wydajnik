@@ -72,7 +72,8 @@ export interface DailyEntryRow {
   totalValue: number;
   hoursWorked: number;
   nightHours: number;
-  housingApplies: boolean;
+  startTime: string;
+  endTime: string;
   result: DailyResult;
 }
 
@@ -85,7 +86,6 @@ export interface MonthResponse {
 export interface UpsertEntryDto {
   date: string;
   totalValue: number;
-  hoursWorked: number;
-  nightHours?: number;
-  housingApplies?: boolean;
+  startTime: string;
+  endTime: string;
 }

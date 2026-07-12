@@ -21,7 +21,6 @@ export interface DailyInput {
   totalValue: number;
   hoursWorked: number;
   nightHours: number;
-  housingApplies: boolean;
 }
 
 export interface DailyResult {
