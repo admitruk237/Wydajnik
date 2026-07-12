@@ -45,9 +45,6 @@ export function Header() {
               >
                 <Link href="/profile">{t('profile')}</Link>
               </Button>
-              <Button variant="ghost" onClick={() => signOut()}>
-                {t('logout')}
-              </Button>
             </>
           )}
           {!user && (
@@ -57,6 +54,9 @@ export function Header() {
           )}
           <LanguageSwitcher />
           <ThemeToggle />
+             <Button variant="default" onClick={() => signOut()}>
+                {t('logout')}
+              </Button>
         </nav>
       </div>
     </header>
