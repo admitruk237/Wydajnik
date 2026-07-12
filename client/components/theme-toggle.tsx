@@ -12,14 +12,14 @@ export function ThemeToggle() {
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {
-    return <Button variant="ghost" size="icon" aria-hidden="true" />;
+    return <Button variant="secondary" size="icon" aria-hidden="true" />;
   }
 
   const isDark = theme === 'dark';
 
   return (
     <Button
-      variant="ghost"
+      variant="secondary"
       size="icon"
       aria-label="Toggle theme"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
