@@ -1,16 +1,18 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useAuth } from '@/lib/auth/auth-context';
+import { cn } from '@/lib/utils';
 
 export function Header() {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
   const { user, signOut } = useAuth();
+  const pathname = usePathname();
 
   return (
     <header className="border-b">
@@ -22,13 +24,25 @@ export function Header() {
         <nav className="flex items-center gap-2">
           {user && (
             <>
-              <Button asChild variant="ghost">
+              <Button
+                asChild
+                variant="ghost"
+                className={cn(pathname === '/dashboard' && 'bg-accent text-accent-foreground')}
+              >
                 <Link href="/dashboard">{t('dashboard')}</Link>
               </Button>
-              <Button asChild variant="ghost">
+              <Button
+                asChild
+                variant="ghost"
+                className={cn(pathname === '/log' && 'bg-accent text-accent-foreground')}
+              >
                 <Link href="/log">{t('log')}</Link>
               </Button>
-              <Button asChild variant="ghost">
+              <Button
+                asChild
+                variant="ghost"
+                className={cn(pathname === '/profile' && 'bg-accent text-accent-foreground')}
+              >
                 <Link href="/profile">{t('profile')}</Link>
               </Button>
               <Button variant="ghost" onClick={() => signOut()}>
