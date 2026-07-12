@@ -31,6 +31,12 @@ interface EntryFormProps {
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+function formatTimeInput(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
 export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
   const t = useTranslations('log');
   const tv = useTranslations('validation');
@@ -183,7 +189,15 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
                 <FormItem className="space-y-1">
                   <FormLabel>{t('startTime')}</FormLabel>
                   <FormControl>
-                    <Input id="startTime" type="time" {...field} />
+                    <Input
+                      id="startTime"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="17:00"
+                      maxLength={5}
+                      {...field}
+                      onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -197,7 +211,15 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
                 <FormItem className="space-y-1">
                   <FormLabel>{t('endTime')}</FormLabel>
                   <FormControl>
-                    <Input id="endTime" type="time" {...field} />
+                    <Input
+                      id="endTime"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="03:00"
+                      maxLength={5}
+                      {...field}
+                      onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
