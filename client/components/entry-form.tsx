@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -22,6 +23,7 @@ import { getMonth, upsertEntry } from '@/lib/api/entries';
 import { currentMonthString } from '@/lib/month';
 import { requiredNumber, optionalNumber } from '@/lib/validation';
 import type { ProductivityMeasure } from '@/lib/types';
+import { useRouter } from '@/i18n/navigation';
 
 interface EntryFormProps {
   date: string;
@@ -32,6 +34,7 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
   const t = useTranslations('log');
   const tCommon = useTranslations('common');
   const tv = useTranslations('validation');
+  const router = useRouter();
 
   const schema = z.object({
     date: z.string().min(1, tv('required')),
@@ -139,8 +142,17 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
         <Form {...form}>
           <form className="flex flex-col gap-4" onSubmit={form.handleSubmit(onValid)}>
             <div className="space-y-1">
-              <FormLabel>{t('date')}</FormLabel>
-              <Input id="date" type="date" value={date} disabled />
+              <Label htmlFor="date">{t('date')}</Label>
+              <Input
+                id="date"
+                type="date"
+                value={date}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    router.replace(`/log?date=${e.target.value}`);
+                  }
+                }}
+              />
             </div>
 
             <FormField
