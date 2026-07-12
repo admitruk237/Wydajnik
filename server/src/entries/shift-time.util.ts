@@ -13,6 +13,18 @@ function parseTimeToMinutes(time: string): number {
   return hours * 60 + minutes;
 }
 
+function nightOverlapMinutes(startMin: number, shiftEndMin: number): number {
+  let total = 0;
+  for (const dayOffset of [-1, 0, 1]) {
+    const windowStart = NIGHT_START_MIN + dayOffset * 24 * 60;
+    const windowEnd = NIGHT_END_MIN + dayOffset * 24 * 60;
+    const overlapStart = Math.max(startMin, windowStart);
+    const overlapEnd = Math.min(shiftEndMin, windowEnd);
+    total += Math.max(0, overlapEnd - overlapStart);
+  }
+  return total;
+}
+
 export function computeShift(startTime: string, endTime: string): ShiftResult {
   const startMin = parseTimeToMinutes(startTime);
   const endMin = parseTimeToMinutes(endTime);
@@ -27,9 +39,7 @@ export function computeShift(startTime: string, endTime: string): ShiftResult {
     endMin > startMin ? endMin - startMin : endMin - startMin + 24 * 60;
   const shiftEndMin = startMin + durationMin;
 
-  const overlapStart = Math.max(startMin, NIGHT_START_MIN);
-  const overlapEnd = Math.min(shiftEndMin, NIGHT_END_MIN);
-  const nightMin = Math.max(0, overlapEnd - overlapStart);
+  const nightMin = nightOverlapMinutes(startMin, shiftEndMin);
 
   return {
     hoursWorked: durationMin / 60,

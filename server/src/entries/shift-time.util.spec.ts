@@ -35,4 +35,22 @@ describe('computeShift', () => {
   it('throws when start and end time are equal', () => {
     expect(() => computeShift('08:00', '08:00')).toThrow(BadRequestException);
   });
+
+  it('counts night hours correctly for a shift starting after midnight, entirely inside the window (01:00 -> 04:00)', () => {
+    const r = computeShift('01:00', '04:00');
+    expect(r.hoursWorked).toBe(3);
+    expect(r.nightHours).toBe(3);
+  });
+
+  it('counts night hours correctly for a shift starting after midnight and ending after the window (03:00 -> 07:00)', () => {
+    const r = computeShift('03:00', '07:00');
+    expect(r.hoursWorked).toBe(4);
+    expect(r.nightHours).toBe(3);
+  });
+
+  it('counts night hours correctly for a shift fully inside the post-midnight window (02:00 -> 06:00)', () => {
+    const r = computeShift('02:00', '06:00');
+    expect(r.hoursWorked).toBe(4);
+    expect(r.nightHours).toBe(4);
+  });
 });
