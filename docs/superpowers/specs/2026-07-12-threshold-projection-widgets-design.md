@@ -113,9 +113,14 @@ export interface WidgetData {
   дублювати математику дня місяця.
 
 `client/lib/format.ts` — додати:
-- `formatHoursMinutes(hours: number): string` — форматує дробові години як
-  `"6 год 54 хв"` (ціла частина — години, залишок × 60 округлено — хвилини;
-  округлення до 60 хв переносить у +1 годину).
+- `splitHoursMinutes(hours: number): { hours: number; minutes: number }` —
+  розкладає дробові години на цілі години й хвилини (округлення до 60 хв
+  переносить у +1 годину). **Не** повертає готовий рядок і не містить
+  локалізованого тексту — `lib/format.ts` не має доступу до `next-intl`, а
+  застосунок має 4 локалі (uk/en/pl/ro). Компонент сам збирає рядок через
+  `t('common.hours')`/`t('common.minutes')`, напр.
+  `` `${parts.hours} ${tCommon('hours')} ${parts.minutes} ${tCommon('minutes')}` ``
+  → "6 год 54 хв" в uk, "6 h 54 min" в en тощо.
 
 `client/lib/projection.ts` (новий файл) — чисті функції без побічних ефектів,
 що інкапсулюють формули з розділу 3:
@@ -182,7 +187,8 @@ are error-prone to call correctly.
 - ставка поточного порогу (`currentThreshold.rate`) з підписом
 - точна видайність (`widgets.productivity`, `formatNumber`)
 - запас: пункти (`pointsBuffer`), пункти/год (`pointsBufferPerHour`), години
-  (`calculateStayOnThreshold(...).restableHours` через `formatHoursMinutes`)
+  (`calculateStayOnThreshold(...).restableHours` розкладені через
+  `splitHoursMinutes` і зібрані в рядок з `tCommon('hours')`/`tCommon('minutes')`)
 
 `client/components/buffer-widget.tsx` — переробити вміст (назва файлу й
 експортована назва компонента лишаються, щоб не чіпати імпорт у
