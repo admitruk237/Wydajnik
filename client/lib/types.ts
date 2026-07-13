@@ -59,11 +59,13 @@ export interface MonthlySummary {
 
 export interface WidgetData {
   currentThreshold: ThresholdDef | null;
+  nextThreshold: ThresholdDef | null;
+  productivity: number | null;
+  paymentType: PaymentType;
   avgDailyHours: number | null;
   pointsBuffer: number | null;
   pointsBufferPerHour: number | null;
   pointsToNext: number | null;
-  estimatedUnitsToNext: number | null;
 }
 
 export interface DailyEntryRow {
