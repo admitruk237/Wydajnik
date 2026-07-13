@@ -46,8 +46,8 @@ describe('CalculationService.calculateDaily', () => {
     expect(r.threshold?.level).toBe(3);
     expect(r.basePay).toBeCloseTo(270); // 30 * 9
     expect(r.nightBonus).toBeCloseTo(10); // 5 * 2
-    expect(r.housingBonus).toBeCloseTo(20); // account-level toggle, no per-day flag
-    expect(r.total).toBeCloseTo(300);
+    expect(r.housingBonus).toBeCloseTo(180); // 20 * 9 hours worked
+    expect(r.total).toBeCloseTo(460);
   });
 
   it('returns null productivity when hours are zero', () => {
@@ -97,8 +97,8 @@ describe('CalculationService.calculateMonthly', () => {
     expect(r.threshold?.level).toBe(4);
     expect(r.basePay).toBeCloseTo(594); // 33 * 18
     expect(r.nightBonus).toBeCloseTo(10); // 5 * 2
-    expect(r.housingBonus).toBeCloseTo(40); // both days count now (2 * 20)
-    expect(r.total).toBeCloseTo(644);
+    expect(r.housingBonus).toBeCloseTo(360); // 20 * 18 total hours
+    expect(r.total).toBeCloseTo(964);
   });
 
   it('handles an empty month', () => {

@@ -59,7 +59,7 @@ export class CalculationService {
       : 0;
 
     const housingBonus = settings.housingBonusEnabled
-      ? settings.housingBonusAmount
+      ? settings.housingBonusAmount * hoursWorked
       : 0;
 
     return {
@@ -84,7 +84,7 @@ export class CalculationService {
       ? settings.nightBonusRate * totalNightHours
       : 0;
     const housingBonus = settings.housingBonusEnabled
-      ? entries.length * settings.housingBonusAmount
+      ? settings.housingBonusAmount * totalHours
       : 0;
 
     if (totalHours <= 0) {
