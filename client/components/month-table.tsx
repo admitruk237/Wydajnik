@@ -12,16 +12,17 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { TotalsRow } from '@/components/totals-row';
-import { formatCurrency, formatHours, formatNumber } from '@/lib/format';
-import type { DailyEntryRow, MonthlySummary } from '@/lib/types';
-import { Link } from '@/i18n/navigation';
+import { formatAmount, formatHours, formatNumber } from '@/lib/format';
+import type { DailyEntryRow, MonthlySummary, UserSettings } from '@/lib/types';
 
 interface MonthTableProps {
   days: DailyEntryRow[];
   monthly: MonthlySummary;
+  settings: UserSettings;
+  onEdit: (date: string) => void;
 }
 
-export function MonthTable({ days, monthly }: MonthTableProps) {
+export function MonthTable({ days, monthly, settings, onEdit }: MonthTableProps) {
   const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');
 
@@ -30,13 +31,20 @@ export function MonthTable({ days, monthly }: MonthTableProps) {
   }
 
   return (
-    <Table>
+    <Table className="whitespace-nowrap">
       <TableHeader>
         <TableRow>
           <TableHead>{t('tableDate')}</TableHead>
           <TableHead>{t('tablePoints')}</TableHead>
+          <TableHead>{t('tableProductivity')}</TableHead>
           <TableHead>{t('tableThreshold')}</TableHead>
-          <TableHead>{t('tableNightHours')}</TableHead>
+          <TableHead>{t('tableHours')}</TableHead>
+          {settings.nightBonusEnabled && (
+            <TableHead>{t('tableNightHours')}</TableHead>
+          )}
+          {settings.housingBonusEnabled && (
+            <TableHead>{t('tableHousing')}</TableHead>
+          )}
           <TableHead>{t('tableEarnings')}</TableHead>
           <TableHead className="sr-only">{t('editEntry')}</TableHead>
         </TableRow>
@@ -52,23 +60,30 @@ export function MonthTable({ days, monthly }: MonthTableProps) {
           >
             <TableCell>{day.date}</TableCell>
             <TableCell>{formatNumber(day.totalValue)}</TableCell>
+            <TableCell>{formatNumber(day.result.productivity)}</TableCell>
             <TableCell>
               {day.result.threshold
                 ? `${tCommon('level')} ${day.result.threshold.level}`
                 : t('noThreshold')}
             </TableCell>
-            <TableCell>{formatHours(day.nightHours)}</TableCell>
-            <TableCell>{formatCurrency(day.result.total)}</TableCell>
+            <TableCell>{formatHours(day.hoursWorked)}</TableCell>
+            {settings.nightBonusEnabled && (
+              <TableCell>
+                {formatHours(day.nightHours)} ({formatAmount(day.result.nightBonus)})
+              </TableCell>
+            )}
+            {settings.housingBonusEnabled && (
+              <TableCell>{formatAmount(day.result.housingBonus)}</TableCell>
+            )}
+            <TableCell>{formatAmount(day.result.total)}</TableCell>
             <TableCell className="text-right">
-              <Button asChild variant="ghost" size="sm">
-                <Link href={{ pathname: '/log', query: { date: day.date } }}>
-                  {t('editEntry')}
-                </Link>
+              <Button variant="ghost" size="sm" onClick={() => onEdit(day.date)}>
+                {t('editEntry')}
               </Button>
             </TableCell>
           </motion.tr>
         ))}
-        <TotalsRow monthly={monthly} />
+        <TotalsRow monthly={monthly} settings={settings} />
       </TableBody>
     </Table>
   );

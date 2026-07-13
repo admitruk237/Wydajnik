@@ -1,16 +1,24 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { formatHours, formatNumber, splitHoursMinutes } from '@/lib/format';
-import { calculateStayOnThreshold } from '@/lib/projection';
-import type { WidgetData } from '@/lib/types';
+import { calculateStayOnThreshold, calculatePushToNext } from '@/lib/projection';
+import type { MonthlySummary, UserSettings, WidgetData } from '@/lib/types';
 
 interface ThresholdWidgetProps {
   widgets: WidgetData;
+  settings: UserSettings;
+  monthly: MonthlySummary;
+  remainingWorkingDays: number;
 }
 
-export function ThresholdWidget({ widgets }: ThresholdWidgetProps) {
+export function ThresholdWidget({
+  widgets,
+  settings,
+  monthly,
+  remainingWorkingDays,
+}: ThresholdWidgetProps) {
   const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');
 
@@ -23,50 +31,90 @@ export function ThresholdWidget({ widgets }: ThresholdWidgetProps) {
   const restable =
     restableHours !== null ? splitHoursMinutes(restableHours) : null;
 
+  const push = calculatePushToNext({
+    nextThreshold: widgets.nextThreshold,
+    pointsToNext: widgets.pointsToNext,
+    avgDailyHours: widgets.avgDailyHours,
+    remainingWorkingDays,
+    paymentType: widgets.paymentType,
+    totalHours: monthly.totalHours,
+    totalValue: monthly.totalValue,
+  });
+
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {t('currentThreshold')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-1">
-        {widgets.currentThreshold ? (
-          <>
-            <p className="text-2xl font-bold">
-              {t('currentThresholdLevel', {
-                value: widgets.currentThreshold.minValue,
-                level: widgets.currentThreshold.level,
-              })}
-            </p>
+      <CardContent className="space-y-4 pt-6">
+        <p className="text-2xl font-bold">
+          {widgets.currentThreshold
+            ? `${t('exactProductivity')}: ${formatNumber(widgets.productivity)}`
+            : t('noThreshold')}
+        </p>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1">
+            {widgets.currentThreshold && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  {t('currentThresholdLevel', {
+                    value: widgets.currentThreshold.minValue,
+                    level: widgets.currentThreshold.level,
+                  })}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t('currentRate')}: {formatNumber(widgets.currentThreshold.rate)} PLN
+                </p>
+                {settings.nightBonusEnabled && (
+                  <p className="text-sm text-muted-foreground">
+                    {t('nightBonusRate')}: {formatNumber(settings.nightBonusRate)} PLN
+                  </p>
+                )}
+                {settings.housingBonusEnabled && (
+                  <p className="text-sm text-muted-foreground">
+                    {t('housingBonusAmount')}: {formatNumber(settings.housingBonusAmount)} PLN
+                  </p>
+                )}
+                <p className="text-sm text-muted-foreground">
+                  {t('pointsBuffer')}: {formatNumber(widgets.pointsBuffer)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t('pointsBufferPerHour')}:{' '}
+                  {formatNumber(widgets.pointsBufferPerHour)}
+                </p>
+                {restable && (
+                  <p className="text-sm text-muted-foreground">
+                    {t('pointsBufferHours')}: {restable.hours}{' '}
+                    {tCommon('hours')} {restable.minutes} {tCommon('minutes')}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="space-y-1">
             <p className="text-sm text-muted-foreground">
-              {t('currentRate')}: {formatNumber(widgets.currentThreshold.rate)}
+              {t('remainingWorkingDays')}: {remainingWorkingDays}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {t('exactProductivity')}: {formatNumber(widgets.productivity)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {t('pointsBuffer')}: {formatNumber(widgets.pointsBuffer)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {t('pointsBufferPerHour')}:{' '}
-              {formatNumber(widgets.pointsBufferPerHour)}
-            </p>
-            {restable && (
+            {widgets.avgDailyHours !== null && (
               <p className="text-sm text-muted-foreground">
-                {t('pointsBufferHours')}: {restable.hours}{' '}
-                {tCommon('hours')} {restable.minutes} {tCommon('minutes')}
+                {t('avgDailyHours')}: {formatHours(widgets.avgDailyHours)}
               </p>
             )}
-          </>
-        ) : (
-          <p className="text-2xl font-bold">{t('noThreshold')}</p>
-        )}
-        {widgets.avgDailyHours !== null && (
-          <p className="text-sm text-muted-foreground">
-            {t('avgDailyHours')}: {formatHours(widgets.avgDailyHours)}
-          </p>
-        )}
+            {push.achievable && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  {t('pushToNextRateDetailed', {
+                    rate: formatNumber(push.requiredRatePerHour),
+                  })}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t('pushToNextPointsDetailed', {
+                    points: formatNumber(push.totalPointsNeeded),
+                  })}
+                </p>
+              </>
+            )}
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

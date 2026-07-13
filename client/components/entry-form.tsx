@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
@@ -9,7 +9,6 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Form,
   FormControl,
@@ -22,11 +21,11 @@ import { getMonth, upsertEntry } from '@/lib/api/entries';
 import { currentMonthString } from '@/lib/month';
 import { requiredNumber } from '@/lib/validation';
 import type { ProductivityMeasure } from '@/lib/types';
-import { useRouter } from '@/i18n/navigation';
 
 interface EntryFormProps {
-  date: string;
+  initialDate: string;
   productivityMeasure: ProductivityMeasure;
+  onSaved: () => void;
 }
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -37,10 +36,10 @@ function formatTimeInput(raw: string): string {
   return `${digits.slice(0, 2)}:${digits.slice(2)}`;
 }
 
-export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
+export function EntryForm({ initialDate, productivityMeasure, onSaved }: EntryFormProps) {
   const t = useTranslations('log');
   const tv = useTranslations('validation');
-  const router = useRouter();
+  const [date, setDate] = useState(initialDate);
 
   const schema = z
     .object({
@@ -132,107 +131,101 @@ export function EntryForm({ date, productivityMeasure }: EntryFormProps) {
 
     try {
       await upsertEntry(dto);
+      onSaved();
     } catch {
       toast.error(t('saveError'));
     }
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('title')}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form className="flex flex-col gap-4" onSubmit={form.handleSubmit(onValid)}>
-            <div className="space-y-1">
-              <Label htmlFor="date">{t('date')}</Label>
-              <Input
-                id="date"
-                type="date"
-                value={date}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    router.replace(`/log?date=${e.target.value}`);
-                  }
-                }}
-              />
-            </div>
+    <Form {...form}>
+      <form className="flex flex-col gap-4" onSubmit={form.handleSubmit(onValid)}>
+        <div className="space-y-1">
+          <Label htmlFor="date">{t('date')}</Label>
+          <Input
+            id="date"
+            type="date"
+            value={date}
+            onChange={(e) => {
+              if (e.target.value) {
+                setDate(e.target.value);
+              }
+            }}
+          />
+        </div>
 
-            <FormField
-              control={form.control}
-              name="totalValue"
-              render={({ field }) => (
-                <FormItem className="space-y-1">
-                  <FormLabel>{totalValueLabel}</FormLabel>
-                  <FormControl>
-                    <Input
-                      id="totalValue"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      min="0"
-                      {...field}
-                      value={(field.value as string | undefined) ?? ''}
-                      onChange={(e) => field.onChange(e.target.value)}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        <FormField
+          control={form.control}
+          name="totalValue"
+          render={({ field }) => (
+            <FormItem className="space-y-1">
+              <FormLabel>{totalValueLabel}</FormLabel>
+              <FormControl>
+                <Input
+                  id="totalValue"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min="0"
+                  {...field}
+                  value={(field.value as string | undefined) ?? ''}
+                  onChange={(e) => field.onChange(e.target.value)}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-            <FormField
-              control={form.control}
-              name="startTime"
-              render={({ field }) => (
-                <FormItem className="space-y-1">
-                  <FormLabel>{t('startTime')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      id="startTime"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="17:00"
-                      maxLength={5}
-                      {...field}
-                      onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        <FormField
+          control={form.control}
+          name="startTime"
+          render={({ field }) => (
+            <FormItem className="space-y-1">
+              <FormLabel>{t('startTime')}</FormLabel>
+              <FormControl>
+                <Input
+                  id="startTime"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="17:00"
+                  maxLength={5}
+                  {...field}
+                  onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-            <FormField
-              control={form.control}
-              name="endTime"
-              render={({ field }) => (
-                <FormItem className="space-y-1">
-                  <FormLabel>{t('endTime')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      id="endTime"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="03:00"
-                      maxLength={5}
-                      {...field}
-                      onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        <FormField
+          control={form.control}
+          name="endTime"
+          render={({ field }) => (
+            <FormItem className="space-y-1">
+              <FormLabel>{t('endTime')}</FormLabel>
+              <FormControl>
+                <Input
+                  id="endTime"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="03:00"
+                  maxLength={5}
+                  {...field}
+                  onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {t('saveButton')}
-            </Button>
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          {t('saveButton')}
+        </Button>
+      </form>
+    </Form>
   );
 }
 

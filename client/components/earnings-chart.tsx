@@ -1,21 +1,22 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import {
-  Bar,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
   ChartConfig,
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import type { DailyEntryRow } from '@/lib/types';
 
 interface EarningsChartProps {
@@ -28,11 +29,11 @@ export function EarningsChart({ days }: EarningsChartProps) {
   const chartConfig: ChartConfig = {
     earnings: {
       label: t('chartEarnings'),
-      color: 'hsl(var(--primary))',
+      color: 'var(--chart-1)',
     },
     hours: {
       label: t('chartHours'),
-      color: 'hsl(var(--muted-foreground))',
+      color: 'var(--chart-2)',
     },
   };
 
@@ -46,16 +47,28 @@ export function EarningsChart({ days }: EarningsChartProps) {
     <Card>
       <CardHeader>
         <CardTitle>{t('chartTitle')}</CardTitle>
+        <CardDescription>{t('chartDescription')}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <ComposedChart data={data}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
+      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
+        <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
+          <AreaChart data={data}>
+            <defs>
+              <linearGradient id="fillEarnings" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="var(--color-earnings)" stopOpacity={0.8} />
+                <stop offset="95%" stopColor="var(--color-earnings)" stopOpacity={0.1} />
+              </linearGradient>
+              <linearGradient id="fillHours" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="var(--color-hours)" stopOpacity={0.8} />
+                <stop offset="95%" stopColor="var(--color-hours)" stopOpacity={0.1} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"
               tickLine={false}
               axisLine={false}
               tickMargin={8}
+              minTickGap={32}
             />
             <YAxis
               yAxisId="earnings"
@@ -71,22 +84,32 @@ export function EarningsChart({ days }: EarningsChartProps) {
               axisLine={false}
               width={32}
             />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar
-              yAxisId="earnings"
-              dataKey="earnings"
-              fill="var(--color-earnings)"
-              radius={4}
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent indicator="dot" />}
             />
-            <Line
+            <Area
               yAxisId="hours"
               dataKey="hours"
               type="monotone"
+              fill="url(#fillHours)"
               stroke="var(--color-hours)"
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 3, fill: 'var(--color-hours)', strokeWidth: 0 }}
+              activeDot={{ r: 5 }}
             />
-          </ComposedChart>
+            <Area
+              yAxisId="earnings"
+              dataKey="earnings"
+              type="monotone"
+              fill="url(#fillEarnings)"
+              stroke="var(--color-earnings)"
+              strokeWidth={2}
+              dot={{ r: 3, fill: 'var(--color-earnings)', strokeWidth: 0 }}
+              activeDot={{ r: 5 }}
+            />
+            <ChartLegend content={<ChartLegendContent />} />
+          </AreaChart>
         </ChartContainer>
       </CardContent>
     </Card>

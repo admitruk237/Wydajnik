@@ -3,6 +3,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Next.js App Router scrolls the newly-rendered route segment flush to
+   the viewport top on navigation. It doesn't know .header-base is fixed
+   and out of flow, so without this the new page's content lands under
+   the header instead of below it. */
+html {
+  scroll-padding-top: 4.5rem;
+}
+
 /* ===== Shadcn tokens ===== */
 :root {
   --font-size: 16px;
@@ -396,6 +404,22 @@
 .animate-float-slow {
   animation: float 8s ease-in-out infinite;
   animation-delay: 1s;
+}
+
+@keyframes attention-pulse {
+  0%,
+  85%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 var(--primary);
+  }
+  92% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 6px color-mix(in oklch, var(--primary) 25%, transparent);
+  }
+}
+.animate-attention-pulse {
+  animation: attention-pulse 3.5s ease-in-out infinite;
 }
 
 ::view-transition-old(root),

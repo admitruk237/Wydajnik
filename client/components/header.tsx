@@ -34,13 +34,6 @@ export function Header() {
               <Button
                 asChild
                 variant="ghost"
-                className={cn(pathname === '/log' && 'bg-accent text-accent-foreground')}
-              >
-                <Link href="/log">{t('log')}</Link>
-              </Button>
-              <Button
-                asChild
-                variant="ghost"
                 className={cn(pathname === '/profile' && 'bg-accent text-accent-foreground')}
               >
                 <Link href="/profile">{t('profile')}</Link>
