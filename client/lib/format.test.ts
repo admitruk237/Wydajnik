@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatCurrency, formatNumber, formatHours } from './format';
+import { formatCurrency, formatNumber, formatHours, splitHoursMinutes } from './format';
 
 describe('formatCurrency', () => {
   it('formats a positive number with two decimals and PLN suffix', () => {
@@ -35,5 +35,23 @@ describe('formatHours', () => {
   it('formats hours with one decimal', () => {
     expect(formatHours(8)).toBe('8.0');
     expect(formatHours(7.25)).toBe('7.3');
+  });
+});
+
+describe('splitHoursMinutes', () => {
+  it('splits a decimal hours value into whole hours and minutes', () => {
+    expect(splitHoursMinutes(6.9)).toEqual({ hours: 6, minutes: 54 });
+  });
+
+  it('returns zero for zero hours', () => {
+    expect(splitHoursMinutes(0)).toEqual({ hours: 0, minutes: 0 });
+  });
+
+  it('rolls minutes over into an extra hour when rounding reaches 60', () => {
+    expect(splitHoursMinutes(1.999)).toEqual({ hours: 2, minutes: 0 });
+  });
+
+  it('handles whole hours with no remainder', () => {
+    expect(splitHoursMinutes(8)).toEqual({ hours: 8, minutes: 0 });
   });
 });

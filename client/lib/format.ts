@@ -13,3 +13,11 @@ export function formatNumber(value: number | null): string {
 export function formatHours(value: number): string {
   return value.toFixed(1);
 }
+
+export function splitHoursMinutes(hours: number): { hours: number; minutes: number } {
+  const totalMinutes = Math.round(hours * 60);
+  return {
+    hours: Math.floor(totalMinutes / 60),
+    minutes: totalMinutes % 60,
+  };
+}
