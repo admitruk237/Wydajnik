@@ -2,55 +2,90 @@
 
 import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatNumber } from '@/lib/format';
-import type { WidgetData } from '@/lib/types';
+import { formatCurrency, formatNumber } from '@/lib/format';
+import { calculateStayOnThreshold, calculatePushToNext } from '@/lib/projection';
+import type { MonthlySummary, WidgetData } from '@/lib/types';
 
 interface BufferWidgetProps {
   widgets: WidgetData;
+  monthly: MonthlySummary;
+  remainingWorkingDays: number;
 }
 
-export function BufferWidget({ widgets }: BufferWidgetProps) {
+export function BufferWidget({
+  widgets,
+  monthly,
+  remainingWorkingDays,
+}: BufferWidgetProps) {
   const t = useTranslations('dashboard');
+
+  const stay = calculateStayOnThreshold(
+    widgets.currentThreshold,
+    widgets.pointsBuffer,
+    widgets.avgDailyHours,
+    remainingWorkingDays,
+  );
+
+  const push = calculatePushToNext({
+    nextThreshold: widgets.nextThreshold,
+    pointsToNext: widgets.pointsToNext,
+    avgDailyHours: widgets.avgDailyHours,
+    remainingWorkingDays,
+    paymentType: widgets.paymentType,
+    totalHours: monthly.totalHours,
+    totalValue: monthly.totalValue,
+  });
 
   return (
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">
-          {t('pointsBuffer')}
+          {t('monthProjectionTitle')}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2">
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-xs text-muted-foreground">{t('pointsBuffer')}</p>
-            <p className="text-xl font-bold">
-              {formatNumber(widgets.pointsBuffer)}
+      <CardContent className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          {t('remainingWorkingDays')}: {remainingWorkingDays}
+        </p>
+
+        {stay.fullyCovered ? (
+          <p className="text-sm">{t('canRestFully')}</p>
+        ) : (
+          <div className="space-y-1">
+            <p className="text-sm">
+              {t('canRestDays', { days: formatNumber(stay.restableDays) })}
+            </p>
+            {stay.minSustainableRate !== null && (
+              <p className="text-sm">
+                {t('minSustainableRate', {
+                  value: formatNumber(stay.minSustainableRate),
+                })}
+              </p>
+            )}
+          </div>
+        )}
+
+        {push.achievable && (
+          <div className="space-y-1 border-t pt-2">
+            <p className="text-sm font-semibold">{t('pushToNextTitle')}</p>
+            <p className="text-sm">
+              {t('pushToNextPoints', {
+                points: formatNumber(push.totalPointsNeeded),
+              })}
+              {' — '}
+              {t('pushToNextRate', {
+                rate: formatNumber(push.requiredRatePerHour),
+              })}
+            </p>
+            <p className="text-sm">
+              {t('pushToNextEarnings', {
+                amount: formatCurrency(push.potentialMonthlyEarnings ?? 0),
+              })}
             </p>
           </div>
-          <div>
-            <p className="text-xs text-muted-foreground">
-              {t('pointsBufferPerHour')}
-            </p>
-            <p className="text-xl font-bold">
-              {formatNumber(widgets.pointsBufferPerHour)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">{t('pointsToNext')}</p>
-            <p className="text-xl font-bold">
-              {formatNumber(widgets.pointsToNext)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">
-              {t('estimatedUnitsToNext')}
-            </p>
-            <p className="text-xl font-bold">
-              {formatNumber(widgets.estimatedUnitsToNext)}
-            </p>
-          </div>
-        </div>
-        <p className="text-xs text-muted-foreground">{t('last7DaysNote')}</p>
+        )}
+
+        <p className="text-xs text-muted-foreground">{t('last3DaysNote')}</p>
       </CardContent>
     </Card>
   );

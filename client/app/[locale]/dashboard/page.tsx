@@ -13,8 +13,8 @@ import { BufferWidget } from '@/components/buffer-widget';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useRouter } from '@/i18n/navigation';
 import { getMonth } from '@/lib/api/entries';
-import { currentMonthString, isInLastSevenDaysOfMonth, shiftMonth } from '@/lib/month';
-import type { MonthResponse } from '@/lib/types';
+import { currentMonthString, isInLastThreeDaysOfMonth, remainingWorkingDays, shiftMonth } from '@/lib/month';
+import type { MonthlySummary, MonthResponse } from '@/lib/types';
 
 const EarningsChart = dynamic(
   () => import('@/components/earnings-chart').then((m) => m.EarningsChart),
@@ -61,13 +61,13 @@ export default function DashboardPage() {
     return null;
   }
 
-  // Show the buffer widgets when the current real-world date falls in the
-  // last 7 days of the *displayed* month (matches the spec's "last 7 days of
-  // the month" rule for the points-buffer widgets).
+  // Show the projection widget when the current real-world date falls in
+  // the last 3 days of the *displayed* month.
   const today = new Date();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const isCurrentMonth = month === currentMonthString(today);
-  const showBufferWidgets = isCurrentMonth && isInLastSevenDaysOfMonth(todayStr);
+  const showBufferWidgets = isCurrentMonth && isInLastThreeDaysOfMonth(todayStr);
+  const remainingDays = remainingWorkingDays(todayStr);
 
   return (
     <div className="flex flex-col gap-6 py-4">
@@ -97,7 +97,11 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <ThresholdWidget widgets={data?.widgets ?? EMPTY_WIDGETS} />
         {showBufferWidgets && (
-          <BufferWidget widgets={data?.widgets ?? EMPTY_WIDGETS} />
+          <BufferWidget
+            widgets={data?.widgets ?? EMPTY_WIDGETS}
+            monthly={data?.monthly ?? EMPTY_MONTHLY}
+            remainingWorkingDays={remainingDays}
+          />
         )}
       </div>
 
@@ -124,9 +128,23 @@ export default function DashboardPage() {
 
 const EMPTY_WIDGETS = {
   currentThreshold: null,
+  nextThreshold: null,
+  productivity: null,
+  paymentType: 'per_hour' as const,
   avgDailyHours: null,
   pointsBuffer: null,
   pointsBufferPerHour: null,
   pointsToNext: null,
-  estimatedUnitsToNext: null,
+};
+
+const EMPTY_MONTHLY: MonthlySummary = {
+  totalValue: 0,
+  totalHours: 0,
+  totalNightHours: 0,
+  productivity: null,
+  threshold: null,
+  basePay: 0,
+  nightBonus: 0,
+  housingBonus: 0,
+  total: 0,
 };
