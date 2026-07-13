@@ -5,6 +5,7 @@ import { routing } from '@/i18n/routing';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AuthProvider } from '@/lib/auth/auth-context';
 import { Header, Footer } from '@/components/header';
+import { BackgroundLayout } from '@/components/background-layout';
 import { Toaster } from '@/components/ui/sonner';
 
 export function generateStaticParams() {
@@ -35,8 +36,9 @@ export default async function LocaleLayout({
         disableTransitionOnChange
       >
         <AuthProvider>
+          <BackgroundLayout />
           <Header />
-          <main className="container py-6">{children}</main>
+          <main className="max-w-360 mx-auto px-6 py-8 min-h-[calc(100vh-8rem)]">{children}</main>
           <Footer />
           <Toaster />
         </AuthProvider>

@@ -15,9 +15,9 @@ export function Header() {
   const pathname = usePathname();
 
   return (
-    <header className="border-b">
-      <div className="container flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="text-lg font-bold">
+    <header className="header-base">
+      <div className="max-w-360 mx-auto px-6 h-18 flex items-center justify-between gap-4">
+        <Link href="/" className="text-lg font-bold logo-glow">
           {tCommon('appName')}
         </Link>
 
@@ -68,8 +68,8 @@ export function Footer() {
   const tCommon = useTranslations('common');
 
   return (
-    <footer className="border-t">
-      <div className="container flex h-16 items-center justify-between gap-4 text-sm text-muted-foreground">
+    <footer className="border-t border-qf-border mt-auto">
+      <div className="max-w-360 mx-auto px-6 h-16 flex items-center justify-between gap-4 text-sm text-qf-text-muted">
         <span>{tCommon('appName')}</span>
         <nav className="flex items-center gap-4">
           <Link href="/privacy" className="hover:underline">

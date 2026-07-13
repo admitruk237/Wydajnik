@@ -20,7 +20,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="uk" className={manrope.variable} suppressHydrationWarning>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="workspace-root">{children}</body>
     </html>
   );
 }

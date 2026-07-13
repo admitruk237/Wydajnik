@@ -1,59 +1,405 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-    --radius: 0.75rem;
-  }
+@custom-variant dark (&:is(.dark *));
 
-  .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 14%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 20%;
-    --input: 217 33% 20%;
-    --ring: 217 91% 60%;
-  }
+/* ===== Shadcn tokens ===== */
+:root {
+  --font-size: 16px;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --radius: 0.625rem;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.13 0.04 264);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.006 264.53);
+  --secondary-foreground: oklch(0.13 0.04 264);
+  --muted: oklch(0.93 0.004 264);
+  --muted-foreground: oklch(0.48 0.008 264);
+  --accent: oklch(0.92 0.005 264);
+  --accent-foreground: oklch(0.13 0.04 264);
+  --destructive: oklch(51.301% 0.20283 21.258);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0 0 0 / 0.1);
+  --input: transparent;
+  --input-background: oklch(0.96 0.002 264);
+  --switch-background: oklch(0.82 0.005 264);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.13 0.04 264);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* ===== QuizForge tokens ===== */
+  --qf-primary: oklch(0.55 0.2 264);
+  --qf-primary-hover: oklch(0.5 0.2 264);
+  --qf-secondary: oklch(0.65 0.15 175);
+  --qf-bg: oklch(0.94 0.015 240);
+  --qf-border: oklch(0.9 0.005 240);
+  --qf-card: oklch(1 0 0);
+  --qf-card-border: oklch(0.95 0.005 240);
+  --qf-text-main: oklch(0.15 0.02 264);
+  --qf-text-muted: oklch(0.5 0.01 240);
+  --qf-text-inverse: oklch(1 0 0);
+  --qf-shadow: 0 4px 20px -2px oklch(0 0 0 / 0.05);
+  --qf-dot: oklch(0.5 0.01 240);
+  --qf-dot-opacity: 0.15;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(57.233% 0.21441 26.811);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.269 0 0);
+  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+
+  /* ===== QuizForge dark tokens ===== */
+  --qf-bg: oklch(0.15 0.02 264);
+  --qf-border: oklch(0.25 0.02 264);
+  --qf-card: oklch(0.2 0.02 264);
+  --qf-card-border: oklch(0.25 0.02 264);
+  --qf-text-main: oklch(0.97 0.01 240);
+  --qf-text-muted: oklch(0.7 0.01 240);
+  --qf-text-inverse: oklch(0.15 0.02 264);
+  --qf-shadow: 0 4px 20px -2px oklch(0 0 0 / 0.2);
+  --qf-dot: oklch(0.8 0.01 240);
+  --qf-dot-opacity: 0.1;
+}
+
+@theme {
+  /* ===== Shadcn bridge ===== */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* ===== QuizForge bridge ===== */
+  --color-qf-primary: var(--qf-primary);
+  --color-qf-primary-hover: var(--qf-primary-hover);
+  --color-qf-secondary: var(--qf-secondary);
+  --color-qf-bg: var(--qf-bg);
+  --color-qf-border: var(--qf-border);
+  --color-qf-card: var(--qf-card);
+  --color-qf-card-border: var(--qf-card-border);
+  --color-qf-text-main: var(--qf-text-main);
+  --color-qf-text-muted: var(--qf-text-muted);
+  --color-qf-text-inverse: var(--qf-text-inverse);
+  --shadow-qf: var(--qf-shadow);
+  --opacity-dot: var(--qf-dot-opacity);
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
   }
+
+  html {
+    font-size: var(--font-size);
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--qf-bg);
+    color: var(--qf-text-main);
+    font-family: var(--font-sans), sans-serif;
   }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  h2 {
+    font-size: var(--text-xl);
+  }
+  h3 {
+    font-size: var(--text-lg);
+  }
+  h4 {
+    font-size: var(--text-base);
+  }
+
+  label,
+  button {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+  button {
+    cursor: pointer;
+  }
+
+  input {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-ring outline-offset-2 rounded-sm;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground;
+  }
+}
+
+@layer utilities {
+  .bg-dot-pattern {
+    background-image: radial-gradient(var(--qf-dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+    opacity: var(--qf-dot-opacity);
+  }
+
+  .shadow-qf {
+    box-shadow: var(--qf-shadow);
+  }
+
+  .logo-glow {
+    filter: drop-shadow(0 0 10px oklch(0.62 0.2 264 / 0.3));
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  .header-base {
+    @apply fixed top-0 z-50 w-full;
+    @apply bg-qf-bg/80 backdrop-blur-md border-b border-qf-border;
+    @apply transition-colors duration-300;
+  }
+
+  .preloader-overlay {
+    @apply fixed inset-0 z-100 flex flex-col items-center justify-center;
+  }
+
+  .workspace-root {
+    @apply min-h-screen overflow-x-hidden;
+    @apply font-sans text-qf-text-main selection:bg-qf-primary selection:text-white;
+  }
+
+  .workspace-header {
+    @apply fixed top-0 inset-x-0 z-40 h-14;
+    @apply bg-qf-bg/80 backdrop-blur-md border-b border-qf-border;
+  }
+
+  .workspace-mobile-trigger {
+    @apply lg:hidden p-1.5 ml-4 rounded-lg;
+    @apply text-qf-text-main hover:bg-qf-border;
+    @apply transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qf-primary;
+  }
+
+  .workspace-sidebar {
+    @apply fixed top-0 left-0 h-screen py-4;
+    @apply bg-qf-card/95 backdrop-blur-xl border-r border-qf-card-border;
+    @apply transition-all duration-300 ease-in-out;
+  }
+
+  .workspace-sidebar-toggle {
+    @apply hidden lg:flex absolute top-1/2 -right-5 -translate-y-1/2 z-50 items-center justify-center;
+    @apply w-10 h-10 rounded-xl bg-qf-bg border border-qf-border shadow-sm;
+    @apply text-qf-text-muted hover:text-qf-primary hover:bg-qf-card transition-colors;
+  }
+
+  .sidebar-item {
+    @apply relative flex items-center w-full px-3 py-2.5 rounded-xl;
+    @apply transition-all duration-200;
+  }
+
+  .sidebar-item-collapsed {
+    @apply lg:justify-center lg:p-2.5 lg:mx-auto lg:w-10 lg:h-10;
+  }
+
+  .sidebar-label {
+    @apply ml-3 w-auto opacity-100 font-medium whitespace-nowrap overflow-hidden;
+    @apply transition-all duration-300;
+  }
+
+  .sidebar-label-collapsed {
+    @apply lg:opacity-0 lg:w-0 lg:ml-0;
+  }
+
+  .sidebar-active-indicator {
+    @apply hidden absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-qf-primary rounded-r-full;
+  }
+
+  .workspace-panel-header {
+    @apply shrink-0 overflow-hidden rounded-2xl shadow-qf;
+    @apply bg-qf-card/80 backdrop-blur-md border border-qf-card-border;
+  }
+
+  .workspace-panel-body {
+    @apply flex-1 flex flex-col overflow-hidden rounded-2xl shadow-qf;
+    @apply bg-qf-card/90 backdrop-blur-md border border-qf-card-border;
+  }
+
+  .workspace-panel-header-avatar {
+    @apply shrink-0 overflow-hidden rounded-2xl shadow-sm bg-qf-primary/10;
+  }
+
+  .workspace-toolbar {
+    @apply shrink-0 flex flex-col min-[820px]:flex-row items-start min-[820px]:items-center justify-between;
+    @apply p-4 sm:p-5 gap-4;
+    @apply bg-qf-border/10 border-b border-qf-border;
+  }
+
+  .workspace-base-card {
+    @apply h-full rounded-xl border border-qf-border bg-qf-bg/60;
+    @apply hover:bg-qf-border/20 hover:border-qf-primary/50 hover:shadow-md hover:shadow-qf-primary/10 transition-all;
+  }
+}
+
+/* ===== Animations ===== */
+
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+.animate-blob {
+  animation: blob 7s infinite;
+}
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+.animate-float-delayed {
+  animation: float 6s ease-in-out infinite;
+  animation-delay: 2s;
+}
+.animate-float-slow {
+  animation: float 8s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
