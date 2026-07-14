@@ -18,10 +18,11 @@ import { LoginDto } from './dto/login.dto';
 import { JwtRefreshGuard } from './guard/jwt-refresh.guard';
 import { Public } from '../common/decorators/public.decorator';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
+import { AUTH_ROUTES } from './constants/auth.routes';
 
 const AUTH_ATTEMPT_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 
-@Controller('auth')
+@Controller(AUTH_ROUTES.ROOT)
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
@@ -30,7 +31,7 @@ export class AuthController {
 
   @Public()
   @Throttle(AUTH_ATTEMPT_THROTTLE)
-  @Post('register')
+  @Post(AUTH_ROUTES.REGISTER)
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
   }
@@ -38,25 +39,25 @@ export class AuthController {
   @Public()
   @Throttle(AUTH_ATTEMPT_THROTTLE)
   @HttpCode(200)
-  @Post('login')
+  @Post(AUTH_ROUTES.LOGIN)
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
   }
 
   @Public()
   @UseGuards(JwtRefreshGuard)
-  @Post('refresh')
+  @Post(AUTH_ROUTES.REFRESH)
   refresh(@CurrentUser() user: JwtUser & { refreshToken: string }) {
     return this.auth.refresh(user.userId, user.refreshToken);
   }
 
   @HttpCode(200)
-  @Post('logout')
+  @Post(AUTH_ROUTES.LOGOUT)
   logout(@CurrentUser() user: JwtUser) {
     return this.auth.logout(user.userId);
   }
 
-  @Get('me')
+  @Get(AUTH_ROUTES.ME)
   me(@CurrentUser() user: JwtUser) {
     return user;
   }
@@ -64,14 +65,14 @@ export class AuthController {
   // --- Google OAuth ---
   @Public()
   @UseGuards(AuthGuard('google'))
-  @Get('google')
+  @Get(AUTH_ROUTES.GOOGLE)
   googleAuth() {
     // Passport redirects to Google
   }
 
   @Public()
   @UseGuards(AuthGuard('google'))
-  @Get('google/callback')
+  @Get(AUTH_ROUTES.GOOGLE_CALLBACK)
   async googleCallback(@Req() req: any, @Res() res: Response) {
     const tokens = await this.auth.issueFor(req.user);
     this.redirectWithTokens(res, tokens);
@@ -80,14 +81,14 @@ export class AuthController {
   // --- Facebook OAuth ---
   @Public()
   @UseGuards(AuthGuard('facebook'))
-  @Get('facebook')
+  @Get(AUTH_ROUTES.FACEBOOK)
   facebookAuth() {
     // Passport redirects to Facebook
   }
 
   @Public()
   @UseGuards(AuthGuard('facebook'))
-  @Get('facebook/callback')
+  @Get(AUTH_ROUTES.FACEBOOK_CALLBACK)
   async facebookCallback(@Req() req: any, @Res() res: Response) {
     const tokens = await this.auth.issueFor(req.user);
     this.redirectWithTokens(res, tokens);

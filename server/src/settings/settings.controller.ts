@@ -3,9 +3,10 @@ import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorato
 import { SettingsService } from './settings.service';
 import { UpdateSettingsDto } from './dto/update-settings.dto';
 import { UsersService } from '../users/users.service';
+import { SETTINGS_ROUTES } from './constants/settings.routes';
 
 // Protected by the global JwtAuthGuard (see app.module.ts) — no @UseGuards needed here.
-@Controller('settings')
+@Controller(SETTINGS_ROUTES.ROOT)
 export class SettingsController {
   constructor(
     private readonly settings: SettingsService,
@@ -22,7 +23,7 @@ export class SettingsController {
     return this.settings.update(user.userId, dto);
   }
 
-  @Post('complete-onboarding')
+  @Post(SETTINGS_ROUTES.COMPLETE_ONBOARDING)
   @HttpCode(200)
   async completeOnboarding(@CurrentUser() user: JwtUser) {
     await this.users.markOnboarded(user.userId);
