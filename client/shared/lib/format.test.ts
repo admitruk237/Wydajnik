@@ -4,6 +4,7 @@ import {
   formatNumber,
   formatHours,
   formatAxisDate,
+  formatShortDateFromTs,
   dateStrToTs,
   splitHoursMinutes,
 } from './format';
@@ -49,6 +50,17 @@ describe('formatAxisDate', () => {
   it('formats a timestamp as day.month', () => {
     expect(formatAxisDate(dateStrToTs('2026-07-01'))).toBe('01.07');
     expect(formatAxisDate(dateStrToTs('2026-12-31'))).toBe('31.12');
+  });
+
+  it('returns an empty string instead of throwing for a non-finite timestamp', () => {
+    expect(formatAxisDate(NaN)).toBe('');
+    expect(formatAxisDate(Number.NaN)).toBe('');
+  });
+});
+
+describe('formatShortDateFromTs', () => {
+  it('returns an empty string instead of throwing for a non-finite timestamp', () => {
+    expect(formatShortDateFromTs(NaN, 'uk')).toBe('');
   });
 });
 
