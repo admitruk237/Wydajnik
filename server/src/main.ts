@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { corsConfig } from './common/config/cors.config';
 import { validationPipeConfig } from './common/config/validation-pipe.config';
@@ -15,6 +16,7 @@ async function bootstrap() {
   // @nestjs/throttler rate-limits every user behind the proxy as one IP.
   app.set('trust proxy', 1);
   app.use(helmet());
+  app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe(validationPipeConfig));
   app.enableCors(corsConfig(config));
   await app.listen(parseInt(config.get<string>('PORT', '4000'), 10));
