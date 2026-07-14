@@ -14,20 +14,26 @@ export function ProductivityLegend() {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-sm">
       <span className="font-medium">{t('productivityLegendTitle')}</span>
-      <span className={cn('inline-flex items-center gap-1.5 leading-none', productivityLevelClass('low'))}>
-        <span className="h-2 w-2 shrink-0 rounded-full bg-current" />
-        {t('productivityLegendLow', { value: PRODUCTIVITY_LOW_MAX })}
+      <span className={cn(productivityLevelClass('low'))}>
+        <span className="relative top-[2px] mr-1.5 inline-block h-2 w-2 rounded-full bg-current" />
+        <span className="align-middle">
+          {t('productivityLegendLow', { value: PRODUCTIVITY_LOW_MAX })}
+        </span>
       </span>
-      <span className={cn('inline-flex items-center gap-1.5 leading-none', productivityLevelClass('normal'))}>
-        <span className="h-2 w-2 shrink-0 rounded-full bg-current" />
-        {t('productivityLegendNormal', {
-          min: PRODUCTIVITY_LOW_MAX,
-          max: PRODUCTIVITY_HIGH_MIN,
-        })}
+      <span className={cn(productivityLevelClass('normal'))}>
+        <span className="relative top-[2px] mr-1.5 inline-block h-2 w-2 rounded-full bg-current" />
+        <span className="align-middle">
+          {t('productivityLegendNormal', {
+            min: PRODUCTIVITY_LOW_MAX,
+            max: PRODUCTIVITY_HIGH_MIN,
+          })}
+        </span>
       </span>
-      <span className={cn('inline-flex items-center gap-1.5 leading-none', productivityLevelClass('high'))}>
-        <span className="h-2 w-2 shrink-0 rounded-full bg-current" />
-        {t('productivityLegendHigh', { value: PRODUCTIVITY_HIGH_MIN })}
+      <span className={cn(productivityLevelClass('high'))}>
+        <span className="relative top-[2px] mr-1.5 inline-block h-2 w-2 rounded-full bg-current" />
+        <span className="align-middle">
+          {t('productivityLegendHigh', { value: PRODUCTIVITY_HIGH_MIN })}
+        </span>
       </span>
     </div>
   );
