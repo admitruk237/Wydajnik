@@ -8,7 +8,14 @@ import { DailyEntry } from '../entries/entities/daily-entry.entity';
 export const buildDataSourceOptions = (
   config: ConfigService,
 ): TypeOrmModuleOptions => {
-  const isProduction = config.get<string>('NODE_ENV') === 'production';
+  // Safe-by-default: only sync from entities when NODE_ENV is explicitly
+  // "development" (or unset, matching this project's local .env). Any other
+  // value — "production", "staging", a typo, or a host that sets NODE_ENV
+  // without this project's convention in mind — runs migrations instead of
+  // synchronize. Inverting this (checking for "production" specifically)
+  // would silently fall back to schema-mutating synchronize on any deploy
+  // that doesn't set NODE_ENV to exactly that string.
+  const isDevelopment = config.get<string>('NODE_ENV', 'development') === 'development';
 
   return {
     type: 'postgres',
@@ -19,11 +26,7 @@ export const buildDataSourceOptions = (
     database: config.get<string>('DB_NAME', 'warehouse'),
     entities: [User, UserSettings, Threshold, DailyEntry],
     migrations: [__dirname + '/../db/migrations/*{.ts,.js}'],
-    // Local dev keeps auto-syncing the schema from entities, as before.
-    // Production applies the committed migrations on boot instead, so
-    // schema changes are explicit and reviewable rather than silently
-    // inferred from entity changes.
-    synchronize: !isProduction,
-    migrationsRun: isProduction,
+    synchronize: isDevelopment,
+    migrationsRun: !isDevelopment,
   };
 };
