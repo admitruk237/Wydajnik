@@ -26,7 +26,8 @@
     "dashboard": "Wpisy",
     "profile": "Profil",
     "logout": "Wyloguj",
-    "login": "Zaloguj"
+    "login": "Zaloguj",
+    "menu": "Menu"
   },
   "landing": {
     "title": "Kalkulator wydajności magazynu",

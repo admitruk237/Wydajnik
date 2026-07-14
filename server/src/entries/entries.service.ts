@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
-import { DailyEntry } from './daily-entry.entity';
+import { DailyEntry } from './entities/daily-entry.entity';
 import { CalculationService } from '../calculation/calculation.service';
 import { SettingsService } from '../settings/settings.service';
 import { UpsertEntryDto } from './dto/upsert-entry.dto';

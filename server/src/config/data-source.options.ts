@@ -1,9 +1,9 @@
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { User } from '../users/user.entity';
-import { UserSettings } from '../settings/user-settings.entity';
-import { Threshold } from '../settings/threshold.entity';
-import { DailyEntry } from '../entries/daily-entry.entity';
+import { User } from '../users/entities/user.entity';
+import { UserSettings } from '../settings/entities/user-settings.entity';
+import { Threshold } from '../settings/entities/threshold.entity';
+import { DailyEntry } from '../entries/entities/daily-entry.entity';
 
 export const buildDataSourceOptions = (
   config: ConfigService,

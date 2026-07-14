@@ -1,0 +1,132 @@
+'use client';
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Menu } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
+import { Link, usePathname } from '@/i18n/navigation';
+import { Button } from '@/shared/ui/button';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
+import { ThemeToggle } from '@/features/theme-switch';
+import { LanguageSwitcher } from '@/features/language-switch';
+import { useAuthStore } from '@/entities/user';
+import { cn } from '@/shared/lib/cn';
+
+export function Header() {
+  const t = useTranslations('nav');
+  const tCommon = useTranslations('common');
+  const { user, signOut } = useAuthStore(
+    useShallow((s) => ({ user: s.user, signOut: s.signOut })),
+  );
+  const pathname = usePathname();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  function closeMobileNav() {
+    setMobileNavOpen(false);
+  }
+
+  return (
+    <header className="header-base">
+      <div className="max-w-360 mx-auto px-4 h-14 flex items-center justify-between gap-2 md:px-6 md:h-18 md:gap-4">
+        <Link href="/" className="text-base font-bold logo-glow md:text-lg">
+          {tCommon('appName')}
+        </Link>
+
+        {/* Desktop nav (md and up) */}
+        <nav className="hidden md:flex items-center gap-2">
+          {user && (
+            <>
+              <Button
+                asChild
+                variant="ghost"
+                className={cn(pathname === '/dashboard' && 'bg-accent text-accent-foreground')}
+              >
+                <Link href="/dashboard">{t('dashboard')}</Link>
+              </Button>
+              <Button
+                asChild
+                variant="ghost"
+                className={cn(pathname === '/profile' && 'bg-accent text-accent-foreground')}
+              >
+                <Link href="/profile">{t('profile')}</Link>
+              </Button>
+            </>
+          )}
+          {!user && (
+            <Button asChild variant="ghost">
+              <Link href="/">{t('login')}</Link>
+            </Button>
+          )}
+          <LanguageSwitcher />
+          <ThemeToggle />
+          <Button variant="default" onClick={() => signOut()}>
+            {t('logout')}
+          </Button>
+        </nav>
+
+        {/* Mobile nav (below md): burger opens a Sheet with the same links stacked */}
+        <div className="flex items-center gap-2 md:hidden">
+          <LanguageSwitcher />
+          <ThemeToggle />
+          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+            <SheetTrigger asChild>
+              <Button variant="secondary" size="icon" aria-label={t('menu')}>
+                <Menu className="h-4 w-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right">
+              <SheetTitle className="sr-only">{t('menu')}</SheetTitle>
+              <nav className="mt-8 flex flex-col gap-2">
+                {user && (
+                  <>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className={cn(
+                        'justify-start',
+                        pathname === '/dashboard' && 'bg-accent text-accent-foreground',
+                      )}
+                      onClick={closeMobileNav}
+                    >
+                      <Link href="/dashboard">{t('dashboard')}</Link>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className={cn(
+                        'justify-start',
+                        pathname === '/profile' && 'bg-accent text-accent-foreground',
+                      )}
+                      onClick={closeMobileNav}
+                    >
+                      <Link href="/profile">{t('profile')}</Link>
+                    </Button>
+                  </>
+                )}
+                {!user && (
+                  <Button
+                    asChild
+                    variant="ghost"
+                    className="justify-start"
+                    onClick={closeMobileNav}
+                  >
+                    <Link href="/">{t('login')}</Link>
+                  </Button>
+                )}
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    closeMobileNav();
+                    signOut();
+                  }}
+                >
+                  {t('logout')}
+                </Button>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+}

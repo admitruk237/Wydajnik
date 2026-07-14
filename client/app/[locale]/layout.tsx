@@ -1,12 +1,13 @@
+import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { ThemeProvider } from '@/components/theme-provider';
-import { AuthProvider } from '@/lib/auth/auth-context';
-import { Header, Footer } from '@/components/header';
-import { BackgroundLayout } from '@/components/background-layout';
-import { Toaster } from '@/components/ui/sonner';
+import { Providers } from '../providers';
+import { Header } from '@/widgets/header';
+import { Footer } from '@/widgets/footer';
+import { BackgroundLayout } from '@/shared/ui/background-layout';
+import { Toaster } from '@/shared/ui/sonner';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -16,7 +17,7 @@ export default async function LocaleLayout({
   children,
   params,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
@@ -29,20 +30,18 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <ThemeProvider
+      <Providers
         attribute="class"
         defaultTheme="system"
         enableSystem
         disableTransitionOnChange
       >
-        <AuthProvider>
-          <BackgroundLayout />
-          <Header />
-          <main className="max-w-360 mx-auto px-6 pt-24 pb-8 min-h-[calc(100vh-8rem)]">{children}</main>
-          <Footer />
-          <Toaster />
-        </AuthProvider>
-      </ThemeProvider>
+        <BackgroundLayout />
+        <Header />
+        <main className="max-w-360 mx-auto px-4 pt-20 pb-4 min-h-[calc(100vh-8rem)] md:px-6 md:pt-24 md:pb-8">{children}</main>
+        <Footer />
+        <Toaster />
+      </Providers>
     </NextIntlClientProvider>
   );
 }

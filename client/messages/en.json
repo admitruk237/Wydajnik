@@ -26,7 +26,8 @@
     "dashboard": "Entries",
     "profile": "Profile",
     "logout": "Log out",
-    "login": "Log in"
+    "login": "Log in",
+    "menu": "Menu"
   },
   "landing": {
     "title": "Warehouse Productivity Calculator",

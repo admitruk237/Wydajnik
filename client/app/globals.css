@@ -8,7 +8,12 @@
    and out of flow, so without this the new page's content lands under
    the header instead of below it. */
 html {
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 3.5rem;
+}
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
 }
 
 /* ===== Shadcn tokens ===== */
