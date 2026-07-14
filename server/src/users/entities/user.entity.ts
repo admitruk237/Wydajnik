@@ -6,8 +6,8 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { UserSettings } from '../settings/user-settings.entity';
-import { DailyEntry } from '../entries/daily-entry.entity';
+import { UserSettings } from '../../settings/entities/user-settings.entity';
+import { DailyEntry } from '../../entries/entities/daily-entry.entity';
 
 export type AuthProvider = 'local' | 'google' | 'facebook';
 

@@ -7,8 +7,8 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from '../users/user.entity';
-import { NumericTransformer } from '../common/numeric.transformer';
+import { User } from '../../users/entities/user.entity';
+import { NumericTransformer } from '../../common/types/numeric.transformer';
 
 @Entity('daily_entries')
 @Unique(['user', 'date'])

@@ -6,9 +6,9 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { User } from '../users/user.entity';
+import { User } from '../../users/entities/user.entity';
 import { Threshold } from './threshold.entity';
-import { NumericTransformer } from '../common/numeric.transformer';
+import { NumericTransformer } from '../../common/types/numeric.transformer';
 
 export type ProductivityMeasure = 'points' | 'packages';
 export type PaymentType = 'per_hour' | 'per_package';

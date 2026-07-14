@@ -1,5 +1,5 @@
-import { UserSettings } from './user-settings.entity';
-import { Threshold } from './threshold.entity';
+import { UserSettings } from './entities/user-settings.entity';
+import { Threshold } from './entities/threshold.entity';
 
 export function buildDefaultSettings(): UserSettings {
   const settings = new UserSettings();

@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { UserSettings } from './user-settings.entity';
-import { NumericTransformer } from '../common/numeric.transformer';
+import { NumericTransformer } from '../../common/types/numeric.transformer';
 
 @Entity('thresholds')
 export class Threshold {
