@@ -24,21 +24,21 @@ export function getOptimalTicks(
   }
 
   const stepDays = Math.max(1, Math.ceil(totalDays / (count - 1)));
+  const stepMs = stepDays * DAY_MS;
 
-  const ticks = Array.from({ length: count }, (_, i) => dataMaxTs - i * stepDays * DAY_MS);
-  ticks.reverse();
+  // Stepping backward from the last day by a fixed whole-day step can
+  // overshoot dataMinTs by more than one step (e.g. a short date range with
+  // a large target tick count) — drop every tick that falls before the
+  // first real day rather than clamping/removing just one.
+  const rawTicks = Array.from({ length: count }, (_, i) => dataMaxTs - i * stepMs);
+  const ticks = rawTicks.filter((t) => t >= dataMinTs);
+  ticks.push(dataMinTs);
 
-  if (ticks[0] < dataMinTs) {
-    ticks[0] = dataMinTs;
+  const sorted = Array.from(new Set(ticks)).sort((a, b) => a - b);
+
+  if (sorted.length > 1 && sorted[1] - sorted[0] < stepMs / 2) {
+    sorted.splice(1, 1);
   }
 
-  if (ticks.length > 1) {
-    const diff = ticks[1] - ticks[0];
-    const halfStepMs = (stepDays * DAY_MS) / 2;
-    if (diff < halfStepMs) {
-      ticks.splice(1, 1);
-    }
-  }
-
-  return Array.from(new Set(ticks)).sort((a, b) => a - b);
+  return sorted;
 }

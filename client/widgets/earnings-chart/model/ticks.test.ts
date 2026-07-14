@@ -47,4 +47,14 @@ describe('getOptimalTicks', () => {
       expect(ticks[1] - ticks[0]).toBeGreaterThanOrEqual(DAY_MS / 2);
     }
   });
+
+  it('never produces a tick before the first real day, even when stepping back overshoots by more than one step', () => {
+    // Regression: a 13-day span against the 10-tick desktop budget steps
+    // back in 2-day increments, which used to leave 2-3 ticks stranded
+    // before day 1 (e.g. 30.06 showing up before 01.07) because only the
+    // very first offending tick was clamped/removed.
+    const ticks = getOptimalTicks(1200, day(1), day(14), 14, false, false);
+    expect(Math.min(...ticks)).toBe(day(1));
+    expect(ticks.every((t) => t >= day(1))).toBe(true);
+  });
 });
