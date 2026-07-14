@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import type { ThemeProviderProps } from 'next-themes';
 import { useAuthStore } from '@/entities/user';
@@ -19,10 +20,14 @@ function AuthBootstrap() {
 }
 
 export function Providers({ children, ...themeProps }: ThemeProviderProps) {
+  const [queryClient] = useState(() => new QueryClient());
+
   return (
-    <NextThemesProvider {...themeProps}>
-      <AuthBootstrap />
-      {children}
-    </NextThemesProvider>
+    <QueryClientProvider client={queryClient}>
+      <NextThemesProvider {...themeProps}>
+        <AuthBootstrap />
+        {children}
+      </NextThemesProvider>
+    </QueryClientProvider>
   );
 }

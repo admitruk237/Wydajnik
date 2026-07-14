@@ -1,51 +1,29 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import {
-  getAccessToken,
-  getRefreshToken,
-  setTokens,
-  clearTokens,
-} from '@/shared/lib/token-store';
 
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export const apiClient = axios.create({
   baseURL: API_URL,
-});
-
-apiClient.interceptors.request.use((config) => {
-  const token = getAccessToken();
-  if (token) {
-    config.headers = config.headers ?? {};
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+  withCredentials: true,
 });
 
 interface RetryableConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
-let refreshPromise: Promise<string | null> | null = null;
+let refreshPromise: Promise<boolean> | null = null;
 
-async function refreshAccessToken(): Promise<string | null> {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return null;
-
+async function refreshAccessToken(): Promise<boolean> {
   try {
-    const response = await axios.post<{
-      accessToken: string;
-      refreshToken: string;
-    }>(
+    await axios.post(
       `${API_URL}/auth/refresh`,
       {},
-      { headers: { Authorization: `Bearer ${refreshToken}` } },
+      { withCredentials: true },
     );
-    setTokens(response.data);
-    return response.data.accessToken;
+    return true;
   } catch {
-    clearTokens();
-    return null;
+    return false;
   }
 }
 
@@ -70,10 +48,8 @@ apiClient.interceptors.response.use(
         });
       }
 
-      const newToken = await refreshPromise;
-      if (newToken) {
-        original.headers = original.headers ?? {};
-        original.headers.Authorization = `Bearer ${newToken}`;
+      const refreshed = await refreshPromise;
+      if (refreshed) {
         return apiClient(original);
       }
     }
