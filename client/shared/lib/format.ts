@@ -18,15 +18,25 @@ export function formatHours(value: number): string {
   return value.toFixed(1);
 }
 
-export function formatShortDate(dateStr: string, locale: string): string {
+export function dateStrToTs(dateStr: string): number {
   const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(year, month - 1, day).getTime();
+}
+
+export function formatShortDate(dateStr: string, locale: string): string {
+  return formatShortDateFromTs(dateStrToTs(dateStr), locale);
+}
+
+export function formatShortDateFromTs(timestamp: number, locale: string): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
-    new Date(year, month - 1, day),
+    new Date(timestamp),
   );
 }
 
-export function formatAxisDate(dateStr: string): string {
-  const [, month, day] = dateStr.split('-');
+export function formatAxisDate(timestamp: number): string {
+  const date = new Date(timestamp);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
   return `${day}.${month}`;
 }
 

@@ -18,27 +18,22 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/card';
-import { formatAxisDate, formatShortDate } from '@/shared/lib/format';
+import { dateStrToTs, formatAxisDate, formatShortDateFromTs } from '@/shared/lib/format';
+import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import type { DailyEntryRow } from '@/entities/entry';
-import { computeEvenTickIndices, computeMaxTicksForWidth, measureTextWidthPx } from '../model/ticks';
+import { getOptimalTicks } from '../model/ticks';
 
 interface Props {
   days: DailyEntryRow[];
 }
 
-const MOBILE_BREAKPOINT_PX = 640;
-const MOBILE_TICK_FONT_PX = 10;
-const DESKTOP_TICK_FONT_PX = 12;
 const EARNINGS_AXIS_WIDTH = 36;
 const HOURS_AXIS_WIDTH = 24;
-const CHART_MARGIN_PX = 16; // recharts' own default chart margins (left+right)
-const TICK_LABEL_PADDING_PX = 10; // minimum breathing room between adjacent tick labels
-const WIDEST_AXIS_LABEL = '88.88'; // conservative width probe for the DD.MM tick format
-const FALLBACK_MAX_TICKS = 6;
 
 export function EarningsChart({ days }: Props) {
   const t = useTranslations('dashboard');
   const locale = useLocale();
+  const { isMobile, isSmallMobile } = useIsMobile();
   const chartRef = useRef<HTMLDivElement>(null);
   const [chartWidth, setChartWidth] = useState(0);
 
@@ -54,17 +49,6 @@ export function EarningsChart({ days }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  const isMobile = chartWidth > 0 && chartWidth < MOBILE_BREAKPOINT_PX;
-  const tickFontPx = isMobile ? MOBILE_TICK_FONT_PX : DESKTOP_TICK_FONT_PX;
-
-  const maxTicks = useMemo(() => {
-    if (chartWidth <= 0) return FALLBACK_MAX_TICKS;
-    const plotWidth =
-      chartWidth - EARNINGS_AXIS_WIDTH - HOURS_AXIS_WIDTH - CHART_MARGIN_PX;
-    const labelWidth = measureTextWidthPx(WIDEST_AXIS_LABEL, tickFontPx);
-    return computeMaxTicksForWidth(plotWidth, labelWidth, TICK_LABEL_PADDING_PX);
-  }, [chartWidth, tickFontPx]);
-
   const chartConfig: ChartConfig = {
     earnings: {
       label: t('chartEarnings'),
@@ -76,14 +60,23 @@ export function EarningsChart({ days }: Props) {
     },
   };
 
-  const data = days.map((day) => ({
-    date: day.date,
-    earnings: day.result.total,
-    hours: day.hoursWorked,
-  }));
+  const data = useMemo(
+    () =>
+      days.map((day) => ({
+        date: dateStrToTs(day.date),
+        earnings: day.result.total,
+        hours: day.hoursWorked,
+      })),
+    [days],
+  );
 
-  const tickIndices = computeEvenTickIndices(data.length, maxTicks);
-  const ticks = tickIndices.map((i) => data[i]?.date).filter((d): d is string => Boolean(d));
+  const dataMin = data[0]?.date ?? Date.now();
+  const dataMax = data[data.length - 1]?.date ?? Date.now();
+
+  const ticks = useMemo(
+    () => getOptimalTicks(chartWidth, dataMin, dataMax, data.length, isMobile, isSmallMobile),
+    [chartWidth, dataMin, dataMax, data.length, isMobile, isSmallMobile],
+  );
 
   return (
     <Card>
@@ -95,9 +88,9 @@ export function EarningsChart({ days }: Props) {
         <ChartContainer
           ref={chartRef}
           config={chartConfig}
-          className="aspect-auto h-[220px] w-full text-[10px] sm:h-[300px] sm:text-xs"
+          className="aspect-auto h-[220px] w-full text-[10px] md:h-[300px] md:text-xs"
         >
-          <AreaChart data={data}>
+          <AreaChart data={data} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
             <defs>
               <linearGradient id="fillEarnings" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="var(--color-earnings)" stopOpacity={0.8} />
@@ -111,11 +104,14 @@ export function EarningsChart({ days }: Props) {
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"
+              type="number"
+              domain={[dataMin, dataMax]}
               ticks={ticks}
               interval={0}
               tickLine={false}
               axisLine={false}
               tickMargin={isMobile ? 4 : 8}
+              textAnchor="middle"
               tickFormatter={formatAxisDate}
             />
             <YAxis
@@ -134,7 +130,12 @@ export function EarningsChart({ days }: Props) {
             />
             <ChartTooltip
               cursor={false}
-              content={<ChartTooltipContent indicator="dot" labelFormatter={(value: string) => formatShortDate(value, locale)} />}
+              content={
+                <ChartTooltipContent
+                  indicator="dot"
+                  labelFormatter={(value: number) => formatShortDateFromTs(value, locale)}
+                />
+              }
             />
             <Area
               yAxisId="hours"

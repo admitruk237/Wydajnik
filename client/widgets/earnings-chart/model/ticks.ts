@@ -1,39 +1,44 @@
-let measureCanvas: HTMLCanvasElement | null = null;
+const CHART_WIDTH_THRESHOLD = 50;
+const SMALL_MOBILE_TICKS = 4;
+const MOBILE_TICKS = 6;
+const DESKTOP_TICKS = 10;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function measureTextWidthPx(text: string, fontSizePx: number): number {
-  if (typeof document === 'undefined') return text.length * fontSizePx * 0.6;
-
-  measureCanvas ??= document.createElement('canvas');
-  const ctx = measureCanvas.getContext('2d');
-  if (!ctx) return text.length * fontSizePx * 0.6;
-
-  ctx.font = `${fontSizePx}px sans-serif`;
-  return ctx.measureText(text).width;
-}
-
-export function computeMaxTicksForWidth(
-  plotWidthPx: number,
-  labelWidthPx: number,
-  paddingPx: number,
-): number {
-  if (plotWidthPx <= 0) return 2;
-  const minGapPx = labelWidthPx + paddingPx;
-  return Math.max(2, Math.floor(plotWidthPx / minGapPx) + 1);
-}
-
-export function computeEvenTickIndices(length: number, maxTicks: number): number[] {
-  if (length <= 0) return [];
-  if (maxTicks <= 1 || length <= maxTicks) {
-    return Array.from({ length }, (_, i) => i);
+export function getOptimalTicks(
+  chartWidth: number,
+  dataMinTs: number,
+  dataMaxTs: number,
+  pointCount: number,
+  isMobile: boolean,
+  isSmallMobile: boolean,
+): number[] {
+  if (chartWidth <= CHART_WIDTH_THRESHOLD || pointCount <= 1) {
+    return [dataMinTs, dataMaxTs];
   }
 
-  const lastIndex = length - 1;
-  const step = lastIndex / (maxTicks - 1);
-  const indices = new Set<number>();
-  for (let i = 0; i < maxTicks; i++) {
-    indices.add(Math.round(i * step));
-  }
-  indices.add(lastIndex);
+  const count = isSmallMobile ? SMALL_MOBILE_TICKS : isMobile ? MOBILE_TICKS : DESKTOP_TICKS;
 
-  return Array.from(indices).sort((a, b) => a - b);
+  const totalDays = Math.round((dataMaxTs - dataMinTs) / DAY_MS);
+  if (count <= 1 || totalDays <= 0) {
+    return Array.from(new Set([dataMinTs, dataMaxTs]));
+  }
+
+  const stepDays = Math.max(1, Math.ceil(totalDays / (count - 1)));
+
+  const ticks = Array.from({ length: count }, (_, i) => dataMaxTs - i * stepDays * DAY_MS);
+  ticks.reverse();
+
+  if (ticks[0] < dataMinTs) {
+    ticks[0] = dataMinTs;
+  }
+
+  if (ticks.length > 1) {
+    const diff = ticks[1] - ticks[0];
+    const halfStepMs = (stepDays * DAY_MS) / 2;
+    if (diff < halfStepMs) {
+      ticks.splice(1, 1);
+    }
+  }
+
+  return Array.from(new Set(ticks)).sort((a, b) => a - b);
 }

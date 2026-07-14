@@ -1,43 +1,50 @@
 import { describe, it, expect } from 'vitest';
-import { computeEvenTickIndices, computeMaxTicksForWidth } from './ticks';
+import { getOptimalTicks } from './ticks';
 
-describe('computeMaxTicksForWidth', () => {
-  it('fits as many labels as the width allows given label width and padding', () => {
-    // 5 gaps of 40px fit in 200px -> 6 ticks
-    expect(computeMaxTicksForWidth(200, 30, 10)).toBe(6);
+const DAY_MS = 24 * 60 * 60 * 1000;
+const day = (n: number) => new Date(2026, 6, n).getTime(); // July 2026
+
+describe('getOptimalTicks', () => {
+  it('returns just min/max when the chart is too narrow to matter', () => {
+    expect(getOptimalTicks(30, day(1), day(31), 10, false, false)).toEqual([day(1), day(31)]);
   });
 
-  it('never returns fewer than 2 ticks even when nothing fits', () => {
-    expect(computeMaxTicksForWidth(10, 30, 10)).toBe(2);
-    expect(computeMaxTicksForWidth(0, 30, 10)).toBe(2);
+  it('returns just min/max for a single data point', () => {
+    expect(getOptimalTicks(800, day(1), day(1), 1, false, false)).toEqual([day(1), day(1)]);
   });
 
-  it('accounts for both label width and padding in the minimum gap', () => {
-    expect(computeMaxTicksForWidth(100, 10, 10)).toBe(6); // gap 20 -> 5 gaps + 1
-    expect(computeMaxTicksForWidth(100, 40, 10)).toBe(3); // gap 50 -> 2 gaps + 1
-  });
-});
-
-describe('computeEvenTickIndices', () => {
-  it('returns every index when there are fewer days than the tick budget', () => {
-    expect(computeEvenTickIndices(4, 8)).toEqual([0, 1, 2, 3]);
+  it('always includes the first and last day', () => {
+    const ticks = getOptimalTicks(800, day(1), day(31), 20, false, false);
+    expect(ticks[0]).toBe(day(1));
+    expect(ticks[ticks.length - 1]).toBe(day(31));
   });
 
-  it('always includes the first and last index', () => {
-    const result = computeEvenTickIndices(30, 6);
-    expect(result[0]).toBe(0);
-    expect(result[result.length - 1]).toBe(29);
+  it('spaces ticks by an identical whole-day step, except possibly the first gap', () => {
+    // Ticks are stepped backward from the last day by a fixed step, so every
+    // gap is exactly that step apart except the first one, which absorbs
+    // whatever remainder is left once the earliest tick is clamped to the
+    // first real day.
+    const ticks = getOptimalTicks(800, day(1), day(31), 20, false, false);
+    const gaps = ticks.slice(1).map((t, i) => t - ticks[i]);
+    const regularGaps = gaps.slice(1);
+    expect(new Set(regularGaps).size).toBe(1);
+    expect(gaps[0]).toBeLessThanOrEqual(regularGaps[0]);
   });
 
-  it('spaces ticks evenly across the range', () => {
-    expect(computeEvenTickIndices(11, 6)).toEqual([0, 2, 4, 6, 8, 10]);
+  it('uses fewer ticks on mobile and even fewer on small mobile', () => {
+    const desktop = getOptimalTicks(800, day(1), day(31), 20, false, false);
+    const mobile = getOptimalTicks(800, day(1), day(31), 20, true, false);
+    const smallMobile = getOptimalTicks(800, day(1), day(31), 20, true, true);
+    expect(mobile.length).toBeLessThan(desktop.length);
+    expect(smallMobile.length).toBeLessThan(mobile.length);
   });
 
-  it('returns an empty array for no data', () => {
-    expect(computeEvenTickIndices(0, 6)).toEqual([]);
-  });
-
-  it('falls back to every index when maxTicks is 1 or less', () => {
-    expect(computeEvenTickIndices(3, 1)).toEqual([0, 1, 2]);
+  it('drops a second tick that would land too close to the first', () => {
+    // 2-day span with a large tick budget: naive stepping could cram a tick
+    // right next to day 1.
+    const ticks = getOptimalTicks(800, day(1), day(3), 3, false, false);
+    if (ticks.length > 1) {
+      expect(ticks[1] - ticks[0]).toBeGreaterThanOrEqual(DAY_MS / 2);
+    }
   });
 });

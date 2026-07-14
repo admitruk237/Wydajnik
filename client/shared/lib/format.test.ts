@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { formatCurrency, formatNumber, formatHours, formatAxisDate, splitHoursMinutes } from './format';
+import {
+  formatCurrency,
+  formatNumber,
+  formatHours,
+  formatAxisDate,
+  dateStrToTs,
+  splitHoursMinutes,
+} from './format';
 
 describe('formatCurrency', () => {
   it('formats a positive number with two decimals and PLN suffix', () => {
@@ -39,9 +46,19 @@ describe('formatHours', () => {
 });
 
 describe('formatAxisDate', () => {
-  it('formats an ISO date as day.month', () => {
-    expect(formatAxisDate('2026-07-01')).toBe('01.07');
-    expect(formatAxisDate('2026-12-31')).toBe('31.12');
+  it('formats a timestamp as day.month', () => {
+    expect(formatAxisDate(dateStrToTs('2026-07-01'))).toBe('01.07');
+    expect(formatAxisDate(dateStrToTs('2026-12-31'))).toBe('31.12');
+  });
+});
+
+describe('dateStrToTs', () => {
+  it('round-trips to the same calendar date', () => {
+    const ts = dateStrToTs('2026-07-01');
+    const date = new Date(ts);
+    expect(date.getFullYear()).toBe(2026);
+    expect(date.getMonth()).toBe(6);
+    expect(date.getDate()).toBe(1);
   });
 });
 
