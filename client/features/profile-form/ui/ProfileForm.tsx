@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Trash2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -413,28 +414,29 @@ export function ProfileForm({ user }: Props) {
 
               <div className="space-y-3">
                 <Label>{t('thresholdsSection')}</Label>
-                <div className="grid grid-cols-[auto_1fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground">
-                  <span>{tOnboarding('thresholdLevel')}</span>
-                  <span>{tOnboarding('thresholdMin')}</span>
-                  <span>{tOnboarding('thresholdMax')}</span>
-                  <span>{tOnboarding('thresholdRate')}</span>
+                <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2rem] items-center gap-1.5 text-xs font-medium text-muted-foreground sm:gap-2">
+                  <span className="truncate">{tOnboarding('thresholdLevel')}</span>
+                  <span className="truncate">{tOnboarding('thresholdMin')}</span>
+                  <span className="truncate">{tOnboarding('thresholdMax')}</span>
+                  <span className="truncate">{tOnboarding('thresholdRate')}</span>
                   <span />
                 </div>
                 {fields.map((field, index) => (
                   <div key={field.id} className="space-y-1">
-                    <div className="grid grid-cols-[auto_1fr_1fr_1fr_auto] items-start gap-2">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-muted text-sm font-medium">
+                    <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2rem] items-start gap-1.5 sm:gap-2">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-sm font-medium">
                         {index + 1}
                       </span>
                       <FormField
                         control={form.control}
                         name={`thresholds.${index}.minValue`}
                         render={({ field: f }) => (
-                          <FormItem className="space-y-0">
+                          <FormItem className="min-w-0 space-y-0">
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.01"
+                                className="px-2"
                                 {...f}
                                 value={(f.value as string | undefined) ?? ''}
                                 onChange={(e) => f.onChange(e.target.value)}
@@ -448,11 +450,12 @@ export function ProfileForm({ user }: Props) {
                         control={form.control}
                         name={`thresholds.${index}.maxValue`}
                         render={({ field: f }) => (
-                          <FormItem className="space-y-0">
+                          <FormItem className="min-w-0 space-y-0">
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.01"
+                                className="px-2"
                                 {...f}
                                 value={(f.value as string | undefined) ?? ''}
                                 onChange={(e) => f.onChange(e.target.value)}
@@ -466,11 +469,12 @@ export function ProfileForm({ user }: Props) {
                         control={form.control}
                         name={`thresholds.${index}.rate`}
                         render={({ field: f }) => (
-                          <FormItem className="space-y-0">
+                          <FormItem className="min-w-0 space-y-0">
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.01"
+                                className="px-2"
                                 {...f}
                                 value={(f.value as string | undefined) ?? ''}
                                 onChange={(e) => f.onChange(e.target.value)}
@@ -483,11 +487,13 @@ export function ProfileForm({ user }: Props) {
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="icon"
+                        className="h-8 w-8 shrink-0"
+                        aria-label={tCommon('delete')}
                         onClick={() => removeThreshold(index)}
                         disabled={fields.length <= 1}
                       >
-                        {tCommon('delete')}
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
