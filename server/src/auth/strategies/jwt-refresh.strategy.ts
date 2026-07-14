@@ -12,7 +12,9 @@ export class JwtRefreshStrategy extends PassportStrategy(
 ) {
   constructor(config: ConfigService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        (req: Request) => req?.cookies?.refreshToken ?? null,
+      ]),
       ignoreExpiration: false,
       secretOrKey: jwtConfig(config).refreshSecret,
       passReqToCallback: true,
@@ -20,9 +22,7 @@ export class JwtRefreshStrategy extends PassportStrategy(
   }
 
   async validate(req: Request, payload: { sub: string; email: string }) {
-    const refreshToken = (req.headers.authorization ?? '')
-      .replace('Bearer', '')
-      .trim();
+    const refreshToken = req.cookies?.refreshToken ?? '';
     return { userId: payload.sub, email: payload.email, refreshToken };
   }
 }

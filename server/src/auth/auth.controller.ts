@@ -13,12 +13,14 @@ import { AuthGuard } from '@nestjs/passport';
 import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
 import { AuthService } from './auth.service';
+import type { TokenPair } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtRefreshGuard } from './guard/jwt-refresh.guard';
 import { Public } from '../common/decorators/public.decorator';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { AUTH_ROUTES } from './constants/auth.routes';
+import { cookieConfig } from '../common/config/cookie.config';
 
 const AUTH_ATTEMPT_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 
@@ -29,32 +31,56 @@ export class AuthController {
     private readonly config: ConfigService,
   ) {}
 
+  private setAuthCookies(res: Response, tokens: TokenPair): void {
+    const cookies = cookieConfig(this.config);
+    res.cookie(cookies.access.name, tokens.accessToken, cookies.access);
+    res.cookie(cookies.refresh.name, tokens.refreshToken, cookies.refresh);
+  }
+
   @Public()
   @Throttle(AUTH_ATTEMPT_THROTTLE)
   @Post(AUTH_ROUTES.REGISTER)
-  register(@Body() dto: RegisterDto) {
-    return this.auth.register(dto);
+  async register(
+    @Body() dto: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const tokens = await this.auth.register(dto);
+    this.setAuthCookies(res, tokens);
   }
 
   @Public()
   @Throttle(AUTH_ATTEMPT_THROTTLE)
   @HttpCode(200)
   @Post(AUTH_ROUTES.LOGIN)
-  login(@Body() dto: LoginDto) {
-    return this.auth.login(dto);
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const tokens = await this.auth.login(dto);
+    this.setAuthCookies(res, tokens);
   }
 
   @Public()
   @UseGuards(JwtRefreshGuard)
   @Post(AUTH_ROUTES.REFRESH)
-  refresh(@CurrentUser() user: JwtUser & { refreshToken: string }) {
-    return this.auth.refresh(user.userId, user.refreshToken);
+  async refresh(
+    @CurrentUser() user: JwtUser & { refreshToken: string },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const tokens = await this.auth.refresh(user.userId, user.refreshToken);
+    this.setAuthCookies(res, tokens);
   }
 
   @HttpCode(200)
   @Post(AUTH_ROUTES.LOGOUT)
-  logout(@CurrentUser() user: JwtUser) {
-    return this.auth.logout(user.userId);
+  async logout(
+    @CurrentUser() user: JwtUser,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.logout(user.userId);
+    const cookies = cookieConfig(this.config);
+    res.clearCookie(cookies.access.name, { path: cookies.access.path });
+    res.clearCookie(cookies.refresh.name, { path: cookies.refresh.path });
   }
 
   @Get(AUTH_ROUTES.ME)
@@ -75,7 +101,7 @@ export class AuthController {
   @Get(AUTH_ROUTES.GOOGLE_CALLBACK)
   async googleCallback(@Req() req: any, @Res() res: Response) {
     const tokens = await this.auth.issueFor(req.user);
-    this.redirectWithTokens(res, tokens);
+    this.redirectAfterAuth(res, tokens);
   }
 
   // --- Facebook OAuth ---
@@ -91,19 +117,15 @@ export class AuthController {
   @Get(AUTH_ROUTES.FACEBOOK_CALLBACK)
   async facebookCallback(@Req() req: any, @Res() res: Response) {
     const tokens = await this.auth.issueFor(req.user);
-    this.redirectWithTokens(res, tokens);
+    this.redirectAfterAuth(res, tokens);
   }
 
-  private redirectWithTokens(
-    res: Response,
-    tokens: { accessToken: string; refreshToken: string },
-  ) {
+  private redirectAfterAuth(res: Response, tokens: TokenPair): void {
+    this.setAuthCookies(res, tokens);
     const clientUrl = this.config.get<string>(
       'CLIENT_URL',
       'http://localhost:3000',
     );
-    res.redirect(
-      `${clientUrl}/auth/callback?access=${tokens.accessToken}&refresh=${tokens.refreshToken}`,
-    );
+    res.redirect(`${clientUrl}/auth/callback`);
   }
 }
