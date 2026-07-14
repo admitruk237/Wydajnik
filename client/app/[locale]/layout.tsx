@@ -38,7 +38,7 @@ export default async function LocaleLayout({
       >
         <BackgroundLayout />
         <Header />
-        <main className="max-w-360 mx-auto px-6 pt-24 pb-8 min-h-[calc(100vh-8rem)]">{children}</main>
+        <main className="max-w-360 mx-auto px-4 pt-20 pb-4 min-h-[calc(100vh-8rem)] md:px-6 md:pt-24 md:pb-8">{children}</main>
         <Footer />
         <Toaster />
       </Providers>

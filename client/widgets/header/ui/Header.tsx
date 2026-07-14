@@ -27,8 +27,8 @@ export function Header() {
 
   return (
     <header className="header-base">
-      <div className="max-w-360 mx-auto px-6 h-18 flex items-center justify-between gap-4">
-        <Link href="/" className="text-lg font-bold logo-glow">
+      <div className="max-w-360 mx-auto px-4 h-14 flex items-center justify-between gap-2 md:px-6 md:h-18 md:gap-4">
+        <Link href="/" className="text-base font-bold logo-glow md:text-lg">
           {tCommon('appName')}
         </Link>
 

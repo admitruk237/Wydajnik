@@ -106,11 +106,11 @@ export function LoginRegisterCard() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="mx-auto flex max-w-md flex-col gap-6 py-8"
+      className="mx-auto flex max-w-md flex-col gap-4 py-4 sm:gap-6 sm:py-8"
     >
       <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
-        <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('title')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">{t('subtitle')}</p>
       </div>
 
       <Card>
@@ -125,7 +125,7 @@ export function LoginRegisterCard() {
             <Form {...loginForm}>
               <form
                 onSubmit={loginForm.handleSubmit(handleLogin)}
-                className="mt-4 space-y-4"
+                className="mt-3 space-y-3 sm:mt-4 sm:space-y-4"
               >
                 <FormField
                   control={loginForm.control}
@@ -171,7 +171,7 @@ export function LoginRegisterCard() {
             <Form {...registerForm}>
               <form
                 onSubmit={registerForm.handleSubmit(handleRegister)}
-                className="mt-4 space-y-4"
+                className="mt-3 space-y-3 sm:mt-4 sm:space-y-4"
               >
                 <FormField
                   control={registerForm.control}

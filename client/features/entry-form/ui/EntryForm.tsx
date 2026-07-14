@@ -121,7 +121,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
 
   return (
     <Form {...form}>
-      <form className="flex flex-col gap-4" onSubmit={form.handleSubmit(onValid)}>
+      <form className="flex flex-col gap-3 sm:gap-4" onSubmit={form.handleSubmit(onValid)}>
         <div className="space-y-1">
           <Label htmlFor="date">{t('date')}</Label>
           <Input

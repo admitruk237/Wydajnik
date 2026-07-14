@@ -9,9 +9,9 @@ export function Footer() {
 
   return (
     <footer className="border-t border-qf-border mt-auto">
-      <div className="max-w-360 mx-auto px-6 h-16 flex items-center justify-between gap-4 text-sm text-qf-text-muted">
+      <div className="max-w-360 mx-auto px-4 h-12 flex items-center justify-between gap-2 text-xs text-qf-text-muted sm:px-6 sm:h-16 sm:gap-4 sm:text-sm">
         <span>{tCommon('appName')}</span>
-        <nav className="flex items-center gap-4">
+        <nav className="flex items-center gap-2 sm:gap-4">
           <Link href="/privacy" className="hover:underline">
             {t('privacyTitle')}
           </Link>

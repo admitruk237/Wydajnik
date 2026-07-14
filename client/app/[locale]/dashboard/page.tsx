@@ -95,11 +95,12 @@ export default function DashboardPage() {
   const remainingDays = remainingWorkingDays(todayStr);
 
   return (
-    <div className="flex flex-col gap-6 py-4">
+    <div className="flex flex-col gap-4 py-2 sm:gap-6 sm:py-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('title')}</h1>
         <Button
-          className="animate-attention-pulse"
+          size="sm"
+          className="animate-attention-pulse sm:h-10 sm:px-4 sm:py-2 sm:text-sm"
           onClick={() => setEntryDialogDate(defaultDate())}
         >
           <Plus className="h-4 w-4" />
@@ -108,12 +109,12 @@ export default function DashboardPage() {
       </div>
 
       {loading || !data || !settings ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
           <Skeleton className="h-48 w-full" />
           {showBufferWidgets && <Skeleton className="h-48 w-full" />}
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
           <ThresholdWidget
             widgets={data.widgets}
             settings={settings}
@@ -131,7 +132,7 @@ export default function DashboardPage() {
       )}
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className="pt-4 sm:pt-6">
           {loading || !data || !settings ? (
             <div className="space-y-2">
               <Skeleton className="h-8 w-full" />
@@ -153,15 +154,17 @@ export default function DashboardPage() {
         <Button
           variant="outline"
           size="icon"
+          className="h-9 w-9 sm:h-10 sm:w-10"
           aria-label="Previous month"
           onClick={() => setMonth((m) => shiftMonth(m, -1))}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <span className="min-w-[6rem] text-center font-medium">{month}</span>
+        <span className="min-w-[6rem] text-center text-sm font-medium sm:text-base">{month}</span>
         <Button
           variant="outline"
           size="icon"
+          className="h-9 w-9 sm:h-10 sm:w-10"
           aria-label="Next month"
           disabled={isCurrentMonth}
           onClick={() => setMonth((m) => shiftMonth(m, 1))}

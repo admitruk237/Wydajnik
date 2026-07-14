@@ -234,7 +234,7 @@ export function ProfileForm({ user }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <Card>
         <CardHeader>
           <CardTitle>{t('accountSection')}</CardTitle>
@@ -270,7 +270,7 @@ export function ProfileForm({ user }: Props) {
             <CardHeader>
               <CardTitle>{t('settingsSection')}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-4 sm:space-y-6">
               <div className="space-y-2">
                 <Label>{t('measureLabel')}</Label>
                 <div className="flex gap-3">
@@ -508,7 +508,7 @@ export function ProfileForm({ user }: Props) {
                 )}
               </div>
             </CardContent>
-            <CardContent className="border-t pt-4">
+            <CardContent className="border-t pt-3 sm:pt-4">
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {t('saveButton')}
               </Button>

@@ -43,24 +43,24 @@ export function BufferWidget({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
+        <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
           {t('monthProjectionTitle')}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">
+      <CardContent className="space-y-2 sm:space-y-3">
+        <p className="text-xs text-muted-foreground sm:text-sm">
           {t('remainingWorkingDays')}: {remainingWorkingDays}
         </p>
 
         {stay.fullyCovered ? (
-          <p className="text-sm">{t('canRestFully')}</p>
+          <p className="text-xs sm:text-sm">{t('canRestFully')}</p>
         ) : (
-          <div className="space-y-1">
-            <p className="text-sm">
+          <div className="space-y-0.5 sm:space-y-1">
+            <p className="text-xs sm:text-sm">
               {t('canRestDays', { days: formatNumber(stay.restableDays) })}
             </p>
             {stay.minSustainableRate !== null && (
-              <p className="text-sm">
+              <p className="text-xs sm:text-sm">
                 {t('minSustainableRate', {
                   value: formatNumber(stay.minSustainableRate),
                 })}
@@ -70,9 +70,9 @@ export function BufferWidget({
         )}
 
         {push.achievable && (
-          <div className="space-y-1 border-t pt-2">
-            <p className="text-sm font-semibold">{t('pushToNextTitle')}</p>
-            <p className="text-sm">
+          <div className="space-y-0.5 border-t pt-2 sm:space-y-1">
+            <p className="text-xs font-semibold sm:text-sm">{t('pushToNextTitle')}</p>
+            <p className="text-xs sm:text-sm">
               {t('pushToNextPoints', {
                 points: formatNumber(push.totalPointsNeeded),
               })}
@@ -81,7 +81,7 @@ export function BufferWidget({
                 rate: formatNumber(push.requiredRatePerHour),
               })}
             </p>
-            <p className="text-sm">
+            <p className="text-xs sm:text-sm">
               {t('pushToNextEarnings', {
                 amount: formatCurrency(push.potentialMonthlyEarnings ?? 0),
               })}
@@ -89,7 +89,7 @@ export function BufferWidget({
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground">{t('last3DaysNote')}</p>
+        <p className="text-[10px] text-muted-foreground sm:text-xs">{t('last3DaysNote')}</p>
       </CardContent>
     </Card>
   );

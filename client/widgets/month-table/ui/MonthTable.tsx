@@ -28,7 +28,11 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
   const tCommon = useTranslations('common');
 
   if (days.length === 0) {
-    return <p className="py-8 text-center text-muted-foreground">{t('noEntries')}</p>;
+    return (
+      <p className="py-4 text-center text-sm text-muted-foreground sm:py-8 sm:text-base">
+        {t('noEntries')}
+      </p>
+    );
   }
 
   return (
@@ -78,7 +82,12 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
             )}
             <TableCell>{formatAmount(day.result.total)}</TableCell>
             <TableCell className="text-right">
-              <Button variant="ghost" size="sm" onClick={() => onEdit(day.date)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
+                onClick={() => onEdit(day.date)}
+              >
                 {t('editEntry')}
               </Button>
             </TableCell>

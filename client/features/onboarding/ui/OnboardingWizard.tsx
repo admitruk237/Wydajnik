@@ -211,11 +211,11 @@ export function OnboardingWizard() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
-        className="mx-auto flex max-w-2xl flex-col gap-6 py-8"
+        className="mx-auto flex max-w-2xl flex-col gap-4 py-4 sm:gap-6 sm:py-8"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('title')}</h1>
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             {t('stepOf', { current: step, total: TOTAL_STEPS })}
           </p>
         </div>
@@ -299,7 +299,7 @@ export function OnboardingWizard() {
                     <CardTitle>{t('nightBonusTitle')}</CardTitle>
                     <CardDescription>{t('nightBonusDescription')}</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-3 sm:space-y-4">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="night-bonus-enabled">
                         {t('nightBonusEnabled')}
@@ -351,7 +351,7 @@ export function OnboardingWizard() {
                       {t('housingBonusDescription')}
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-3 sm:space-y-4">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="housing-bonus-enabled">
                         {t('housingBonusEnabled')}
@@ -495,7 +495,7 @@ export function OnboardingWizard() {
             </motion.div>
           </AnimatePresence>
 
-          <CardContent className="flex justify-between border-t pt-4">
+          <CardContent className="flex justify-between border-t pt-3 sm:pt-4">
             <Button variant="outline" onClick={back} disabled={step === 1}>
               {tCommon('back')}
             </Button>

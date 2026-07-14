@@ -49,8 +49,8 @@ export function EarningsChart({ days }: Props) {
         <CardTitle>{t('chartTitle')}</CardTitle>
         <CardDescription>{t('chartDescription')}</CardDescription>
       </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
+      <CardContent className="px-1 pt-3 sm:px-6 sm:pt-6">
+        <ChartContainer config={chartConfig} className="aspect-auto h-[220px] w-full sm:h-[300px]">
           <AreaChart data={data}>
             <defs>
               <linearGradient id="fillEarnings" x1="0" y1="0" x2="0" y2="1">
@@ -75,14 +75,14 @@ export function EarningsChart({ days }: Props) {
               orientation="left"
               tickLine={false}
               axisLine={false}
-              width={48}
+              width={36}
             />
             <YAxis
               yAxisId="hours"
               orientation="right"
               tickLine={false}
               axisLine={false}
-              width={32}
+              width={24}
             />
             <ChartTooltip
               cursor={false}
