@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatCurrency, formatNumber, formatHours, splitHoursMinutes } from './format';
+import { formatCurrency, formatNumber, formatHours, formatAxisDate, splitHoursMinutes } from './format';
 
 describe('formatCurrency', () => {
   it('formats a positive number with two decimals and PLN suffix', () => {
@@ -35,6 +35,13 @@ describe('formatHours', () => {
   it('formats hours with one decimal', () => {
     expect(formatHours(8)).toBe('8.0');
     expect(formatHours(7.25)).toBe('7.3');
+  });
+});
+
+describe('formatAxisDate', () => {
+  it('formats an ISO date as day.month', () => {
+    expect(formatAxisDate('2026-07-01')).toBe('01.07');
+    expect(formatAxisDate('2026-12-31')).toBe('31.12');
   });
 });
 

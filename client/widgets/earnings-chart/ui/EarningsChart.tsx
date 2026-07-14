@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
@@ -18,17 +18,22 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/card';
-import { formatShortDate } from '@/shared/lib/format';
+import { formatAxisDate, formatShortDate } from '@/shared/lib/format';
 import type { DailyEntryRow } from '@/entities/entry';
-import { computeEvenTickIndices } from '../model/ticks';
+import { computeEvenTickIndices, computeMaxTicksForWidth, measureTextWidthPx } from '../model/ticks';
 
 interface Props {
   days: DailyEntryRow[];
 }
 
 const MOBILE_BREAKPOINT_PX = 640;
-const TICK_BUDGET_PX_MOBILE = 34;
-const TICK_BUDGET_PX_DESKTOP = 56;
+const MOBILE_TICK_FONT_PX = 10;
+const DESKTOP_TICK_FONT_PX = 12;
+const EARNINGS_AXIS_WIDTH = 36;
+const HOURS_AXIS_WIDTH = 24;
+const CHART_MARGIN_PX = 16; // recharts' own default chart margins (left+right)
+const TICK_LABEL_PADDING_PX = 10; // minimum breathing room between adjacent tick labels
+const WIDEST_AXIS_LABEL = '88.88'; // conservative width probe for the DD.MM tick format
 const FALLBACK_MAX_TICKS = 6;
 
 export function EarningsChart({ days }: Props) {
@@ -50,9 +55,15 @@ export function EarningsChart({ days }: Props) {
   }, []);
 
   const isMobile = chartWidth > 0 && chartWidth < MOBILE_BREAKPOINT_PX;
-  const tickBudgetPx = isMobile ? TICK_BUDGET_PX_MOBILE : TICK_BUDGET_PX_DESKTOP;
-  const maxTicks =
-    chartWidth > 0 ? Math.max(2, Math.floor(chartWidth / tickBudgetPx)) : FALLBACK_MAX_TICKS;
+  const tickFontPx = isMobile ? MOBILE_TICK_FONT_PX : DESKTOP_TICK_FONT_PX;
+
+  const maxTicks = useMemo(() => {
+    if (chartWidth <= 0) return FALLBACK_MAX_TICKS;
+    const plotWidth =
+      chartWidth - EARNINGS_AXIS_WIDTH - HOURS_AXIS_WIDTH - CHART_MARGIN_PX;
+    const labelWidth = measureTextWidthPx(WIDEST_AXIS_LABEL, tickFontPx);
+    return computeMaxTicksForWidth(plotWidth, labelWidth, TICK_LABEL_PADDING_PX);
+  }, [chartWidth, tickFontPx]);
 
   const chartConfig: ChartConfig = {
     earnings: {
@@ -105,21 +116,21 @@ export function EarningsChart({ days }: Props) {
               tickLine={false}
               axisLine={false}
               tickMargin={isMobile ? 4 : 8}
-              tickFormatter={(value: string) => formatShortDate(value, locale)}
+              tickFormatter={formatAxisDate}
             />
             <YAxis
               yAxisId="earnings"
               orientation="left"
               tickLine={false}
               axisLine={false}
-              width={36}
+              width={EARNINGS_AXIS_WIDTH}
             />
             <YAxis
               yAxisId="hours"
               orientation="right"
               tickLine={false}
               axisLine={false}
-              width={24}
+              width={HOURS_AXIS_WIDTH}
             />
             <ChartTooltip
               cursor={false}

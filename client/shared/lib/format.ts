@@ -25,6 +25,11 @@ export function formatShortDate(dateStr: string, locale: string): string {
   );
 }
 
+export function formatAxisDate(dateStr: string): string {
+  const [, month, day] = dateStr.split('-');
+  return `${day}.${month}`;
+}
+
 export function splitHoursMinutes(hours: number): { hours: number; minutes: number } {
   const totalMinutes = Math.round(hours * 60);
   return {
