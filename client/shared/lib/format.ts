@@ -28,12 +28,17 @@ export function formatShortDate(dateStr: string, locale: string): string {
 }
 
 export function formatShortDateFromTs(timestamp: number, locale: string): string {
+  // Recharts can call tooltip/axis formatters with a stale or empty label
+  // (e.g. mid-transition when the chart's data just changed) — guard
+  // against that producing an Invalid Date instead of a formatted string.
+  if (!Number.isFinite(timestamp)) return '';
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
     new Date(timestamp),
   );
 }
 
 export function formatAxisDate(timestamp: number): string {
+  if (!Number.isFinite(timestamp)) return '';
   const date = new Date(timestamp);
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
