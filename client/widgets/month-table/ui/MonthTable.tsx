@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
+import { AlertTriangle } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -12,7 +13,14 @@ import {
 } from '@/shared/ui/table';
 import { Button } from '@/shared/ui/button';
 import { formatAmount, formatHours, formatNumber, formatShortDate } from '@/shared/lib/format';
-import type { DailyEntryRow, MonthlySummary } from '@/entities/entry';
+import { cn } from '@/shared/lib/cn';
+import {
+  getProductivityLevel,
+  productivityLevelClass,
+  SUSPICIOUS_DAILY_POINTS,
+  type DailyEntryRow,
+  type MonthlySummary,
+} from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
 import { TotalsRow } from './totals-row';
 
@@ -65,8 +73,19 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
             className="border-b transition-colors hover:bg-muted/50"
           >
             <TableCell>{formatShortDate(day.date, locale)}</TableCell>
-            <TableCell>{formatNumber(day.totalValue)}</TableCell>
-            <TableCell>{formatNumber(day.result.productivity)}</TableCell>
+            <TableCell>
+              <span className="inline-flex items-center gap-1">
+                {formatNumber(day.totalValue)}
+                {day.totalValue > SUSPICIOUS_DAILY_POINTS && (
+                  <AlertTriangle className="h-3.5 w-3.5 text-destructive" role="img">
+                    <title>{t('suspiciousPointsHint')}</title>
+                  </AlertTriangle>
+                )}
+              </span>
+            </TableCell>
+            <TableCell className={cn(productivityLevelClass(getProductivityLevel(day.result.productivity)))}>
+              {formatNumber(day.result.productivity)}
+            </TableCell>
             <TableCell>
               {day.result.threshold
                 ? `${tCommon('level')} ${day.result.threshold.level}`

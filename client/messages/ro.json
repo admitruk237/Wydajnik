@@ -86,6 +86,7 @@
     "monthSwitcher": "Lună",
     "tableDate": "Data",
     "tablePoints": "Puncte",
+    "suspiciousPointsHint": "Puncte neobișnuit de multe într-o zi — verifică dacă nu e o greșeală",
     "tableProductivity": "Productivitate",
     "tableThreshold": "Prag",
     "tableHours": "Ore",

@@ -86,6 +86,7 @@
     "monthSwitcher": "Місяць",
     "tableDate": "Дата",
     "tablePoints": "Пункти",
+    "suspiciousPointsHint": "Незвично багато пунктів за день — перевір, чи не помилка вводу",
     "tableProductivity": "Видайність",
     "tableThreshold": "Поріг",
     "tableHours": "Години",

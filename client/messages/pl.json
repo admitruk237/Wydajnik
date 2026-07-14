@@ -86,6 +86,7 @@
     "monthSwitcher": "Miesiąc",
     "tableDate": "Data",
     "tablePoints": "Punkty",
+    "suspiciousPointsHint": "Niezwykle dużo punktów jak na jeden dzień — sprawdź, czy to nie pomyłka",
     "tableProductivity": "Wydajność",
     "tableThreshold": "Próg",
     "tableHours": "Godziny",

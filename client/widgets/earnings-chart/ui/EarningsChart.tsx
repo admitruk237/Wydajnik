@@ -62,11 +62,17 @@ export function EarningsChart({ days }: Props) {
 
   const data = useMemo(
     () =>
-      days.map((day) => ({
-        date: dateStrToTs(day.date),
-        earnings: day.result.total,
-        hours: day.hoursWorked,
-      })),
+      days
+        .map((day) => ({
+          date: dateStrToTs(day.date),
+          earnings: day.result.total,
+          hours: day.hoursWorked,
+        }))
+        // A malformed day.date would silently turn into a NaN timestamp
+        // here; keeping it in the dataset would poison dataMin/dataMax and
+        // the tick domain for every point, not just this one. Drop it at
+        // the source instead of only guarding it at format time.
+        .filter((point) => Number.isFinite(point.date)),
     [days],
   );
 

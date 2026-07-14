@@ -2,10 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 import { Card, CardContent } from '@/shared/ui/card';
+import { cn } from '@/shared/lib/cn';
 import { formatHours, formatNumber, splitHoursMinutes } from '@/shared/lib/format';
 import {
   calculateStayOnThreshold,
   calculatePushToNext,
+  getProductivityLevel,
+  productivityLevelClass,
   type MonthlySummary,
   type WidgetData,
 } from '@/entities/entry';
@@ -50,9 +53,16 @@ export function ThresholdWidget({
     <Card>
       <CardContent className="space-y-3 pt-4 sm:space-y-4 sm:pt-6">
         <p className="text-lg font-bold sm:text-2xl">
-          {widgets.currentThreshold
-            ? `${t('exactProductivity')}: ${formatNumber(widgets.productivity)}`
-            : t('noThreshold')}
+          {widgets.currentThreshold ? (
+            <>
+              {t('exactProductivity')}:{' '}
+              <span className={cn(productivityLevelClass(getProductivityLevel(widgets.productivity)))}>
+                {formatNumber(widgets.productivity)}
+              </span>
+            </>
+          ) : (
+            t('noThreshold')
+          )}
         </p>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4">

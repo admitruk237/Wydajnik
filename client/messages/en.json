@@ -86,6 +86,7 @@
     "monthSwitcher": "Month",
     "tableDate": "Date",
     "tablePoints": "Points",
+    "suspiciousPointsHint": "Unusually high points for one day — check for a typo",
     "tableProductivity": "Productivity",
     "tableThreshold": "Threshold",
     "tableHours": "Hours",

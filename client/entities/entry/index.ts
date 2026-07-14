@@ -26,3 +26,11 @@ export type {
   MonthResponse,
   UpsertEntryDto,
 } from './model/types';
+export {
+  getProductivityLevel,
+  productivityLevelClass,
+  PRODUCTIVITY_LOW_MAX,
+  PRODUCTIVITY_HIGH_MIN,
+  SUSPICIOUS_DAILY_POINTS,
+} from './model/productivity-level';
+export type { ProductivityLevel } from './model/productivity-level';
