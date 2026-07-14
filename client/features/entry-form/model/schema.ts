@@ -4,7 +4,7 @@ import { requiredNumber } from '@/shared/lib/validation';
 
 type Translator = ReturnType<typeof useTranslations>;
 
-export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function createEntryFormSchema(tv: Translator) {
   return z

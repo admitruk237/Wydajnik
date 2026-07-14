@@ -1,4 +1,4 @@
-import type { ThresholdDef } from '@/entities/settings';
+import type { ThresholdDef, PaymentType } from '@/entities/settings';
 
 export interface DailyResult {
   productivity: number | null;
@@ -25,7 +25,7 @@ export interface WidgetData {
   currentThreshold: ThresholdDef | null;
   nextThreshold: ThresholdDef | null;
   productivity: number | null;
-  paymentType: 'per_hour' | 'per_package';
+  paymentType: PaymentType;
   avgDailyHours: number | null;
   pointsBuffer: number | null;
   pointsBufferPerHour: number | null;
