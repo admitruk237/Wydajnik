@@ -3,8 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { TableCell, TableRow } from '@/shared/ui/table';
 import { CountUp } from '@/shared/ui/count-up';
+import { cn } from '@/shared/lib/cn';
 import { formatAmount, formatHours, formatNumber } from '@/shared/lib/format';
-import type { MonthlySummary } from '@/entities/entry';
+import {
+  getProductivityLevel,
+  productivityLevelClass,
+  type MonthlySummary,
+} from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
 
 interface Props {
@@ -20,7 +25,9 @@ export function TotalsRow({ monthly, settings }: Props) {
     <TableRow className="border-t-2 font-semibold">
       <TableCell>{t('total')}</TableCell>
       <TableCell>{formatNumber(monthly.totalValue)}</TableCell>
-      <TableCell>{formatNumber(monthly.productivity)}</TableCell>
+      <TableCell className={cn(productivityLevelClass(getProductivityLevel(monthly.productivity)))}>
+        {formatNumber(monthly.productivity)}
+      </TableCell>
       <TableCell>
         {monthly.threshold
           ? `${tCommon('level')} ${monthly.threshold.level}`
