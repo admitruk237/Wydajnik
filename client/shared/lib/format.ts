@@ -18,6 +18,13 @@ export function formatHours(value: number): string {
   return value.toFixed(1);
 }
 
+export function formatShortDate(dateStr: string, locale: string): string {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
+    new Date(year, month - 1, day),
+  );
+}
+
 export function splitHoursMinutes(hours: number): { hours: number; minutes: number } {
   const totalMinutes = Math.round(hours * 60);
   return {

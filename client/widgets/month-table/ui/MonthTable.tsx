@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import {
   Table,
@@ -11,7 +11,7 @@ import {
   TableRow,
 } from '@/shared/ui/table';
 import { Button } from '@/shared/ui/button';
-import { formatAmount, formatHours, formatNumber } from '@/shared/lib/format';
+import { formatAmount, formatHours, formatNumber, formatShortDate } from '@/shared/lib/format';
 import type { DailyEntryRow, MonthlySummary } from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
 import { TotalsRow } from './totals-row';
@@ -26,6 +26,7 @@ interface Props {
 export function MonthTable({ days, monthly, settings, onEdit }: Props) {
   const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
 
   if (days.length === 0) {
     return (
@@ -63,7 +64,7 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
             transition={{ duration: 0.15, delay: Math.min(index * 0.02, 0.3) }}
             className="border-b transition-colors hover:bg-muted/50"
           >
-            <TableCell>{day.date}</TableCell>
+            <TableCell>{formatShortDate(day.date, locale)}</TableCell>
             <TableCell>{formatNumber(day.totalValue)}</TableCell>
             <TableCell>{formatNumber(day.result.productivity)}</TableCell>
             <TableCell>
