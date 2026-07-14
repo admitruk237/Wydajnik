@@ -10,6 +10,7 @@ import { UsersService } from '../users/users.service';
 import { AuthProvider, User } from '../users/entities/user.entity';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { jwtConfig, type JwtConfig } from '../common/config/jwt.config';
 
 export interface TokenPair {
   accessToken: string;
@@ -18,11 +19,17 @@ export interface TokenPair {
 
 @Injectable()
 export class AuthService {
+  private readonly jwtConfig: JwtConfig;
+
   constructor(
     private readonly users: UsersService,
     private readonly jwt: JwtService,
-    private readonly config: ConfigService,
-  ) {}
+    config: ConfigService,
+  ) {
+    // Resolved eagerly so a missing JWT secret fails app startup instead of
+    // the first login/register request.
+    this.jwtConfig = jwtConfig(config);
+  }
 
   private async signTokens(user: {
     id: string;
@@ -30,12 +37,12 @@ export class AuthService {
   }): Promise<TokenPair> {
     const payload = { sub: user.id, email: user.email };
     const accessToken = await this.jwt.signAsync(payload, {
-      secret: this.config.get<string>('JWT_ACCESS_SECRET'),
-      expiresIn: this.config.get<string>('JWT_ACCESS_TTL', '900s'),
+      secret: this.jwtConfig.accessSecret,
+      expiresIn: this.jwtConfig.accessTtl,
     });
     const refreshToken = await this.jwt.signAsync(payload, {
-      secret: this.config.get<string>('JWT_REFRESH_SECRET'),
-      expiresIn: this.config.get<string>('JWT_REFRESH_TTL', '7d'),
+      secret: this.jwtConfig.refreshSecret,
+      expiresIn: this.jwtConfig.refreshTtl,
     });
     return { accessToken, refreshToken };
   }

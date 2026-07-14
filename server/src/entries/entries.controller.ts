@@ -7,14 +7,12 @@ import {
   Param,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { EntriesService } from './entries.service';
 import { UpsertEntryDto } from './dto/upsert-entry.dto';
 
-@UseGuards(JwtAuthGuard)
+// Protected by the global JwtAuthGuard (see app.module.ts) — no @UseGuards needed here.
 @Controller('entries')
 export class EntriesController {
   constructor(private readonly entries: EntriesService) {}

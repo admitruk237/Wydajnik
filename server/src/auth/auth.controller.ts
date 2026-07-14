@@ -10,13 +10,16 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
+import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { JwtRefreshGuard } from '../common/guards/jwt-refresh.guard';
+import { JwtRefreshGuard } from './guard/jwt-refresh.guard';
+import { Public } from '../common/decorators/public.decorator';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
+
+const AUTH_ATTEMPT_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 
 @Controller('auth')
 export class AuthController {
@@ -25,43 +28,48 @@ export class AuthController {
     private readonly config: ConfigService,
   ) {}
 
+  @Public()
+  @Throttle(AUTH_ATTEMPT_THROTTLE)
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
   }
 
+  @Public()
+  @Throttle(AUTH_ATTEMPT_THROTTLE)
   @HttpCode(200)
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
   }
 
+  @Public()
   @UseGuards(JwtRefreshGuard)
   @Post('refresh')
   refresh(@CurrentUser() user: JwtUser & { refreshToken: string }) {
     return this.auth.refresh(user.userId, user.refreshToken);
   }
 
-  @UseGuards(JwtAuthGuard)
   @HttpCode(200)
   @Post('logout')
   logout(@CurrentUser() user: JwtUser) {
     return this.auth.logout(user.userId);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get('me')
   me(@CurrentUser() user: JwtUser) {
     return user;
   }
 
   // --- Google OAuth ---
+  @Public()
   @UseGuards(AuthGuard('google'))
   @Get('google')
   googleAuth() {
     // Passport redirects to Google
   }
 
+  @Public()
   @UseGuards(AuthGuard('google'))
   @Get('google/callback')
   async googleCallback(@Req() req: any, @Res() res: Response) {
@@ -70,12 +78,14 @@ export class AuthController {
   }
 
   // --- Facebook OAuth ---
+  @Public()
   @UseGuards(AuthGuard('facebook'))
   @Get('facebook')
   facebookAuth() {
     // Passport redirects to Facebook
   }
 
+  @Public()
   @UseGuards(AuthGuard('facebook'))
   @Get('facebook/callback')
   async facebookCallback(@Req() req: any, @Res() res: Response) {

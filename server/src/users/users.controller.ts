@@ -1,16 +1,8 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  NotFoundException,
-  UseGuards,
-} from '@nestjs/common';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { Controller, Delete, Get, HttpCode, NotFoundException } from '@nestjs/common';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { UsersService } from './users.service';
 
-@UseGuards(JwtAuthGuard)
+// Protected by the global JwtAuthGuard (see app.module.ts) — no @UseGuards needed here.
 @Controller('users')
 export class UsersController {
   constructor(private readonly users: UsersService) {}

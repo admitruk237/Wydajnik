@@ -1,16 +1,22 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { buildDataSourceOptions } from './config/data-source.options';
 import { CalculationModule } from './calculation/calculation.module';
 import { UsersModule } from './users/users.module';
 import { SettingsModule } from './settings/settings.module';
 import { EntriesModule } from './entries/entries.module';
 import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/guard/jwt-auth.guard';
+import { DbExceptionFilter } from './common/filters/db-exception.filter';
+import { TypeOrmNotFoundFilter } from './common/filters/typeorm-not-found.filter';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }]),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => buildDataSourceOptions(config),
@@ -20,6 +26,14 @@ import { AuthModule } from './auth/auth.module';
     SettingsModule,
     EntriesModule,
     AuthModule,
+  ],
+  providers: [
+    // Order matters: rate-limit before auth, so brute-force attempts get
+    // rejected before spending time on JWT validation.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_FILTER, useClass: DbExceptionFilter },
+    { provide: APP_FILTER, useClass: TypeOrmNotFoundFilter },
   ],
 })
 export class AppModule {}
