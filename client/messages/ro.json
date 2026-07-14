@@ -26,7 +26,8 @@
     "dashboard": "Înregistrări",
     "profile": "Profil",
     "logout": "Deconectare",
-    "login": "Conectare"
+    "login": "Conectare",
+    "menu": "Meniu"
   },
   "landing": {
     "title": "Calculator de productivitate pentru depozit",

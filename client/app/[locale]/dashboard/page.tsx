@@ -4,35 +4,43 @@ import { useEffect, useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent } from '@/components/ui/card';
+import { useShallow } from 'zustand/react/shallow';
+import { Button } from '@/shared/ui/button';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { Card, CardContent } from '@/shared/ui/card';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { MonthTable } from '@/components/month-table';
-import { ThresholdWidget } from '@/components/threshold-widget';
-import { BufferWidget } from '@/components/buffer-widget';
-import { EntryForm, defaultDate } from '@/components/entry-form';
-import { useAuth } from '@/lib/auth/auth-context';
+} from '@/shared/ui/dialog';
+import { MonthTable } from '@/widgets/month-table';
+import { ThresholdWidget } from '@/widgets/threshold-widget';
+import { BufferWidget } from '@/widgets/buffer-widget';
+import { EntryForm, defaultDate } from '@/features/entry-form';
+import { useAuthStore } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
-import { getMonth } from '@/lib/api/entries';
-import { getSettings } from '@/lib/api/settings';
-import { currentMonthString, isInLastThreeDaysOfMonth, remainingWorkingDays, shiftMonth } from '@/lib/month';
-import type { MonthResponse, UserSettings } from '@/lib/types';
+import {
+  getMonth,
+  currentMonthString,
+  isInLastThreeDaysOfMonth,
+  remainingWorkingDays,
+  shiftMonth,
+  type MonthResponse,
+} from '@/entities/entry';
+import { getSettings, type UserSettings } from '@/entities/settings';
 
 const EarningsChart = dynamic(
-  () => import('@/components/earnings-chart').then((m) => m.EarningsChart),
+  () => import('@/widgets/earnings-chart').then((m) => m.EarningsChart),
   { ssr: false, loading: () => <Skeleton className="h-[300px] w-full" /> },
 );
 
 export default function DashboardPage() {
   const t = useTranslations('dashboard');
   const tLog = useTranslations('log');
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuthStore(
+    useShallow((s) => ({ user: s.user, loading: s.loading })),
+  );
   const router = useRouter();
 
   const [month, setMonth] = useState(() => currentMonthString(new Date()));

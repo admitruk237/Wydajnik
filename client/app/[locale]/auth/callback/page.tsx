@@ -4,13 +4,13 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
-import { useAuth } from '@/lib/auth/auth-context';
+import { useAuthStore } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 
 function AuthCallbackContent() {
   const t = useTranslations('auth');
   const searchParams = useSearchParams();
-  const { setTokensAndLoadUser } = useAuth();
+  const setTokensAndLoadUser = useAuthStore((s) => s.setTokensAndLoadUser);
   const router = useRouter();
   const [error, setError] = useState(false);
 
