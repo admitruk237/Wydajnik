@@ -1,20 +1,12 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Post,
-  Put,
-  UseGuards,
-} from '@nestjs/common';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { Body, Controller, Get, HttpCode, Post, Put } from '@nestjs/common';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { SettingsService } from './settings.service';
 import { UpdateSettingsDto } from './dto/update-settings.dto';
 import { UsersService } from '../users/users.service';
+import { SETTINGS_ROUTES } from './constants/settings.routes';
 
-@UseGuards(JwtAuthGuard)
-@Controller('settings')
+// Protected by the global JwtAuthGuard (see app.module.ts) — no @UseGuards needed here.
+@Controller(SETTINGS_ROUTES.ROOT)
 export class SettingsController {
   constructor(
     private readonly settings: SettingsService,
@@ -31,7 +23,7 @@ export class SettingsController {
     return this.settings.update(user.userId, dto);
   }
 
-  @Post('complete-onboarding')
+  @Post(SETTINGS_ROUTES.COMPLETE_ONBOARDING)
   @HttpCode(200)
   async completeOnboarding(@CurrentUser() user: JwtUser) {
     await this.users.markOnboarded(user.userId);

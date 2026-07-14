@@ -7,15 +7,14 @@ import {
   Param,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { EntriesService } from './entries.service';
 import { UpsertEntryDto } from './dto/upsert-entry.dto';
+import { ENTRIES_ROUTES } from './constants/entries.routes';
 
-@UseGuards(JwtAuthGuard)
-@Controller('entries')
+// Protected by the global JwtAuthGuard (see app.module.ts) — no @UseGuards needed here.
+@Controller(ENTRIES_ROUTES.ROOT)
 export class EntriesController {
   constructor(private readonly entries: EntriesService) {}
 
@@ -31,7 +30,7 @@ export class EntriesController {
   }
 
   @HttpCode(204)
-  @Delete(':id')
+  @Delete(ENTRIES_ROUTES.BY_ID)
   remove(@CurrentUser() user: JwtUser, @Param('id') id: string) {
     return this.entries.remove(user.userId, id);
   }
