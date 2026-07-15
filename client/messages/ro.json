@@ -141,7 +141,8 @@
     "saveSuccess": "Înregistrare salvată",
     "saveError": "Înregistrarea nu a putut fi salvată",
     "deleteButton": "Șterge înregistrarea",
-    "deleteConfirm": "Ștergi această înregistrare? Această acțiune nu poate fi anulată."
+    "deleteConfirm": "Ștergi această înregistrare? Această acțiune nu poate fi anulată.",
+    "futureDateError": "Nu poți crea înregistrări pentru date viitoare"
   },
   "profile": {
     "title": "Profil",

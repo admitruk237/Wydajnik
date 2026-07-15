@@ -141,7 +141,8 @@
     "saveSuccess": "Wpis zapisany",
     "saveError": "Nie udało się zapisać wpisu",
     "deleteButton": "Usuń wpis",
-    "deleteConfirm": "Usunąć ten wpis? Tej operacji nie można odwrócić."
+    "deleteConfirm": "Usunąć ten wpis? Tej operacji nie można odwrócić.",
+    "futureDateError": "Nie można tworzyć wpisów na przyszłe daty"
   },
   "profile": {
     "title": "Profil",

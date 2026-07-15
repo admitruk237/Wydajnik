@@ -141,7 +141,8 @@
     "saveSuccess": "Entry saved",
     "saveError": "Could not save the entry",
     "deleteButton": "Delete entry",
-    "deleteConfirm": "Delete this entry? This action cannot be undone."
+    "deleteConfirm": "Delete this entry? This action cannot be undone.",
+    "futureDateError": "You can't create entries for future dates"
   },
   "profile": {
     "title": "Profile",

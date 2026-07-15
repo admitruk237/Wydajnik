@@ -1,13 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { CalendarIcon } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
+import { Calendar } from '@/shared/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import {
   Form,
   FormControl,
@@ -16,9 +19,12 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form';
+import { dateStrToTs, formatFullDate } from '@/shared/lib/format';
 import { useMonthQuery, useUpsertEntryMutation, currentMonthString } from '@/entities/entry';
 import type { ProductivityMeasure } from '@/entities/settings';
+import type { AppLocale } from '@/i18n/routing';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from '../model/schema';
+import { DATE_PICKER_LOCALES } from '../model/constants';
 
 interface Props {
   initialDate: string;
@@ -32,10 +38,18 @@ function formatTimeInput(raw: string): string {
   return `${digits.slice(0, 2)}:${digits.slice(2)}`;
 }
 
+function isFutureDate(day: Date): boolean {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return day.getTime() > today.getTime();
+}
+
 export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) {
   const t = useTranslations('log');
   const tv = useTranslations('validation');
+  const locale = useLocale();
   const [date, setDate] = useState(initialDate);
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const schema = createEntryFormSchema(tv);
 
@@ -113,16 +127,34 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
       <form className="flex flex-col gap-3 sm:gap-4" onSubmit={form.handleSubmit(onValid)}>
         <div className="space-y-1">
           <Label htmlFor="date">{t('date')}</Label>
-          <Input
-            id="date"
-            type="date"
-            value={date}
-            onChange={(e) => {
-              if (e.target.value) {
-                setDate(e.target.value);
-              }
-            }}
-          />
+          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                id="date"
+                type="button"
+                variant="outline"
+                className="w-full justify-start text-left font-normal"
+              >
+                <CalendarIcon className="h-4 w-4" />
+                {formatFullDate(date, locale)}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                selected={new Date(dateStrToTs(date))}
+                onSelect={(selected) => {
+                  const year = selected.getFullYear();
+                  const month = String(selected.getMonth() + 1).padStart(2, '0');
+                  const day = String(selected.getDate()).padStart(2, '0');
+                  setDate(`${year}-${month}-${day}`);
+                  setCalendarOpen(false);
+                }}
+                locale={DATE_PICKER_LOCALES[locale as AppLocale]}
+                disabled={isFutureDate}
+                onDisabledSelect={() => toast.error(t('futureDateError'))}
+              />
+            </PopoverContent>
+          </Popover>
         </div>
 
         <FormField
