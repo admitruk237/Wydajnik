@@ -79,8 +79,10 @@ export class AuthController {
   ): Promise<void> {
     await this.auth.logout(user.userId);
     const cookies = cookieConfig(this.config);
-    res.clearCookie(cookies.access.name, { path: cookies.access.path });
-    res.clearCookie(cookies.refresh.name, { path: cookies.refresh.path });
+    const { name: _accessName, maxAge: _accessMaxAge, ...accessClearOpts } = cookies.access;
+    const { name: _refreshName, maxAge: _refreshMaxAge, ...refreshClearOpts } = cookies.refresh;
+    res.clearCookie(cookies.access.name, accessClearOpts);
+    res.clearCookie(cookies.refresh.name, refreshClearOpts);
   }
 
   @Get(AUTH_ROUTES.ME)
