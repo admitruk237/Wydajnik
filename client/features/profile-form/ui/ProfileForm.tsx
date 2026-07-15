@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -27,7 +27,7 @@ import {
 } from '@/shared/ui/form';
 import { LanguageSwitcher } from '@/features/language-switch';
 import { DeleteAccountDialog } from '@/features/delete-account';
-import { getSettings, updateSettings } from '@/entities/settings';
+import { useSettingsQuery, useUpdateSettingsMutation } from '@/entities/settings';
 import { requiredNumber, optionalNumber } from '@/shared/lib/validation';
 import type { CurrentUser } from '@/entities/user';
 import type {
@@ -45,8 +45,6 @@ export function ProfileForm({ user }: Props) {
   const tOnboarding = useTranslations('onboarding');
   const tCommon = useTranslations('common');
   const tv = useTranslations('validation');
-
-  const [loading, setLoading] = useState(true);
 
   // Schema
   const thresholdSchema = z
@@ -134,43 +132,34 @@ export function ProfileForm({ user }: Props) {
     name: 'thresholds',
   });
 
+  const updateSettingsMutation = useUpdateSettingsMutation();
+
   const productivityMeasure = form.watch('productivityMeasure');
   const paymentType = form.watch('paymentType');
   const nightBonusEnabled = form.watch('nightBonusEnabled');
   const housingBonusEnabled = form.watch('housingBonusEnabled');
 
+  const settingsQuery = useSettingsQuery();
+
   useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      try {
-        const settings = await getSettings();
-        if (cancelled) return;
-        form.reset({
-          productivityMeasure: settings.productivityMeasure,
-          paymentType: settings.paymentType,
-          nightBonusEnabled: settings.nightBonusEnabled,
-          nightBonusRate: String(settings.nightBonusRate) as unknown as undefined,
-          housingBonusEnabled: settings.housingBonusEnabled,
-          housingBonusAmount: String(settings.housingBonusAmount) as unknown as undefined,
-          thresholds: settings.thresholds.map((th) => ({
-            level: th.level,
-            minValue: String(th.minValue) as unknown as undefined,
-            maxValue: String(th.maxValue) as unknown as undefined,
-            rate: String(th.rate) as unknown as undefined,
-          })),
-        });
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [form]);
+    if (!settingsQuery.data) return;
+    const settings = settingsQuery.data;
+    form.reset({
+      productivityMeasure: settings.productivityMeasure,
+      paymentType: settings.paymentType,
+      nightBonusEnabled: settings.nightBonusEnabled,
+      nightBonusRate: String(settings.nightBonusRate) as unknown as undefined,
+      housingBonusEnabled: settings.housingBonusEnabled,
+      housingBonusAmount: String(settings.housingBonusAmount) as unknown as undefined,
+      thresholds: settings.thresholds.map((th) => ({
+        level: th.level,
+        minValue: String(th.minValue) as unknown as undefined,
+        maxValue: String(th.maxValue) as unknown as undefined,
+        rate: String(th.rate) as unknown as undefined,
+      })),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settingsQuery.data]);
 
   function addThreshold() {
     const current = form.getValues('thresholds');
@@ -217,14 +206,14 @@ export function ProfileForm({ user }: Props) {
     };
 
     try {
-      await updateSettings(dto);
+      await updateSettingsMutation.mutateAsync(dto);
       toast.success(t('saveSuccess'));
     } catch {
       toast.error(t('saveError'));
     }
   }
 
-  if (loading) {
+  if (settingsQuery.isPending) {
     return (
       <Card>
         <CardContent className="py-8 text-center text-muted-foreground">
