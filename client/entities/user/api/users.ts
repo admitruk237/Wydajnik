@@ -9,3 +9,7 @@ export async function getMe(): Promise<CurrentUser> {
 export async function deleteMe(): Promise<void> {
   await apiClient.delete('/users/me');
 }
+
+export async function logout(): Promise<void> {
+  await apiClient.post('/auth/logout');
+}
