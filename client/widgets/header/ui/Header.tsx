@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
 import { ThemeToggle } from '@/features/theme-switch';
 import { LanguageSwitcher } from '@/features/language-switch';
+import { AuthModalButton } from '@/features/auth-login';
 import { useMeQuery, useLogoutMutation } from '@/entities/user';
 import { cn } from '@/shared/lib/cn';
 
@@ -55,15 +56,20 @@ export function Header() {
             </>
           )}
           {!user && (
-            <Button asChild variant="ghost">
-              <Link href="/">{t('login')}</Link>
-            </Button>
+            <>
+              <AuthModalButton defaultTab="login" variant="ghost">
+                {t('login')}
+              </AuthModalButton>
+              <AuthModalButton defaultTab="register">{t('register')}</AuthModalButton>
+            </>
           )}
           <LanguageSwitcher />
           <ThemeToggle />
-          <Button variant="default" onClick={handleLogout}>
-            {t('logout')}
-          </Button>
+          {user && (
+            <Button variant="default" onClick={handleLogout}>
+              {t('logout')}
+            </Button>
+          )}
         </nav>
 
         {/* Mobile nav (below md): burger opens a Sheet with the same links stacked */}
@@ -106,24 +112,31 @@ export function Header() {
                   </>
                 )}
                 {!user && (
+                  <>
+                    <AuthModalButton
+                      defaultTab="login"
+                      variant="ghost"
+                      className="justify-start"
+                      onTriggerClick={closeMobileNav}
+                    >
+                      {t('login')}
+                    </AuthModalButton>
+                    <AuthModalButton defaultTab="register" onTriggerClick={closeMobileNav}>
+                      {t('register')}
+                    </AuthModalButton>
+                  </>
+                )}
+                {user && (
                   <Button
-                    asChild
-                    variant="ghost"
-                    className="justify-start"
-                    onClick={closeMobileNav}
+                    variant="default"
+                    onClick={() => {
+                      closeMobileNav();
+                      handleLogout();
+                    }}
                   >
-                    <Link href="/">{t('login')}</Link>
+                    {t('logout')}
                   </Button>
                 )}
-                <Button
-                  variant="default"
-                  onClick={() => {
-                    closeMobileNav();
-                    handleLogout();
-                  }}
-                >
-                  {t('logout')}
-                </Button>
               </nav>
             </SheetContent>
           </Sheet>

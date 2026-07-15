@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
-import { Card, CardContent, CardHeader } from '@/shared/ui/card';
+import { PasswordInput } from '@/shared/ui/password-input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import {
   Form,
@@ -24,7 +24,11 @@ import { useRouter } from '@/i18n/navigation';
 import { OAuthButtons } from './OAuthButtons';
 import { useLoginMutation, useRegisterMutation, getPostAuthRedirect } from '../index';
 
-export function LoginRegisterCard() {
+interface Props {
+  defaultTab: 'login' | 'register';
+}
+
+export function LoginRegisterCard({ defaultTab }: Props) {
   const t = useTranslations('landing');
   const tv = useTranslations('validation');
   const { data: user, isPending: loading } = useMeQuery();
@@ -33,7 +37,7 @@ export function LoginRegisterCard() {
   const loginMutation = useLoginMutation();
   const registerMutation = useRegisterMutation();
 
-  const [tab, setTab] = useState<'login' | 'register'>('login');
+  const [tab, setTab] = useState<'login' | 'register'>(defaultTab);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [registerError, setRegisterError] = useState<string | null>(null);
 
@@ -99,135 +103,138 @@ export function LoginRegisterCard() {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="mx-auto flex max-w-md flex-col gap-4 py-4 sm:gap-6 sm:py-8"
-    >
+    <div className="space-y-6">
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">{t('subtitle')}</p>
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {tab === 'login' ? t('welcomeBackTitle') : t('createAccountTitle')}
+        </h2>
+        <p className="mt-1 text-muted-foreground">
+          {tab === 'login' ? t('welcomeBackSubtitle') : t('createAccountSubtitle')}
+        </p>
       </div>
 
-      <Card>
-      <CardHeader>
-        <Tabs value={tab} onValueChange={(v) => setTab(v as 'login' | 'register')}>
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login">{t('loginTab')}</TabsTrigger>
-            <TabsTrigger value="register">{t('registerTab')}</TabsTrigger>
-          </TabsList>
+      <Tabs value={tab} onValueChange={(v) => setTab(v as 'login' | 'register')}>
+      <TabsList className="relative grid w-full grid-cols-2">
+        <motion.span
+          className="absolute inset-y-1.5 left-1.5 z-0 w-[calc(50%-6px)] rounded-sm bg-background shadow-sm dark:bg-white/10"
+          animate={{ x: tab === 'login' ? '0%' : '100%' }}
+          transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+        />
+        <TabsTrigger
+          value="login"
+          className="relative z-10 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+        >
+          {t('loginTab')}
+        </TabsTrigger>
+        <TabsTrigger
+          value="register"
+          className="relative z-10 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+        >
+          {t('registerTab')}
+        </TabsTrigger>
+      </TabsList>
 
-          <TabsContent value="login">
-            <Form {...loginForm}>
-              <form
-                onSubmit={loginForm.handleSubmit(handleLogin)}
-                className="mt-3 space-y-3 sm:mt-4 sm:space-y-4"
-              >
-                <FormField
-                  control={loginForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('email')}</FormLabel>
-                      <FormControl>
-                        <Input type="email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={loginForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('password')}</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                {loginError && (
-                  <p className="text-sm text-destructive">{loginError}</p>
-                )}
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={loginForm.formState.isSubmitting}
-                >
-                  {t('loginButton')}
-                </Button>
-              </form>
-            </Form>
-          </TabsContent>
-
-          <TabsContent value="register">
-            <Form {...registerForm}>
-              <form
-                onSubmit={registerForm.handleSubmit(handleRegister)}
-                className="mt-3 space-y-3 sm:mt-4 sm:space-y-4"
-              >
-                <FormField
-                  control={registerForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('email')}</FormLabel>
-                      <FormControl>
-                        <Input type="email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={registerForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('password')}</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={registerForm.control}
-                  name="displayName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('displayName')}</FormLabel>
-                      <FormControl>
-                        <Input type="text" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                {registerError && (
-                  <p className="text-sm text-destructive">{registerError}</p>
-                )}
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={registerForm.formState.isSubmitting}
-                >
-                  {t('registerButton')}
-                </Button>
-              </form>
-            </Form>
-          </TabsContent>
-        </Tabs>
-      </CardHeader>
-      <CardContent>
+      <TabsContent value="login" className="space-y-4">
+        <Form {...loginForm}>
+          <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
+            <FormField
+              control={loginForm.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('email')}</FormLabel>
+                  <FormControl>
+                    <Input type="email" placeholder={t('emailPlaceholder')} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={loginForm.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('password')}</FormLabel>
+                  <FormControl>
+                    <PasswordInput {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {loginError && <p className="text-sm text-destructive">{loginError}</p>}
+            <Button
+              type="submit"
+              variant="default"
+              size="lg"
+              className="w-full"
+              disabled={loginForm.formState.isSubmitting}
+            >
+              {t('loginButton')}
+            </Button>
+          </form>
+        </Form>
         <OAuthButtons />
-      </CardContent>
-      </Card>
-    </motion.div>
+      </TabsContent>
+
+      <TabsContent value="register" className="space-y-4">
+        <Form {...registerForm}>
+          <form onSubmit={registerForm.handleSubmit(handleRegister)} className="space-y-4">
+            <FormField
+              control={registerForm.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('email')}</FormLabel>
+                  <FormControl>
+                    <Input type="email" placeholder={t('emailPlaceholder')} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={registerForm.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('password')}</FormLabel>
+                  <FormControl>
+                    <PasswordInput {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={registerForm.control}
+              name="displayName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('displayName')}</FormLabel>
+                  <FormControl>
+                    <Input type="text" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {registerError && <p className="text-sm text-destructive">{registerError}</p>}
+            <Button
+              type="submit"
+              variant="default"
+              size="lg"
+              className="w-full"
+              disabled={registerForm.formState.isSubmitting}
+            >
+              {t('registerButton')}
+            </Button>
+          </form>
+        </Form>
+        <OAuthButtons />
+      </TabsContent>
+      </Tabs>
+    </div>
   );
 }

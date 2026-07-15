@@ -86,7 +86,6 @@ export class AuthService {
     displayName: string;
     provider: AuthProvider;
     googleId?: string;
-    facebookId?: string;
   }): Promise<User> {
     const existing = await this.users.findByEmail(data.email);
     if (existing) return existing;
@@ -95,7 +94,6 @@ export class AuthService {
       displayName: data.displayName,
       provider: data.provider,
       googleId: data.googleId ?? null,
-      facebookId: data.facebookId ?? null,
     });
   }
 

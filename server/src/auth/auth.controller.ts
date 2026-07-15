@@ -106,22 +106,6 @@ export class AuthController {
     this.redirectAfterAuth(res, tokens);
   }
 
-  // --- Facebook OAuth ---
-  @Public()
-  @UseGuards(AuthGuard('facebook'))
-  @Get(AUTH_ROUTES.FACEBOOK)
-  facebookAuth() {
-    // Passport redirects to Facebook
-  }
-
-  @Public()
-  @UseGuards(AuthGuard('facebook'))
-  @Get(AUTH_ROUTES.FACEBOOK_CALLBACK)
-  async facebookCallback(@Req() req: any, @Res() res: Response) {
-    const tokens = await this.auth.issueFor(req.user);
-    this.redirectAfterAuth(res, tokens);
-  }
-
   private redirectAfterAuth(res: Response, tokens: TokenPair): void {
     this.setAuthCookies(res, tokens);
     const clientUrl = this.config.get<string>(

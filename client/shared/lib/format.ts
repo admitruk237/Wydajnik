@@ -27,6 +27,14 @@ export function formatShortDate(dateStr: string, locale: string): string {
   return formatShortDateFromTs(dateStrToTs(dateStr), locale);
 }
 
+export function formatFullDate(dateStr: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(dateStrToTs(dateStr)));
+}
+
 export function formatShortDateFromTs(timestamp: number, locale: string): string {
   // Recharts can call tooltip/axis formatters with a stale or empty label
   // (e.g. mid-transition when the chart's data just changed) — guard
