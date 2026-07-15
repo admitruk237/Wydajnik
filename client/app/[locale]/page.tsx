@@ -1,5 +1,5 @@
-import { LoginRegisterCard } from '@/features/auth-login';
+import { LandingPage } from '@/widgets/landing';
 
-export default function LandingPage() {
-  return <LoginRegisterCard />;
+export default function Page() {
+  return <LandingPage />;
 }
