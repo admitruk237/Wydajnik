@@ -16,7 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form';
-import { getMonth, upsertEntry, currentMonthString } from '@/entities/entry';
+import { useMonthQuery, useUpsertEntryMutation, currentMonthString } from '@/entities/entry';
 import type { ProductivityMeasure } from '@/entities/settings';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from '../model/schema';
 
@@ -55,47 +55,36 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     },
   });
 
-  // Load existing entry for this date
+  const monthQuery = useMonthQuery(date.slice(0, 7));
+
+  // Prefill the form once the month's data has loaded for the selected date.
   useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const month = date.slice(0, 7);
-        const result = await getMonth(month);
-        if (cancelled) return;
-        const existing = result.days.find((day) => day.date === date);
-        if (existing) {
-          form.reset({
-            date,
-            totalValue: String(existing.totalValue) as unknown as undefined,
-            startTime: existing.startTime,
-            endTime: existing.endTime,
-          });
-        } else {
-          form.reset({
-            date,
-            totalValue: '' as unknown as undefined,
-            startTime: '',
-            endTime: '',
-          });
-        }
-      } catch {
-        // silently ignore load errors
-      }
+    if (!monthQuery.data) return;
+    const existing = monthQuery.data.days.find((day) => day.date === date);
+    if (existing) {
+      form.reset({
+        date,
+        totalValue: String(existing.totalValue) as unknown as undefined,
+        startTime: existing.startTime,
+        endTime: existing.endTime,
+      });
+    } else {
+      form.reset({
+        date,
+        totalValue: '' as unknown as undefined,
+        startTime: '',
+        endTime: '',
+      });
     }
-
-    load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [date, form]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date, monthQuery.data]);
 
   const totalValueLabel =
     productivityMeasure === 'packages'
       ? t('totalValuePackages')
       : t('totalValuePoints');
+
+  const upsertEntryMutation = useUpsertEntryMutation();
 
   async function onValid(raw: FormInput) {
     // After zod parsing the values are numbers
@@ -112,7 +101,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     toast.success(t('saveSuccess'));
 
     try {
-      await upsertEntry(dto);
+      await upsertEntryMutation.mutateAsync(dto);
       onSaved();
     } catch {
       toast.error(t('saveError'));
