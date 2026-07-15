@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useShallow } from 'zustand/react/shallow';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';
@@ -19,22 +19,19 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form';
-import { useAuthStore } from '@/entities/user';
+import { getMe, meQueryKey, useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 import { OAuthButtons } from './OAuthButtons';
-import { login, register } from '../api/auth';
+import { useLoginMutation, useRegisterMutation, getPostAuthRedirect } from '../index';
 
 export function LoginRegisterCard() {
   const t = useTranslations('landing');
   const tv = useTranslations('validation');
-  const { user, loading, setTokensAndLoadUser } = useAuthStore(
-    useShallow((s) => ({
-      user: s.user,
-      loading: s.loading,
-      setTokensAndLoadUser: s.setTokensAndLoadUser,
-    })),
-  );
+  const { data: user, isPending: loading } = useMeQuery();
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const loginMutation = useLoginMutation();
+  const registerMutation = useRegisterMutation();
 
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -42,7 +39,7 @@ export function LoginRegisterCard() {
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace(user.onboardingCompleted ? '/dashboard' : '/onboarding');
+      router.replace(getPostAuthRedirect(user));
     }
   }, [loading, user, router]);
 
@@ -63,9 +60,9 @@ export function LoginRegisterCard() {
   async function handleLogin(data: LoginValues) {
     setLoginError(null);
     try {
-      const tokens = await login({ email: data.email, password: data.password });
-      const me = await setTokensAndLoadUser(tokens);
-      router.replace(me.onboardingCompleted ? '/dashboard' : '/onboarding');
+      await loginMutation.mutateAsync({ email: data.email, password: data.password });
+      const me = await queryClient.fetchQuery({ queryKey: meQueryKey, queryFn: getMe });
+      router.replace(getPostAuthRedirect(me));
     } catch {
       setLoginError(t('loginError'));
     }
@@ -89,13 +86,13 @@ export function LoginRegisterCard() {
   async function handleRegister(data: RegisterValues) {
     setRegisterError(null);
     try {
-      const tokens = await register({
+      await registerMutation.mutateAsync({
         email: data.email,
         password: data.password,
         displayName: data.displayName || undefined,
       });
-      const me = await setTokensAndLoadUser(tokens);
-      router.replace(me.onboardingCompleted ? '/dashboard' : '/onboarding');
+      const me = await queryClient.fetchQuery({ queryKey: meQueryKey, queryFn: getMe });
+      router.replace(getPostAuthRedirect(me));
     } catch {
       setRegisterError(t('registerError'));
     }

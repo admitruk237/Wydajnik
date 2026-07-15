@@ -1,38 +1,30 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
-import { useAuthStore } from '@/entities/user';
+import { getMe, meQueryKey } from '@/entities/user';
+import { getPostAuthRedirect } from '@/features/auth-login';
 import { useRouter } from '@/i18n/navigation';
 
-function AuthCallbackContent() {
+export default function AuthCallbackPage() {
   const t = useTranslations('auth');
-  const searchParams = useSearchParams();
-  const setTokensAndLoadUser = useAuthStore((s) => s.setTokensAndLoadUser);
+  const queryClient = useQueryClient();
   const router = useRouter();
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    const access = searchParams.get('access');
-    const refresh = searchParams.get('refresh');
-
-    if (!access || !refresh) {
-      setError(true);
-      return;
-    }
-
     let cancelled = false;
 
     (async () => {
       try {
-        const me = await setTokensAndLoadUser({
-          accessToken: access,
-          refreshToken: refresh,
+        const me = await queryClient.fetchQuery({
+          queryKey: meQueryKey,
+          queryFn: getMe,
         });
         if (cancelled) return;
-        router.replace(me.onboardingCompleted ? '/dashboard' : '/onboarding');
+        router.replace(getPostAuthRedirect(me));
       } catch {
         if (!cancelled) setError(true);
       }
@@ -55,13 +47,5 @@ function AuthCallbackContent() {
         </>
       )}
     </div>
-  );
-}
-
-export default function AuthCallbackPage() {
-  return (
-    <Suspense fallback={null}>
-      <AuthCallbackContent />
-    </Suspense>
   );
 }

@@ -2,16 +2,13 @@
 
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { useShallow } from 'zustand/react/shallow';
 import { ProfileForm } from '@/features/profile-form';
-import { useAuthStore } from '@/entities/user';
+import { useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 
 export default function ProfilePage() {
   const t = useTranslations('profile');
-  const { user, loading: authLoading } = useAuthStore(
-    useShallow((s) => ({ user: s.user, loading: s.loading })),
-  );
+  const { data: user, isPending: authLoading } = useMeQuery();
   const router = useRouter();
 
   useEffect(() => {

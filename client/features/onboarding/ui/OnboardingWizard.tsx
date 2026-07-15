@@ -31,9 +31,13 @@ import type {
   ProductivityMeasure,
   UpdateSettingsDto,
 } from '@/entities/settings';
-import { updateSettings, completeOnboarding } from '@/entities/settings';
+import {
+  useUpdateSettingsMutation,
+  useCompleteOnboardingMutation,
+} from '@/entities/settings';
 import { useRouter } from '@/i18n/navigation';
-import { useAuthStore } from '@/entities/user';
+import { useQueryClient } from '@tanstack/react-query';
+import { meQueryKey } from '@/entities/user';
 
 const TOTAL_STEPS = 5;
 
@@ -42,7 +46,9 @@ export function OnboardingWizard() {
   const tCommon = useTranslations('common');
   const tv = useTranslations('validation');
   const router = useRouter();
-  const refreshUser = useAuthStore((s) => s.refreshUser);
+  const queryClient = useQueryClient();
+  const updateSettingsMutation = useUpdateSettingsMutation();
+  const completeOnboardingMutation = useCompleteOnboardingMutation();
 
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -197,9 +203,9 @@ export function OnboardingWizard() {
           rate: th.rate,
         })),
       };
-      await updateSettings(dto);
-      await completeOnboarding();
-      await refreshUser();
+      await updateSettingsMutation.mutateAsync(dto);
+      await completeOnboardingMutation.mutateAsync();
+      await queryClient.invalidateQueries({ queryKey: meQueryKey });
       router.replace('/dashboard');
     } finally {
       setSubmitting(false);
