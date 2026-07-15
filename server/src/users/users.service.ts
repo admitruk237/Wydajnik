@@ -24,7 +24,6 @@ export class UsersService {
     provider: AuthProvider;
     passwordHash?: string | null;
     googleId?: string | null;
-    facebookId?: string | null;
   }): Promise<User> {
     const user = this.users.create({
       email: data.email,
@@ -32,7 +31,6 @@ export class UsersService {
       provider: data.provider,
       passwordHash: data.passwordHash ?? null,
       googleId: data.googleId ?? null,
-      facebookId: data.facebookId ?? null,
       onboardingCompleted: false,
       settings: buildDefaultSettings(),
     });

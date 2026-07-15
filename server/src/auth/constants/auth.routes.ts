@@ -7,6 +7,4 @@ export const AUTH_ROUTES = {
   ME: 'me',
   GOOGLE: 'google',
   GOOGLE_CALLBACK: 'google/callback',
-  FACEBOOK: 'facebook',
-  FACEBOOK_CALLBACK: 'facebook/callback',
 };

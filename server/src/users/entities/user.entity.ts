@@ -9,7 +9,7 @@ import {
 import { UserSettings } from '../../settings/entities/user-settings.entity';
 import { DailyEntry } from '../../entries/entities/daily-entry.entity';
 
-export type AuthProvider = 'local' | 'google' | 'facebook';
+export type AuthProvider = 'local' | 'google';
 
 @Entity('users')
 export class User {
@@ -30,9 +30,6 @@ export class User {
 
   @Column({ type: 'varchar', nullable: true })
   googleId: string | null;
-
-  @Column({ type: 'varchar', nullable: true })
-  facebookId: string | null;
 
   @Column({ type: 'varchar', nullable: true })
   refreshTokenHash: string | null;
