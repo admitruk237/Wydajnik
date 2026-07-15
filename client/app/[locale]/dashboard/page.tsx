@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
@@ -20,14 +20,13 @@ import { EntryForm, defaultDate } from '@/features/entry-form';
 import { useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 import {
-  getMonth,
+  useMonthQuery,
   currentMonthString,
   isInLastThreeDaysOfMonth,
   remainingWorkingDays,
   shiftMonth,
-  type MonthResponse,
 } from '@/entities/entry';
-import { getSettings, type UserSettings } from '@/entities/settings';
+import { useSettingsQuery } from '@/entities/settings';
 
 const EarningsChart = dynamic(
   () => import('@/widgets/earnings-chart').then((m) => m.EarningsChart),
@@ -41,9 +40,6 @@ export default function DashboardPage() {
   const router = useRouter();
 
   const [month, setMonth] = useState(() => currentMonthString(new Date()));
-  const [data, setData] = useState<MonthResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [settings, setSettings] = useState<UserSettings | null>(null);
   const [entryDialogDate, setEntryDialogDate] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,27 +53,12 @@ export default function DashboardPage() {
     }
   }, [authLoading, user, router]);
 
-  const load = useCallback(async (targetMonth: string) => {
-    setLoading(true);
-    try {
-      const result = await getMonth(targetMonth);
-      setData(result);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!authLoading && user?.onboardingCompleted) {
-      load(month);
-    }
-  }, [authLoading, user, month, load]);
-
-  useEffect(() => {
-    if (!authLoading && user?.onboardingCompleted) {
-      getSettings().then(setSettings);
-    }
-  }, [authLoading, user]);
+  const canLoadData = !authLoading && !!user?.onboardingCompleted;
+  const entriesQuery = useMonthQuery(month, { enabled: canLoadData });
+  const settingsQuery = useSettingsQuery({ enabled: canLoadData });
+  const loading = !canLoadData || entriesQuery.isPending || settingsQuery.isPending;
+  const data = entriesQuery.data ?? null;
+  const settings = settingsQuery.data ?? null;
 
   if (authLoading || !user || !user.onboardingCompleted) {
     return null;
@@ -188,10 +169,7 @@ export default function DashboardPage() {
             <EntryForm
               initialDate={entryDialogDate}
               productivityMeasure={settings.productivityMeasure}
-              onSaved={() => {
-                setEntryDialogDate(null);
-                load(month);
-              }}
+              onSaved={() => setEntryDialogDate(null)}
             />
           )}
         </DialogContent>
