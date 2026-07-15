@@ -1,4 +1,6 @@
-export { getMonth, upsertEntry, deleteEntry } from './api/entries';
+export { useMonthQuery, entriesQueryKey } from './api/useMonthQuery';
+export { useUpsertEntryMutation } from './api/useUpsertEntryMutation';
+export { useDeleteEntryMutation } from './api/useDeleteEntryMutation';
 export {
   daysInMonth,
   isInLastSevenDaysOfMonth,
