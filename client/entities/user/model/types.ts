@@ -7,8 +7,3 @@ export interface CurrentUser {
   provider: AuthProvider;
   onboardingCompleted: boolean;
 }
-
-export interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-}

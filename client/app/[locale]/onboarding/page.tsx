@@ -1,15 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useShallow } from 'zustand/react/shallow';
 import { OnboardingWizard } from '@/features/onboarding';
-import { useAuthStore } from '@/entities/user';
+import { useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 
 export default function OnboardingPage() {
-  const { user, loading } = useAuthStore(
-    useShallow((s) => ({ user: s.user, loading: s.loading })),
-  );
+  const { data: user, isPending: loading } = useMeQuery();
   const router = useRouter();
 
   useEffect(() => {

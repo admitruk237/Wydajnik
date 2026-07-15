@@ -3,26 +3,28 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu } from 'lucide-react';
-import { useShallow } from 'zustand/react/shallow';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Button } from '@/shared/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
 import { ThemeToggle } from '@/features/theme-switch';
 import { LanguageSwitcher } from '@/features/language-switch';
-import { useAuthStore } from '@/entities/user';
+import { useMeQuery, useLogoutMutation } from '@/entities/user';
 import { cn } from '@/shared/lib/cn';
 
 export function Header() {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
-  const { user, signOut } = useAuthStore(
-    useShallow((s) => ({ user: s.user, signOut: s.signOut })),
-  );
+  const { data: user } = useMeQuery();
+  const logoutMutation = useLogoutMutation();
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   function closeMobileNav() {
     setMobileNavOpen(false);
+  }
+
+  function handleLogout() {
+    logoutMutation.mutate();
   }
 
   return (
@@ -59,7 +61,7 @@ export function Header() {
           )}
           <LanguageSwitcher />
           <ThemeToggle />
-          <Button variant="default" onClick={() => signOut()}>
+          <Button variant="default" onClick={handleLogout}>
             {t('logout')}
           </Button>
         </nav>
@@ -117,7 +119,7 @@ export function Header() {
                   variant="default"
                   onClick={() => {
                     closeMobileNav();
-                    signOut();
+                    handleLogout();
                   }}
                 >
                   {t('logout')}

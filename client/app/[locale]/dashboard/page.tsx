@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { Card, CardContent } from '@/shared/ui/card';
@@ -18,7 +17,7 @@ import { MonthTable } from '@/widgets/month-table';
 import { ThresholdWidget } from '@/widgets/threshold-widget';
 import { BufferWidget } from '@/widgets/buffer-widget';
 import { EntryForm, defaultDate } from '@/features/entry-form';
-import { useAuthStore } from '@/entities/user';
+import { useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 import {
   getMonth,
@@ -38,9 +37,7 @@ const EarningsChart = dynamic(
 export default function DashboardPage() {
   const t = useTranslations('dashboard');
   const tLog = useTranslations('log');
-  const { user, loading: authLoading } = useAuthStore(
-    useShallow((s) => ({ user: s.user, loading: s.loading })),
-  );
+  const { data: user, isPending: authLoading } = useMeQuery();
   const router = useRouter();
 
   const [month, setMonth] = useState(() => currentMonthString(new Date()));

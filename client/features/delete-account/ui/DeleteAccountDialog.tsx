@@ -12,26 +12,22 @@ import {
   DialogTrigger,
 } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
-import { deleteMe, useAuthStore } from '@/entities/user';
+import { useDeleteMeMutation } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 
 export function DeleteAccountDialog() {
   const t = useTranslations('profile');
   const tCommon = useTranslations('common');
-  const signOut = useAuthStore((s) => s.signOut);
+  const deleteMeMutation = useDeleteMeMutation();
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
 
   async function handleDelete() {
-    setDeleting(true);
     try {
-      await deleteMe();
-      await signOut();
+      await deleteMeMutation.mutateAsync();
       router.replace('/');
     } finally {
-      setDeleting(false);
       setOpen(false);
     }
   }
@@ -53,7 +49,7 @@ export function DeleteAccountDialog() {
           <Button
             variant="destructive"
             onClick={handleDelete}
-            disabled={deleting}
+            disabled={deleteMeMutation.isPending}
           >
             {t('deleteConfirmButton')}
           </Button>
