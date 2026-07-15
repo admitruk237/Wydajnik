@@ -751,9 +751,11 @@ export { useAuthStore } from './model/useAuthStore';
 export { useMeQuery, meQueryKey } from './api/useMeQuery';
 export { useLogoutMutation } from './api/useLogoutMutation';
 export { useDeleteMeMutation } from './api/useDeleteMeMutation';
-export { getMe } from './api/users';
+export { getMe, deleteMe } from './api/users';
 export type { CurrentUser, TokenPair, AuthProvider } from './model/types';
 ```
+
+`deleteMe` stays exported here (even though `useDeleteMeMutation` now wraps it) because `features/delete-account/ui/DeleteAccountDialog.tsx` still imports it directly — that file isn't migrated to the mutation hook until Task 5. Dropping it now would break that file's compile.
 
 - [ ] **Step 6: Drop tokens from `register`/`login`, remove `logout` from `features/auth-login`**
 
