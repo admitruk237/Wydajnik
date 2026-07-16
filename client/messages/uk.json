@@ -107,7 +107,21 @@
     "addThreshold": "Додати рівень",
     "removeThreshold": "Видалити",
     "maxThresholdsReached": "Досягнуто максимум 12 рівнів",
-    "finishButton": "Завершити налаштування"
+    "finishButton": "Завершити налаштування",
+    "employmentTypeTitle": "Тип працевлаштування",
+    "employmentTypeDescription": "Оберіть, на яких умовах ви працюєте.",
+    "employmentTypeZlecenie": "Зліценя",
+    "employmentTypeUmowaOPrace": "Умова о праце",
+    "contractRateTitle": "Ставка та нічна доплата",
+    "contractRateDescription": "Вкажіть погодинну ставку брутто та доплату за нічні години.",
+    "grossRateLabel": "Ставка брутто за годину (PLN)",
+    "contractNightBonusRateLabel": "Доплата за нічну годину (PLN)",
+    "contractOvertimeTitle": "Надгодини",
+    "contractOvertimeDescription": "Вкажіть доплату за надгодини — окремо для денних і нічних.",
+    "overtimeDayRateLabel": "Доплата за денну надгодину (PLN)",
+    "overtimeNightRateLabel": "Доплата за нічну надгодину (PLN)",
+    "akordThresholdsTitle": "Таблиця акордових порогів",
+    "akordThresholdsDescription": "Додайте до 12 порогів видайності — ставка нараховується за кожен виконаний пункт."
   },
   "dashboard": {
     "title": "Записи",

@@ -107,7 +107,21 @@
     "addThreshold": "Adaugă nivel",
     "removeThreshold": "Șterge",
     "maxThresholdsReached": "S-a atins maximul de 12 niveluri",
-    "finishButton": "Finalizează configurarea"
+    "finishButton": "Finalizează configurarea",
+    "employmentTypeTitle": "Tipul de angajare",
+    "employmentTypeDescription": "Alege condițiile în care lucrezi.",
+    "employmentTypeZlecenie": "Zlecenie",
+    "employmentTypeUmowaOPrace": "Umowa o pracę",
+    "contractRateTitle": "Tarif și bonus de noapte",
+    "contractRateDescription": "Introdu tariful orar brut și suplimentul pentru orele de noapte.",
+    "grossRateLabel": "Tarif orar brut (PLN)",
+    "contractNightBonusRateLabel": "Supliment pentru ora de noapte (PLN)",
+    "contractOvertimeTitle": "Ore suplimentare",
+    "contractOvertimeDescription": "Introdu suplimentul pentru orele suplimentare — separat pentru zi și noapte.",
+    "overtimeDayRateLabel": "Supliment oră suplimentară de zi (PLN)",
+    "overtimeNightRateLabel": "Supliment oră suplimentară de noapte (PLN)",
+    "akordThresholdsTitle": "Tabel de praguri acord",
+    "akordThresholdsDescription": "Adaugă până la 12 praguri de productivitate — tariful se plătește pentru fiecare unitate produsă."
   },
   "dashboard": {
     "title": "Înregistrări",
