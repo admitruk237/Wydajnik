@@ -12,19 +12,19 @@ export interface CustomBonus {
 }
 
 export interface ContractSettings {
-  grossRate: number;
-  nightBonusRate: number;
-  overtimeDayRate: number;
-  overtimeNightRate: number;
+  monthlySalary: number;
+  minimumWage: number;
+  isUnder26: boolean;
+  ppkEnabled: boolean;
   akordThresholds: AkordThreshold[];
   customBonuses: CustomBonus[];
 }
 
 export interface UpdateContractSettingsDto {
-  grossRate?: number;
-  nightBonusRate?: number;
-  overtimeDayRate?: number;
-  overtimeNightRate?: number;
+  monthlySalary?: number;
+  minimumWage?: number;
+  isUnder26?: boolean;
+  ppkEnabled?: boolean;
   akordThresholds?: AkordThreshold[];
 }
 

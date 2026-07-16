@@ -26,6 +26,7 @@ export interface MonthlySummary {
   overtimeBonus: number;
   akordBonus: number;
   total: number;
+  netTotal: number | null;
 }
 
 export interface WidgetData {
