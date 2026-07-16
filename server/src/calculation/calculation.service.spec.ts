@@ -161,11 +161,13 @@ describe('CalculationService.calculateWidgets', () => {
 describe('CalculationService — contract (umowa o pracę)', () => {
   const service = new CalculationService();
 
+  // monthlySalary 5000, workingHoursNorm 168 -> hourlyRate = 29.7619...
+  // minimumWage 4806, workingHoursNorm 168 -> nightRate = 0.20*4806/168 = 5.721428...
+  // These match the real 2026 Polish figures used to validate the formulas by hand.
   const baseSettings: ContractCalcSettings = {
-    grossRate: 20,
-    nightBonusRate: 5,
-    overtimeDayRate: 10,
-    overtimeNightRate: 15,
+    monthlySalary: 5000,
+    minimumWage: 4806,
+    workingHoursNorm: 168,
     akordThresholds: [
       { level: 1, minValue: 0, maxValue: 99.99, rate: 0 },
       { level: 2, minValue: 100, maxValue: 149.99, rate: 0.05 },
@@ -174,37 +176,46 @@ describe('CalculationService — contract (umowa o pracę)', () => {
   };
 
   describe('calculateDailyContract', () => {
-    it('pays gross rate for all hours plus night and overtime surcharges', () => {
+    it('never allocates base salary to a single day', () => {
       const input: ContractDailyInput = {
         totalValue: 0,
-        hoursWorked: 10,
-        nightHours: 2,
-        overtimeDayHours: 1,
-        overtimeNightHours: 1,
-      };
-      const result = service.calculateDailyContract(input, baseSettings);
-
-      expect(result.basePay).toBe(200); // 20 * 10
-      expect(result.nightBonus).toBe(10); // 5 * 2
-      expect(result.overtimeBonus).toBe(25); // 10*1 + 15*1
-      expect(result.total).toBe(235);
-    });
-
-    it('pays no akord bonus at productivity in the zero-rate bracket', () => {
-      const input: ContractDailyInput = {
-        totalValue: 160,
         hoursWorked: 8,
         nightHours: 0,
         overtimeDayHours: 0,
         overtimeNightHours: 0,
       };
-      // productivity = 20 -> falls in the level-1 (0-99.99) zero-rate bracket -> no akord bonus
       const result = service.calculateDailyContract(input, baseSettings);
-      expect(result.threshold?.level).toBe(1);
-      expect(result.akordBonus).toBe(0);
+      expect(result.basePay).toBe(0);
     });
 
-    it('pays akord bonus as rate * totalValue when productivity crosses a threshold', () => {
+    it('pays the night differential from minimumWage/workingHoursNorm, not monthlySalary', () => {
+      const input: ContractDailyInput = {
+        totalValue: 0,
+        hoursWorked: 8,
+        nightHours: 2,
+        overtimeDayHours: 0,
+        overtimeNightHours: 0,
+      };
+      // 0.20 * 4806 / 168 = 5.721428... ; * 2 nightHours = 11.442857 -> 11.44
+      const result = service.calculateDailyContract(input, baseSettings);
+      expect(result.nightBonus).toBeCloseTo(11.44, 2);
+    });
+
+    it('pays overtime as full hourlyRate x1.5 (day) / x2.0 (night), not a surcharge on top', () => {
+      const input: ContractDailyInput = {
+        totalValue: 0,
+        hoursWorked: 10,
+        nightHours: 0,
+        overtimeDayHours: 1,
+        overtimeNightHours: 1,
+      };
+      // hourlyRate = 5000/168 = 29.761904...
+      // overtimeBonus = 29.761904*1.5 + 29.761904*2.0 = 44.642857 + 59.523809 = 104.166666
+      const result = service.calculateDailyContract(input, baseSettings);
+      expect(result.overtimeBonus).toBeCloseTo(104.17, 2);
+    });
+
+    it('still computes the akord bonus as rate * totalValue via the existing threshold mechanism', () => {
       const input: ContractDailyInput = {
         totalValue: 1300,
         hoursWorked: 8,
@@ -212,10 +223,10 @@ describe('CalculationService — contract (umowa o pracę)', () => {
         overtimeDayHours: 0,
         overtimeNightHours: 0,
       };
-      // productivity = 162.5 -> level 3 threshold, rate 0.06
+      // productivity = 162.5 -> level 3, rate 0.06 -> 0.06*1300 = 78
       const result = service.calculateDailyContract(input, baseSettings);
       expect(result.threshold?.level).toBe(3);
-      expect(result.akordBonus).toBe(78); // 0.06 * 1300
+      expect(result.akordBonus).toBe(78);
     });
 
     it('returns all zeros when hoursWorked is zero', () => {
@@ -233,33 +244,28 @@ describe('CalculationService — contract (umowa o pracę)', () => {
   });
 
   describe('calculateMonthlyContract', () => {
-    it('sums daily inputs and adds the custom bonuses total once', () => {
+    it('pays monthlySalary once (not per entry) plus summed night/overtime/akord/custom bonuses', () => {
       const entries: ContractDailyInput[] = [
-        {
-          totalValue: 0,
-          hoursWorked: 8,
-          nightHours: 0,
-          overtimeDayHours: 0,
-          overtimeNightHours: 0,
-        },
-        {
-          totalValue: 0,
-          hoursWorked: 8,
-          nightHours: 2,
-          overtimeDayHours: 1,
-          overtimeNightHours: 0,
-        },
+        { totalValue: 0, hoursWorked: 8, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0 },
+        { totalValue: 0, hoursWorked: 8, nightHours: 2, overtimeDayHours: 1, overtimeNightHours: 0 },
       ];
       const result = service.calculateMonthlyContract(entries, baseSettings, 300);
 
       expect(result.totalHours).toBe(16);
-      expect(result.totalNightHours).toBe(2);
-      expect(result.totalOvertimeDayHours).toBe(1);
-      expect(result.basePay).toBe(320); // 20 * 16
-      expect(result.nightBonus).toBe(10); // 5 * 2
-      expect(result.overtimeBonus).toBe(10); // 10 * 1
+      expect(result.basePay).toBe(5000); // monthlySalary, once — not 5000 * some hours factor
+      // nightBonus = 0.20*4806/168 * 2 = 11.442857 -> 11.44
+      expect(result.nightBonus).toBeCloseTo(11.44, 2);
+      // overtimeBonus = (5000/168)*1.5*1 = 44.642857 -> 44.64
+      expect(result.overtimeBonus).toBeCloseTo(44.64, 2);
       expect(result.customBonusesTotal).toBe(300);
-      expect(result.total).toBe(320 + 10 + 10 + 300);
+      expect(result.netTotal).toBeNull(); // populated by EntriesService, not here
+      expect(result.total).toBeCloseTo(5000 + 11.44 + 44.64 + 300, 1);
+    });
+
+    it('pays no base salary for a month with zero logged hours', () => {
+      const result = service.calculateMonthlyContract([], baseSettings, 0);
+      expect(result.basePay).toBe(0);
+      expect(result.total).toBe(0);
     });
   });
 });

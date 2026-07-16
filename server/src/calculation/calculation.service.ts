@@ -112,6 +112,7 @@ export class CalculationService {
         housingBonus: this.round(housingBonus),
         overtimeBonus: 0,
         akordBonus: 0,
+        netTotal: null,
         total: this.round(nightBonus + housingBonus),
       };
     }
@@ -138,6 +139,7 @@ export class CalculationService {
       housingBonus: this.round(housingBonus),
       overtimeBonus: 0,
       akordBonus: 0,
+      netTotal: null,
       total: this.round(basePay + nightBonus + housingBonus),
     };
   }
@@ -217,11 +219,14 @@ export class CalculationService {
       };
     }
 
-    const basePay = settings.grossRate * hoursWorked;
-    const nightBonus = settings.nightBonusRate * nightHours;
+    const hourlyRate = settings.monthlySalary / settings.workingHoursNorm;
+    const nightRate = (0.2 * settings.minimumWage) / settings.workingHoursNorm;
+
+    // Base salary is a monthly concept — never allocated to a single day.
+    const basePay = 0;
+    const nightBonus = nightRate * nightHours;
     const overtimeBonus =
-      settings.overtimeDayRate * overtimeDayHours +
-      settings.overtimeNightRate * overtimeNightHours;
+      hourlyRate * 1.5 * overtimeDayHours + hourlyRate * 2.0 * overtimeNightHours;
 
     const productivity = totalValue / hoursWorked;
     const threshold = this.findThreshold(productivity, settings.akordThresholds);
@@ -230,12 +235,12 @@ export class CalculationService {
     return {
       productivity,
       threshold,
-      basePay: this.round(basePay),
+      basePay,
       nightBonus: this.round(nightBonus),
       housingBonus: 0,
       overtimeBonus: this.round(overtimeBonus),
       akordBonus: this.round(akordBonus),
-      total: this.round(basePay + nightBonus + overtimeBonus + akordBonus),
+      total: this.round(nightBonus + overtimeBonus + akordBonus),
     };
   }
 
@@ -250,10 +255,12 @@ export class CalculationService {
     const totalOvertimeDayHours = entries.reduce((s, e) => s + e.overtimeDayHours, 0);
     const totalOvertimeNightHours = entries.reduce((s, e) => s + e.overtimeNightHours, 0);
 
-    const nightBonus = settings.nightBonusRate * totalNightHours;
+    const hourlyRate = settings.monthlySalary / settings.workingHoursNorm;
+    const nightRate = (0.2 * settings.minimumWage) / settings.workingHoursNorm;
+
+    const nightBonus = nightRate * totalNightHours;
     const overtimeBonus =
-      settings.overtimeDayRate * totalOvertimeDayHours +
-      settings.overtimeNightRate * totalOvertimeNightHours;
+      hourlyRate * 1.5 * totalOvertimeDayHours + hourlyRate * 2.0 * totalOvertimeNightHours;
 
     if (totalHours <= 0) {
       return {
@@ -270,11 +277,12 @@ export class CalculationService {
         housingBonus: 0,
         overtimeBonus: this.round(overtimeBonus),
         akordBonus: 0,
+        netTotal: null,
         total: this.round(nightBonus + overtimeBonus + customBonusesTotal),
       };
     }
 
-    const basePay = settings.grossRate * totalHours;
+    const basePay = settings.monthlySalary;
     const productivity = totalValue / totalHours;
     const threshold = this.findThreshold(productivity, settings.akordThresholds);
     const akordBonus = this.thresholdRate(threshold) * totalValue;
@@ -293,6 +301,7 @@ export class CalculationService {
       housingBonus: 0,
       overtimeBonus: this.round(overtimeBonus),
       akordBonus: this.round(akordBonus),
+      netTotal: null,
       total: this.round(
         basePay + nightBonus + overtimeBonus + akordBonus + customBonusesTotal,
       ),
