@@ -6,6 +6,8 @@ export interface DailyResult {
   basePay: number;
   nightBonus: number;
   housingBonus: number;
+  overtimeBonus: number;
+  akordBonus: number;
   total: number;
 }
 
@@ -13,11 +15,16 @@ export interface MonthlySummary {
   totalValue: number;
   totalHours: number;
   totalNightHours: number;
+  totalOvertimeDayHours: number;
+  totalOvertimeNightHours: number;
+  customBonusesTotal: number;
   productivity: number | null;
   threshold: ThresholdDef | null;
   basePay: number;
   nightBonus: number;
   housingBonus: number;
+  overtimeBonus: number;
+  akordBonus: number;
   total: number;
 }
 
@@ -38,6 +45,8 @@ export interface DailyEntryRow {
   totalValue: number;
   hoursWorked: number;
   nightHours: number;
+  overtimeDayHours: number;
+  overtimeNightHours: number;
   startTime: string;
   endTime: string;
   result: DailyResult;
