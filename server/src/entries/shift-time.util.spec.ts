@@ -53,4 +53,35 @@ describe('computeShift', () => {
     expect(r.hoursWorked).toBe(4);
     expect(r.nightHours).toBe(4);
   });
+
+  it('reports zero overtime for an exactly-8-hour day shift', () => {
+    const r = computeShift('08:00', '16:00');
+    expect(r.overtimeDayHours).toBe(0);
+    expect(r.overtimeNightHours).toBe(0);
+  });
+
+  it('splits a 10-hour day shift into 8 normal + 2 day overtime hours', () => {
+    const r = computeShift('08:00', '18:00');
+    expect(r.overtimeDayHours).toBe(2);
+    expect(r.overtimeNightHours).toBe(0);
+  });
+
+  it('counts overtime hours that fall in the night window as night overtime', () => {
+    // 14:00 -> 00:00 = 10h. First 8h (14:00-22:00) are normal, last 2h
+    // (22:00-00:00) are overtime and entirely inside the night window.
+    const r = computeShift('14:00', '00:00');
+    expect(r.hoursWorked).toBe(10);
+    expect(r.overtimeDayHours).toBe(0);
+    expect(r.overtimeNightHours).toBe(2);
+  });
+
+  it('splits overtime across the day/night boundary', () => {
+    // 13:00 -> 00:00 = 11h. First 8h (13:00-21:00) normal. Remaining 3h
+    // overtime (21:00-00:00): 21:00-22:00 is day overtime (1h),
+    // 22:00-00:00 is night overtime (2h).
+    const r = computeShift('13:00', '00:00');
+    expect(r.hoursWorked).toBe(11);
+    expect(r.overtimeDayHours).toBe(1);
+    expect(r.overtimeNightHours).toBe(2);
+  });
 });
