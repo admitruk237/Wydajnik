@@ -25,10 +25,13 @@ describe('EntriesService.getMonth', () => {
     ]),
   } as any;
 
-  const settingsService = { getForUser: jest.fn().mockResolvedValue(settings) } as any;
+  const settingsService = {
+    getForUser: jest.fn().mockResolvedValue({ ...settings, employmentType: 'zlecenie' }),
+  } as any;
+  const contractSettingsService = {} as any;
 
   it('returns per-day results + monthly summary + widgets', async () => {
-    const svc = new EntriesService(repo, calc, settingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
     const result = await svc.getMonth('u1', '2026-06');
     expect(result.days).toHaveLength(2);
     expect(result.days[0].result.threshold?.level).toBe(2);
@@ -39,7 +42,7 @@ describe('EntriesService.getMonth', () => {
   });
 
   it('strips seconds from Postgres time columns (HH:MM:SS -> HH:mm)', async () => {
-    const svc = new EntriesService(repo, calc, settingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
     const result = await svc.getMonth('u1', '2026-06');
     expect(result.days[0].startTime).toBe('20:00');
     expect(result.days[0].endTime).toBe('05:00');
@@ -51,6 +54,7 @@ describe('EntriesService.getMonth', () => {
 describe('EntriesService.upsert', () => {
   const calc = new CalculationService();
   const settingsService = {} as any;
+  const contractSettingsService = {} as any;
 
   it('derives and saves hoursWorked/nightHours from start/end time', async () => {
     const saved: any[] = [];
@@ -63,7 +67,7 @@ describe('EntriesService.upsert', () => {
       }),
     } as any;
 
-    const svc = new EntriesService(repo, calc, settingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
     await svc.upsert('u1', {
       date: '2026-06-01',
       totalValue: 1400,
@@ -83,7 +87,7 @@ describe('EntriesService.upsert', () => {
       create: jest.fn((data: any) => data),
       save: jest.fn(),
     } as any;
-    const svc = new EntriesService(repo, calc, settingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
 
     await expect(
       svc.upsert('u1', {
