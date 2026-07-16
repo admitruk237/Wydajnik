@@ -52,25 +52,38 @@ describe('ContractSettingsService', () => {
   it('adds a bonus scoped to the user contract settings', async () => {
     const existing = { id: 's1' };
     const bonusSave = jest.fn().mockResolvedValue({ id: 'b1', name: 'X', amount: 100 });
+    const bonusCreate = jest.fn((v) => v);
     const { service } = buildService({
       findOne: jest.fn().mockResolvedValue(existing),
+      bonusCreate,
       bonusSave,
     });
 
     await service.addBonus('u1', { name: 'X', amount: 100 });
 
+    expect(bonusCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contractSettings: { id: 's1' },
+        name: 'X',
+        amount: 100,
+      }),
+    );
     expect(bonusSave).toHaveBeenCalled();
   });
 
   it('throws NotFoundException when removing a bonus that does not belong to the user', async () => {
     const existing = { id: 's1' };
+    const bonusFindOne = jest.fn().mockResolvedValue(null);
     const { service } = buildService({
       findOne: jest.fn().mockResolvedValue(existing),
-      bonusFindOne: jest.fn().mockResolvedValue(null),
+      bonusFindOne,
     });
 
     await expect(service.removeBonus('u1', 'nonexistent')).rejects.toBeInstanceOf(
       NotFoundException,
     );
+    expect(bonusFindOne).toHaveBeenCalledWith({
+      where: { id: 'nonexistent', contractSettings: { id: 's1' } },
+    });
   });
 });
