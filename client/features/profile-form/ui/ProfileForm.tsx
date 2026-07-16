@@ -27,6 +27,7 @@ import {
 import { LanguageSwitcher } from '@/features/language-switch';
 import { DeleteAccountDialog } from '@/features/delete-account';
 import { ThresholdsFieldArray } from '@/features/onboarding';
+import { CustomBonusesSection } from './CustomBonusesSection';
 import { useSettingsQuery, useUpdateSettingsMutation } from '@/entities/settings';
 import {
   useContractSettingsQuery,
@@ -811,6 +812,8 @@ export function ProfileForm({ user }: Props) {
           </Card>
         </form>
       </Form>
+
+      {employmentType === 'umowa_o_prace' && <CustomBonusesSection />}
 
       <Card>
         <CardHeader>
