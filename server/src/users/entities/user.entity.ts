@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { UserSettings } from '../../settings/entities/user-settings.entity';
 import { DailyEntry } from '../../entries/entities/daily-entry.entity';
+import { ContractSettings } from '../../contract-settings/entities/contract-settings.entity';
 
 export type AuthProvider = 'local' | 'google';
 
@@ -42,6 +43,9 @@ export class User {
 
   @OneToOne(() => UserSettings, (s) => s.user, { cascade: true })
   settings: UserSettings;
+
+  @OneToOne(() => ContractSettings, (c) => c.user, { cascade: true })
+  contractSettings: ContractSettings;
 
   @OneToMany(() => DailyEntry, (e) => e.user, { cascade: true })
   entries: DailyEntry[];
