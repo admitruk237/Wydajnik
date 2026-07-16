@@ -58,6 +58,10 @@ export class UpdateSettingsDto {
   currency?: string;
 
   @IsOptional()
+  @IsIn(['zlecenie', 'umowa_o_prace'])
+  employmentType?: 'zlecenie' | 'umowa_o_prace';
+
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(12)
   @ValidateNested({ each: true })

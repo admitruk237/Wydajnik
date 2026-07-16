@@ -40,6 +40,8 @@ export class SettingsService {
       settings.housingBonusAmount = dto.housingBonusAmount;
     if (dto.language !== undefined) settings.language = dto.language;
     if (dto.currency !== undefined) settings.currency = dto.currency;
+    if (dto.employmentType !== undefined)
+      settings.employmentType = dto.employmentType;
 
     if (dto.thresholds !== undefined) {
       settings.thresholds = dto.thresholds.map((t) =>
