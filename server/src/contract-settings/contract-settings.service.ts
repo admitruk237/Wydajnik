@@ -6,6 +6,8 @@ import { AkordThreshold } from './entities/akord-threshold.entity';
 import { CustomBonus } from './entities/custom-bonus.entity';
 import { UpdateContractSettingsDto } from './dto/update-contract-settings.dto';
 import { CreateCustomBonusDto } from './dto/create-custom-bonus.dto';
+import { buildDefaultContractSettings } from './default-contract-settings';
+import { User } from '../users/entities/user.entity';
 
 @Injectable()
 export class ContractSettingsService {
@@ -21,8 +23,14 @@ export class ContractSettingsService {
       where: { user: { id: userId } },
       relations: ['akordThresholds', 'customBonuses'],
     });
-    if (!found) throw new NotFoundException('Contract settings not found');
-    return found;
+    if (found) return found;
+
+    // Users who registered before this feature shipped have no row yet.
+    // Lazily seed the same defaults a new registration would get.
+    const defaults = Object.assign(buildDefaultContractSettings(), {
+      user: { id: userId } as User,
+    });
+    return this.settings.save(defaults);
   }
 
   async update(

@@ -27,10 +27,24 @@ describe('ContractSettingsService', () => {
     return { service, settingsRepo, bonusRepo };
   }
 
-  it('throws NotFoundException when contract settings are missing', async () => {
-    const { service } = buildService({ findOne: jest.fn().mockResolvedValue(null) });
-    await expect(service.getForUser('u1')).rejects.toBeInstanceOf(
-      NotFoundException,
+  it('creates and returns default contract settings when none exist for the user', async () => {
+    const save = jest.fn().mockImplementation((s) => s);
+    const { service } = buildService({
+      findOne: jest.fn().mockResolvedValue(null),
+      save,
+    });
+
+    const result = await service.getForUser('u1');
+
+    expect(save).toHaveBeenCalled();
+    expect(result.grossRate).toBe(0);
+    expect(result.nightBonusRate).toBe(0);
+    expect(result.overtimeDayRate).toBe(0);
+    expect(result.overtimeNightRate).toBe(0);
+    expect(result.akordThresholds).toHaveLength(9);
+    expect(result.customBonuses).toEqual([]);
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ user: { id: 'u1' } }),
     );
   });
 
