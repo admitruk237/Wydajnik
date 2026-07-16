@@ -14,6 +14,8 @@ import {
   DailyInput,
 } from '../calculation/calculation.types';
 import { computeShift } from './shift-time.util';
+import { getWorkingHoursNorm } from '../calculation/working-hours-norm';
+import { calculateNetSalary } from '../calculation/net-salary.util';
 
 @Injectable()
 export class EntriesService {
@@ -41,12 +43,14 @@ export class EntriesService {
     };
   }
 
-  private toContractCalcSettings(s: ContractSettings): ContractCalcSettings {
+  private toContractCalcSettings(
+    s: ContractSettings,
+    workingHoursNorm: number,
+  ): ContractCalcSettings {
     return {
-      grossRate: Number(s.grossRate),
-      nightBonusRate: Number(s.nightBonusRate),
-      overtimeDayRate: Number(s.overtimeDayRate),
-      overtimeNightRate: Number(s.overtimeNightRate),
+      monthlySalary: Number(s.monthlySalary),
+      minimumWage: Number(s.minimumWage),
+      workingHoursNorm,
       akordThresholds: (s.akordThresholds ?? []).map((t: any) => ({
         level: t.level,
         minValue: Number(t.minValue),
@@ -89,12 +93,26 @@ export class EntriesService {
 
     if (userSettings.employmentType === 'umowa_o_prace') {
       const rawContractSettings = await this.contractSettings.getForUser(userId);
-      const contractSettings = this.toContractCalcSettings(rawContractSettings);
+      const workingHoursNorm = getWorkingHoursNorm(year, mon);
+      const contractSettings = this.toContractCalcSettings(
+        rawContractSettings,
+        workingHoursNorm,
+      );
       const customBonusesTotal = (rawContractSettings.customBonuses ?? []).reduce(
         (sum, b) => sum + Number(b.amount),
         0,
       );
       const inputs = rows.map((r) => this.toContractInput(r));
+
+      const monthly = this.calc.calculateMonthlyContract(
+        inputs,
+        contractSettings,
+        customBonusesTotal,
+      );
+      const netTotal = calculateNetSalary(monthly.total, {
+        isUnder26: rawContractSettings.isUnder26,
+        ppkEnabled: rawContractSettings.ppkEnabled,
+      });
 
       return {
         days: rows.map((row) => ({
@@ -112,11 +130,7 @@ export class EntriesService {
             contractSettings,
           ),
         })),
-        monthly: this.calc.calculateMonthlyContract(
-          inputs,
-          contractSettings,
-          customBonusesTotal,
-        ),
+        monthly: { ...monthly, netTotal },
         widgets: this.calc.calculateWidgets(
           inputs.map((i) => ({
             totalValue: i.totalValue,

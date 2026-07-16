@@ -55,10 +55,10 @@ describe('EntriesService.getMonth (umowa_o_prace)', () => {
   const calc = new CalculationService();
 
   const contractSettings = {
-    grossRate: 20,
-    nightBonusRate: 5,
-    overtimeDayRate: 10,
-    overtimeNightRate: 15,
+    monthlySalary: 5000,
+    minimumWage: 4806,
+    isUnder26: false,
+    ppkEnabled: false,
     akordThresholds: [
       { level: 1, minValue: 0, maxValue: 99.99, rate: 0 },
       { level: 2, minValue: 100, maxValue: 149.99, rate: 0.05 },
@@ -122,16 +122,25 @@ describe('EntriesService.getMonth (umowa_o_prace)', () => {
     expect(result.monthly.customBonusesTotal).toBe(300); // 100 + 200
 
     // per-day contract calculation used the mocked overtime hours
+    // workingHoursNorm for 2026-06 is 168 (getWorkingHoursNorm(2026, 6))
+    // hourlyRate = 5000/168, nightRate = (0.2*4806)/168
     expect(result.days[0].overtimeDayHours).toBe(1);
     expect(result.days[0].overtimeNightHours).toBe(1);
-    expect(result.days[0].result.overtimeBonus).toBe(25); // 10*1 + 15*1
-    expect(result.days[0].result.basePay).toBe(200); // 20 * 10
-    expect(result.days[0].result.nightBonus).toBe(10); // 5 * 2
+    expect(result.days[0].result.overtimeBonus).toBe(104.17); // 5000/168 * 1.5 + 5000/168 * 2.0
+    expect(result.days[0].result.basePay).toBe(0); // base salary is monthly-only, never per day
+    expect(result.days[0].result.nightBonus).toBe(11.44); // (0.2*4806)/168 * 2
 
     // monthly totals aggregate across both entries
     expect(result.monthly.totalHours).toBe(18); // 10 + 8
     expect(result.monthly.totalOvertimeDayHours).toBe(1);
     expect(result.monthly.totalOvertimeNightHours).toBe(1);
+    expect(result.monthly.basePay).toBe(5000); // monthlySalary attached once at the monthly level
+    expect(result.monthly.total).toBe(5415.61); // 5000 + 11.44(ish) + 104.17(ish) + 0 akord + 300 custom bonuses
+
+    // net salary computed from the monthly gross total, using raw ContractSettings flags
+    expect(result.monthly.netTotal).not.toBeNull();
+    expect(typeof result.monthly.netTotal).toBe('number');
+    expect(result.monthly.netTotal).toBe(4021.77);
 
     // widgets computed from the contract akord thresholds
     expect(result.widgets.currentThreshold?.level).toBeDefined();
