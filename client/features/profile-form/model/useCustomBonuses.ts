@@ -8,9 +8,10 @@ import {
 
 interface UseCustomBonusesResult {
   bonuses: CustomBonus[];
-  addBonus: (name: string, amount: number) => void;
-  removeBonus: (id: string) => void;
+  addBonus: (name: string, amount: number) => Promise<void>;
+  removeBonus: (id: string) => Promise<void>;
   isAdding: boolean;
+  isDeleting: boolean;
 }
 
 export function useCustomBonuses(): UseCustomBonusesResult {
@@ -19,15 +20,15 @@ export function useCustomBonuses(): UseCustomBonusesResult {
   const deleteMutation = useDeleteCustomBonusMutation();
 
   const addBonus = useCallback(
-    (name: string, amount: number) => {
-      createMutation.mutate({ name: name.trim(), amount });
+    async (name: string, amount: number) => {
+      await createMutation.mutateAsync({ name: name.trim(), amount });
     },
     [createMutation],
   );
 
   const removeBonus = useCallback(
-    (id: string) => {
-      deleteMutation.mutate(id);
+    async (id: string) => {
+      await deleteMutation.mutateAsync(id);
     },
     [deleteMutation],
   );
@@ -37,5 +38,6 @@ export function useCustomBonuses(): UseCustomBonusesResult {
     addBonus,
     removeBonus,
     isAdding: createMutation.isPending,
+    isDeleting: deleteMutation.isPending,
   };
 }

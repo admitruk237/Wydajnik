@@ -31,46 +31,109 @@ describe('useCustomBonuses', () => {
 
   it('exposes the current list of bonuses', () => {
     vi.mocked(contractSettingsApi.useCreateCustomBonusMutation).mockReturnValue({
-      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
       isPending: false,
     } as any);
     vi.mocked(contractSettingsApi.useDeleteCustomBonusMutation).mockReturnValue({
-      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
     } as any);
 
     const { result } = renderHook(() => useCustomBonuses(), { wrapper });
     expect(result.current.bonuses).toEqual([{ id: 'b1', name: 'Holiday', amount: 200 }]);
   });
 
-  it('calls the create mutation with a trimmed name and numeric amount', () => {
-    const mutate = vi.fn();
+  it('calls the create mutation with a trimmed name and numeric amount', async () => {
+    const mutateAsync = vi.fn().mockResolvedValue(undefined);
     vi.mocked(contractSettingsApi.useCreateCustomBonusMutation).mockReturnValue({
-      mutate,
+      mutateAsync,
       isPending: false,
     } as any);
     vi.mocked(contractSettingsApi.useDeleteCustomBonusMutation).mockReturnValue({
-      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
     } as any);
 
     const { result } = renderHook(() => useCustomBonuses(), { wrapper });
-    act(() => result.current.addBonus('  Christmas bonus  ', 300));
+    await act(async () => {
+      await result.current.addBonus('  Christmas bonus  ', 300);
+    });
 
-    expect(mutate).toHaveBeenCalledWith({ name: 'Christmas bonus', amount: 300 });
+    expect(mutateAsync).toHaveBeenCalledWith({ name: 'Christmas bonus', amount: 300 });
   });
 
-  it('calls the delete mutation with the bonus id', () => {
-    const mutate = vi.fn();
+  it('propagates a rejection from the create mutation', async () => {
+    const mutateAsync = vi.fn().mockRejectedValue(new Error('network error'));
     vi.mocked(contractSettingsApi.useCreateCustomBonusMutation).mockReturnValue({
-      mutate: vi.fn(),
+      mutateAsync,
       isPending: false,
     } as any);
     vi.mocked(contractSettingsApi.useDeleteCustomBonusMutation).mockReturnValue({
-      mutate,
+      mutateAsync: vi.fn(),
+      isPending: false,
     } as any);
 
     const { result } = renderHook(() => useCustomBonuses(), { wrapper });
-    act(() => result.current.removeBonus('b1'));
 
-    expect(mutate).toHaveBeenCalledWith('b1');
+    await expect(
+      act(async () => {
+        await result.current.addBonus('Christmas bonus', 300);
+      }),
+    ).rejects.toThrow('network error');
+  });
+
+  it('calls the delete mutation with the bonus id', async () => {
+    const mutateAsync = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(contractSettingsApi.useCreateCustomBonusMutation).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    } as any);
+    vi.mocked(contractSettingsApi.useDeleteCustomBonusMutation).mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    } as any);
+
+    const { result } = renderHook(() => useCustomBonuses(), { wrapper });
+    await act(async () => {
+      await result.current.removeBonus('b1');
+    });
+
+    expect(mutateAsync).toHaveBeenCalledWith('b1');
+  });
+
+  it('propagates a rejection from the delete mutation', async () => {
+    const mutateAsync = vi.fn().mockRejectedValue(new Error('network error'));
+    vi.mocked(contractSettingsApi.useCreateCustomBonusMutation).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    } as any);
+    vi.mocked(contractSettingsApi.useDeleteCustomBonusMutation).mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    } as any);
+
+    const { result } = renderHook(() => useCustomBonuses(), { wrapper });
+
+    await expect(
+      act(async () => {
+        await result.current.removeBonus('b1');
+      }),
+    ).rejects.toThrow('network error');
+  });
+
+  it('exposes isAdding and isDeleting pending flags', () => {
+    vi.mocked(contractSettingsApi.useCreateCustomBonusMutation).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: true,
+    } as any);
+    vi.mocked(contractSettingsApi.useDeleteCustomBonusMutation).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: true,
+    } as any);
+
+    const { result } = renderHook(() => useCustomBonuses(), { wrapper });
+
+    expect(result.current.isAdding).toBe(true);
+    expect(result.current.isDeleting).toBe(true);
   });
 });

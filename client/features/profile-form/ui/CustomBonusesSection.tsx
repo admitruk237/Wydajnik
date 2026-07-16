@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
@@ -13,17 +14,33 @@ import { useCustomBonuses } from '../model/useCustomBonuses';
 export function CustomBonusesSection() {
   const t = useTranslations('profile');
   const tCommon = useTranslations('common');
-  const { bonuses, addBonus, removeBonus, isAdding } = useCustomBonuses();
+  const { bonuses, addBonus, removeBonus, isAdding, isDeleting } = useCustomBonuses();
 
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
 
-  function handleAdd() {
-    const parsedAmount = Number(amount);
-    if (!name.trim() || Number.isNaN(parsedAmount)) return;
-    addBonus(name, parsedAmount);
-    setName('');
-    setAmount('');
+  async function handleAdd() {
+    const trimmedName = name.trim();
+    const trimmedAmount = amount.trim();
+    const parsedAmount = Number(trimmedAmount);
+    const isValidAmount = trimmedAmount !== '' && Number.isFinite(parsedAmount) && parsedAmount > 0;
+    if (!trimmedName || !isValidAmount) return;
+
+    try {
+      await addBonus(trimmedName, parsedAmount);
+      setName('');
+      setAmount('');
+    } catch {
+      toast.error(tCommon('error'));
+    }
+  }
+
+  async function handleRemove(id: string) {
+    try {
+      await removeBonus(id);
+    } catch {
+      toast.error(tCommon('error'));
+    }
   }
 
   return (
@@ -49,7 +66,8 @@ export function CustomBonusesSection() {
                     size="icon"
                     className="h-8 w-8"
                     aria-label={tCommon('delete')}
-                    onClick={() => removeBonus(bonus.id)}
+                    disabled={isDeleting}
+                    onClick={() => handleRemove(bonus.id)}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
