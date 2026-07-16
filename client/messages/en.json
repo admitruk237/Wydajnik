@@ -194,6 +194,7 @@
     "displayName": "Name",
     "provider": "Sign-in method",
     "settingsSection": "Calculation settings",
+    "employmentTypeLabel": "Employment type",
     "measureLabel": "Productivity measure",
     "paymentLabel": "Payment type",
     "nightBonusLabel": "Night bonus",

@@ -194,6 +194,7 @@
     "displayName": "Nume",
     "provider": "Metodă de conectare",
     "settingsSection": "Setări de calcul",
+    "employmentTypeLabel": "Tipul de angajare",
     "measureLabel": "Măsura productivității",
     "paymentLabel": "Tip de plată",
     "nightBonusLabel": "Bonus de noapte",

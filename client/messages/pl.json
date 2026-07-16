@@ -194,6 +194,7 @@
     "displayName": "Imię",
     "provider": "Metoda logowania",
     "settingsSection": "Ustawienia obliczeń",
+    "employmentTypeLabel": "Rodzaj zatrudnienia",
     "measureLabel": "Miara wydajności",
     "paymentLabel": "Typ wynagrodzenia",
     "nightBonusLabel": "Dodatek nocny",

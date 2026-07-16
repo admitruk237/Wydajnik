@@ -194,6 +194,7 @@
     "displayName": "Ім'я",
     "provider": "Спосіб входу",
     "settingsSection": "Налаштування розрахунку",
+    "employmentTypeLabel": "Тип працевлаштування",
     "measureLabel": "Міра видайності",
     "paymentLabel": "Тип оплати",
     "nightBonusLabel": "Нічний бонус",
