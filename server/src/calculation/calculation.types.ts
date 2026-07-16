@@ -49,6 +49,7 @@ export interface MonthlySummary {
   overtimeBonus: number;
   akordBonus: number;
   total: number;
+  netTotal: number | null;
 }
 
 export interface WidgetData {
@@ -63,10 +64,9 @@ export interface WidgetData {
 }
 
 export interface ContractCalcSettings {
-  grossRate: number;
-  nightBonusRate: number;
-  overtimeDayRate: number;
-  overtimeNightRate: number;
+  monthlySalary: number;
+  minimumWage: number;
+  workingHoursNorm: number;
   akordThresholds: ThresholdDef[];
 }
 
