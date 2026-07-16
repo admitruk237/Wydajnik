@@ -51,6 +51,93 @@ describe('EntriesService.getMonth', () => {
   });
 });
 
+describe('EntriesService.getMonth (umowa_o_prace)', () => {
+  const calc = new CalculationService();
+
+  const contractSettings = {
+    grossRate: 20,
+    nightBonusRate: 5,
+    overtimeDayRate: 10,
+    overtimeNightRate: 15,
+    akordThresholds: [
+      { level: 1, minValue: 0, maxValue: 99.99, rate: 0 },
+      { level: 2, minValue: 100, maxValue: 149.99, rate: 0.05 },
+      { level: 3, minValue: 150, maxValue: 999999, rate: 0.06 },
+    ],
+    customBonuses: [{ amount: 100 }, { amount: 200 }],
+  };
+
+  const repo = {
+    find: jest.fn().mockResolvedValue([
+      {
+        id: 'e1',
+        date: '2026-06-01',
+        totalValue: 1300,
+        hoursWorked: 10,
+        nightHours: 2,
+        overtimeDayHours: 1,
+        overtimeNightHours: 1,
+        startTime: '20:00:00',
+        endTime: '06:00:00',
+      },
+      {
+        id: 'e2',
+        date: '2026-06-02',
+        totalValue: 0,
+        hoursWorked: 8,
+        nightHours: 0,
+        overtimeDayHours: 0,
+        overtimeNightHours: 0,
+        startTime: '08:00:00',
+        endTime: '16:00:00',
+      },
+    ]),
+  } as any;
+
+  const settingsService = {
+    getForUser: jest.fn().mockResolvedValue({ employmentType: 'umowa_o_prace' }),
+  } as any;
+  const contractSettingsService = {
+    getForUser: jest.fn().mockResolvedValue(contractSettings),
+  } as any;
+
+  it('dispatches to the contract calculation path and returns days + monthly + widgets', async () => {
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const result = await svc.getMonth('u1', '2026-06');
+
+    expect(settingsService.getForUser).toHaveBeenCalledWith('u1');
+    expect(contractSettingsService.getForUser).toHaveBeenCalledWith('u1');
+
+    // shape
+    expect(result).toEqual(
+      expect.objectContaining({
+        days: expect.any(Array),
+        monthly: expect.any(Object),
+        widgets: expect.any(Object),
+      }),
+    );
+    expect(result.days).toHaveLength(2);
+
+    // custom bonuses summed once into the monthly total
+    expect(result.monthly.customBonusesTotal).toBe(300); // 100 + 200
+
+    // per-day contract calculation used the mocked overtime hours
+    expect(result.days[0].overtimeDayHours).toBe(1);
+    expect(result.days[0].overtimeNightHours).toBe(1);
+    expect(result.days[0].result.overtimeBonus).toBe(25); // 10*1 + 15*1
+    expect(result.days[0].result.basePay).toBe(200); // 20 * 10
+    expect(result.days[0].result.nightBonus).toBe(10); // 5 * 2
+
+    // monthly totals aggregate across both entries
+    expect(result.monthly.totalHours).toBe(18); // 10 + 8
+    expect(result.monthly.totalOvertimeDayHours).toBe(1);
+    expect(result.monthly.totalOvertimeNightHours).toBe(1);
+
+    // widgets computed from the contract akord thresholds
+    expect(result.widgets.currentThreshold?.level).toBeDefined();
+  });
+});
+
 describe('EntriesService.upsert', () => {
   const calc = new CalculationService();
   const settingsService = {} as any;
