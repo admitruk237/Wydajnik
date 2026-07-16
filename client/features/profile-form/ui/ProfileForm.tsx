@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Trash2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -27,6 +26,7 @@ import {
 } from '@/shared/ui/form';
 import { LanguageSwitcher } from '@/features/language-switch';
 import { DeleteAccountDialog } from '@/features/delete-account';
+import { ThresholdsFieldArray } from '@/features/onboarding';
 import { useSettingsQuery, useUpdateSettingsMutation } from '@/entities/settings';
 import { requiredNumber, optionalNumber } from '@/shared/lib/validation';
 import type { CurrentUser } from '@/entities/user';
@@ -403,19 +403,10 @@ export function ProfileForm({ user }: Props) {
 
               <div className="space-y-3">
                 <Label>{t('thresholdsSection')}</Label>
-                <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2rem] items-center gap-1.5 text-xs font-medium text-muted-foreground sm:gap-2">
-                  <span className="truncate">{tOnboarding('thresholdLevel')}</span>
-                  <span className="truncate">{tOnboarding('thresholdMin')}</span>
-                  <span className="truncate">{tOnboarding('thresholdMax')}</span>
-                  <span className="truncate">{tOnboarding('thresholdRate')}</span>
-                  <span />
-                </div>
-                {fields.map((field, index) => (
-                  <div key={field.id} className="space-y-1">
-                    <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2rem] items-start gap-1.5 sm:gap-2">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-sm font-medium">
-                        {index + 1}
-                      </span>
+                <ThresholdsFieldArray
+                  rows={fields.map((field, index) => ({
+                    id: field.id,
+                    renderMin: () => (
                       <FormField
                         control={form.control}
                         name={`thresholds.${index}.minValue`}
@@ -435,6 +426,8 @@ export function ProfileForm({ user }: Props) {
                           </FormItem>
                         )}
                       />
+                    ),
+                    renderMax: () => (
                       <FormField
                         control={form.control}
                         name={`thresholds.${index}.maxValue`}
@@ -454,6 +447,8 @@ export function ProfileForm({ user }: Props) {
                           </FormItem>
                         )}
                       />
+                    ),
+                    renderRate: () => (
                       <FormField
                         control={form.control}
                         name={`thresholds.${index}.rate`}
@@ -473,34 +468,19 @@ export function ProfileForm({ user }: Props) {
                           </FormItem>
                         )}
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 shrink-0"
-                        aria-label={tCommon('delete')}
-                        onClick={() => removeThreshold(index)}
-                        disabled={fields.length <= 1}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-                {fields.length < 12 ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={addThreshold}
-                  >
-                    {tOnboarding('addThreshold')}
-                  </Button>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    {tOnboarding('maxThresholdsReached')}
-                  </p>
-                )}
+                    ),
+                  }))}
+                  onRemove={removeThreshold}
+                  onAdd={addThreshold}
+                  canAddMore={fields.length < 12}
+                  levelLabel={tOnboarding('thresholdLevel')}
+                  minLabel={tOnboarding('thresholdMin')}
+                  maxLabel={tOnboarding('thresholdMax')}
+                  rateLabel={tOnboarding('thresholdRate')}
+                  addLabel={tOnboarding('addThreshold')}
+                  maxReachedLabel={tOnboarding('maxThresholdsReached')}
+                  deleteLabel={tCommon('delete')}
+                />
               </div>
             </CardContent>
             <CardContent className="border-t pt-3 sm:pt-4">
