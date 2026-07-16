@@ -37,10 +37,10 @@ describe('ContractSettingsService', () => {
     const result = await service.getForUser('u1');
 
     expect(save).toHaveBeenCalled();
-    expect(result.grossRate).toBe(0);
-    expect(result.nightBonusRate).toBe(0);
-    expect(result.overtimeDayRate).toBe(0);
-    expect(result.overtimeNightRate).toBe(0);
+    expect(result.monthlySalary).toBe(0);
+    expect(result.minimumWage).toBe(4806);
+    expect(result.isUnder26).toBe(false);
+    expect(result.ppkEnabled).toBe(false);
     expect(result.akordThresholds).toHaveLength(9);
     expect(result.customBonuses).toEqual([]);
     expect(save).toHaveBeenCalledWith(
@@ -49,17 +49,17 @@ describe('ContractSettingsService', () => {
   });
 
   it('only updates fields present in the DTO', async () => {
-    const existing = { id: 's1', grossRate: 10, nightBonusRate: 2 };
+    const existing = { id: 's1', monthlySalary: 5000, minimumWage: 4806 };
     const save = jest.fn().mockImplementation((s) => s);
     const { service } = buildService({
       findOne: jest.fn().mockResolvedValue(existing),
       save,
     });
 
-    await service.update('u1', { grossRate: 25 });
+    await service.update('u1', { monthlySalary: 5500 });
 
     expect(save).toHaveBeenCalledWith(
-      expect.objectContaining({ grossRate: 25, nightBonusRate: 2 }),
+      expect.objectContaining({ monthlySalary: 5500, minimumWage: 4806 }),
     );
   });
 

@@ -39,13 +39,11 @@ export class ContractSettingsService {
   ): Promise<ContractSettings> {
     const settings = await this.getForUser(userId);
 
-    if (dto.grossRate !== undefined) settings.grossRate = dto.grossRate;
-    if (dto.nightBonusRate !== undefined)
-      settings.nightBonusRate = dto.nightBonusRate;
-    if (dto.overtimeDayRate !== undefined)
-      settings.overtimeDayRate = dto.overtimeDayRate;
-    if (dto.overtimeNightRate !== undefined)
-      settings.overtimeNightRate = dto.overtimeNightRate;
+    if (dto.monthlySalary !== undefined)
+      settings.monthlySalary = dto.monthlySalary;
+    if (dto.minimumWage !== undefined) settings.minimumWage = dto.minimumWage;
+    if (dto.isUnder26 !== undefined) settings.isUnder26 = dto.isUnder26;
+    if (dto.ppkEnabled !== undefined) settings.ppkEnabled = dto.ppkEnabled;
 
     if (dto.akordThresholds !== undefined) {
       settings.akordThresholds = dto.akordThresholds.map((t) =>
