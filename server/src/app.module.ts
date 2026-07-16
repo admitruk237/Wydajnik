@@ -7,6 +7,7 @@ import { buildDataSourceOptions } from './config/data-source.options';
 import { CalculationModule } from './calculation/calculation.module';
 import { UsersModule } from './users/users.module';
 import { SettingsModule } from './settings/settings.module';
+import { ContractSettingsModule } from './contract-settings/contract-settings.module';
 import { EntriesModule } from './entries/entries.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guard/jwt-auth.guard';
@@ -24,6 +25,7 @@ import { TypeOrmNotFoundFilter } from './common/filters/typeorm-not-found.filter
     CalculationModule,
     UsersModule,
     SettingsModule,
+    ContractSettingsModule,
     EntriesModule,
     AuthModule,
   ],
