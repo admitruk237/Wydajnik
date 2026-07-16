@@ -122,12 +122,14 @@ export function ProfileForm({ user }: Props) {
   const akordThresholdSchema = thresholdSchema;
 
   const contractSchema = z.object({
-    grossRate: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+    monthlySalary: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
       z.number().min(0.01, tv('positive')),
     ),
-    nightBonusRate: optionalNumber({ number: tv('number') }),
-    overtimeDayRate: optionalNumber({ number: tv('number') }),
-    overtimeNightRate: optionalNumber({ number: tv('number') }),
+    minimumWage: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+      z.number().min(0.01, tv('positive')),
+    ),
+    isUnder26: z.boolean(),
+    ppkEnabled: z.boolean(),
     akordThresholds: z.array(akordThresholdSchema).min(1),
   });
   type ContractFormInput = z.input<typeof contractSchema>;
@@ -160,10 +162,10 @@ export function ProfileForm({ user }: Props) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(contractSchema) as any,
     defaultValues: {
-      grossRate: '' as unknown as undefined,
-      nightBonusRate: '' as unknown as undefined,
-      overtimeDayRate: '' as unknown as undefined,
-      overtimeNightRate: '' as unknown as undefined,
+      monthlySalary: '' as unknown as undefined,
+      minimumWage: '' as unknown as undefined,
+      isUnder26: false,
+      ppkEnabled: false,
       akordThresholds: [],
     },
   });
@@ -213,10 +215,10 @@ export function ProfileForm({ user }: Props) {
     if (!contractSettingsQuery.data) return;
     const settings = contractSettingsQuery.data;
     contractForm.reset({
-      grossRate: String(settings.grossRate) as unknown as undefined,
-      nightBonusRate: String(settings.nightBonusRate) as unknown as undefined,
-      overtimeDayRate: String(settings.overtimeDayRate) as unknown as undefined,
-      overtimeNightRate: String(settings.overtimeNightRate) as unknown as undefined,
+      monthlySalary: String(settings.monthlySalary) as unknown as undefined,
+      minimumWage: String(settings.minimumWage) as unknown as undefined,
+      isUnder26: settings.isUnder26,
+      ppkEnabled: settings.ppkEnabled,
       akordThresholds: settings.akordThresholds.map((th) => ({
         level: th.level,
         minValue: String(th.minValue) as unknown as undefined,
@@ -306,10 +308,10 @@ export function ProfileForm({ user }: Props) {
     const data = raw as unknown as ContractFormOutput;
 
     const dto: UpdateContractSettingsDto = {
-      grossRate: data.grossRate,
-      nightBonusRate: data.nightBonusRate ?? 0,
-      overtimeDayRate: data.overtimeDayRate ?? 0,
-      overtimeNightRate: data.overtimeNightRate ?? 0,
+      monthlySalary: data.monthlySalary,
+      minimumWage: data.minimumWage,
+      isUnder26: data.isUnder26,
+      ppkEnabled: data.ppkEnabled,
       akordThresholds: data.akordThresholds.map((th, i) => ({
         level: i + 1,
         minValue: th.minValue,
@@ -629,13 +631,15 @@ export function ProfileForm({ user }: Props) {
               <CardContent className="space-y-4 sm:space-y-6">
                 <FormField
                   control={contractForm.control}
-                  name="grossRate"
+                  name="monthlySalary"
                   render={({ field }) => (
                     <FormItem>
-                      <Label htmlFor="profile-gross-rate">{tOnboarding('grossRateLabel')}</Label>
+                      <Label htmlFor="profile-monthly-salary">
+                        {tOnboarding('monthlySalaryLabel')}
+                      </Label>
                       <FormControl>
                         <Input
-                          id="profile-gross-rate"
+                          id="profile-monthly-salary"
                           type="number"
                           step="0.01"
                           min="0"
@@ -650,15 +654,15 @@ export function ProfileForm({ user }: Props) {
                 />
                 <FormField
                   control={contractForm.control}
-                  name="nightBonusRate"
+                  name="minimumWage"
                   render={({ field }) => (
                     <FormItem>
-                      <Label htmlFor="profile-contract-night-rate">
-                        {tOnboarding('contractNightBonusRateLabel')}
+                      <Label htmlFor="profile-minimum-wage">
+                        {tOnboarding('minimumWageLabel')}
                       </Label>
                       <FormControl>
                         <Input
-                          id="profile-contract-night-rate"
+                          id="profile-minimum-wage"
                           type="number"
                           step="0.01"
                           min="0"
@@ -671,52 +675,26 @@ export function ProfileForm({ user }: Props) {
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={contractForm.control}
-                  name="overtimeDayRate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label htmlFor="profile-overtime-day-rate">
-                        {tOnboarding('overtimeDayRateLabel')}
-                      </Label>
-                      <FormControl>
-                        <Input
-                          id="profile-overtime-day-rate"
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          {...field}
-                          value={(field.value as string | undefined) ?? ''}
-                          onChange={(e) => field.onChange(e.target.value)}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={contractForm.control}
-                  name="overtimeNightRate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label htmlFor="profile-overtime-night-rate">
-                        {tOnboarding('overtimeNightRateLabel')}
-                      </Label>
-                      <FormControl>
-                        <Input
-                          id="profile-overtime-night-rate"
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          {...field}
-                          value={(field.value as string | undefined) ?? ''}
-                          onChange={(e) => field.onChange(e.target.value)}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="profile-is-under-26">{tOnboarding('isUnder26Label')}</Label>
+                  <Switch
+                    id="profile-is-under-26"
+                    checked={contractForm.watch('isUnder26')}
+                    onCheckedChange={(v) =>
+                      contractForm.setValue('isUnder26', v, { shouldValidate: false })
+                    }
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="profile-ppk-enabled">{tOnboarding('ppkEnabledLabel')}</Label>
+                  <Switch
+                    id="profile-ppk-enabled"
+                    checked={contractForm.watch('ppkEnabled')}
+                    onCheckedChange={(v) =>
+                      contractForm.setValue('ppkEnabled', v, { shouldValidate: false })
+                    }
+                  />
+                </div>
                 <div className="space-y-2">
                   <Label>{tOnboarding('akordThresholdsTitle')}</Label>
                   <ThresholdsFieldArray
