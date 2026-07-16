@@ -1,5 +1,9 @@
 import { CalculationService } from './calculation.service';
-import { CalcSettings } from './calculation.types';
+import {
+  CalcSettings,
+  ContractCalcSettings,
+  ContractDailyInput,
+} from './calculation.types';
 
 const thresholds = [
   { level: 1, minValue: 0, maxValue: 99.99, rate: 25 },
@@ -151,5 +155,111 @@ describe('CalculationService.calculateWidgets', () => {
     expect(w.avgDailyHours).toBeNull();
     expect(w.pointsBuffer).toBeNull();
     expect(w.pointsToNext).toBeNull();
+  });
+});
+
+describe('CalculationService — contract (umowa o pracę)', () => {
+  const service = new CalculationService();
+
+  const baseSettings: ContractCalcSettings = {
+    grossRate: 20,
+    nightBonusRate: 5,
+    overtimeDayRate: 10,
+    overtimeNightRate: 15,
+    akordThresholds: [
+      { level: 1, minValue: 0, maxValue: 99.99, rate: 0 },
+      { level: 2, minValue: 100, maxValue: 149.99, rate: 0.05 },
+      { level: 3, minValue: 150, maxValue: 999999, rate: 0.06 },
+    ],
+  };
+
+  describe('calculateDailyContract', () => {
+    it('pays gross rate for all hours plus night and overtime surcharges', () => {
+      const input: ContractDailyInput = {
+        totalValue: 0,
+        hoursWorked: 10,
+        nightHours: 2,
+        overtimeDayHours: 1,
+        overtimeNightHours: 1,
+      };
+      const result = service.calculateDailyContract(input, baseSettings);
+
+      expect(result.basePay).toBe(200); // 20 * 10
+      expect(result.nightBonus).toBe(10); // 5 * 2
+      expect(result.overtimeBonus).toBe(25); // 10*1 + 15*1
+      expect(result.total).toBe(235);
+    });
+
+    it('pays no akord bonus at productivity in the zero-rate bracket', () => {
+      const input: ContractDailyInput = {
+        totalValue: 160,
+        hoursWorked: 8,
+        nightHours: 0,
+        overtimeDayHours: 0,
+        overtimeNightHours: 0,
+      };
+      // productivity = 20 -> falls in the level-1 (0-99.99) zero-rate bracket -> no akord bonus
+      const result = service.calculateDailyContract(input, baseSettings);
+      expect(result.threshold?.level).toBe(1);
+      expect(result.akordBonus).toBe(0);
+    });
+
+    it('pays akord bonus as rate * totalValue when productivity crosses a threshold', () => {
+      const input: ContractDailyInput = {
+        totalValue: 1300,
+        hoursWorked: 8,
+        nightHours: 0,
+        overtimeDayHours: 0,
+        overtimeNightHours: 0,
+      };
+      // productivity = 162.5 -> level 3 threshold, rate 0.06
+      const result = service.calculateDailyContract(input, baseSettings);
+      expect(result.threshold?.level).toBe(3);
+      expect(result.akordBonus).toBe(78); // 0.06 * 1300
+    });
+
+    it('returns all zeros when hoursWorked is zero', () => {
+      const input: ContractDailyInput = {
+        totalValue: 0,
+        hoursWorked: 0,
+        nightHours: 0,
+        overtimeDayHours: 0,
+        overtimeNightHours: 0,
+      };
+      const result = service.calculateDailyContract(input, baseSettings);
+      expect(result.total).toBe(0);
+      expect(result.productivity).toBeNull();
+    });
+  });
+
+  describe('calculateMonthlyContract', () => {
+    it('sums daily inputs and adds the custom bonuses total once', () => {
+      const entries: ContractDailyInput[] = [
+        {
+          totalValue: 0,
+          hoursWorked: 8,
+          nightHours: 0,
+          overtimeDayHours: 0,
+          overtimeNightHours: 0,
+        },
+        {
+          totalValue: 0,
+          hoursWorked: 8,
+          nightHours: 2,
+          overtimeDayHours: 1,
+          overtimeNightHours: 0,
+        },
+      ];
+      const result = service.calculateMonthlyContract(entries, baseSettings, 300);
+
+      expect(result.totalHours).toBe(16);
+      expect(result.totalNightHours).toBe(2);
+      expect(result.totalOvertimeDayHours).toBe(1);
+      expect(result.basePay).toBe(320); // 20 * 16
+      expect(result.nightBonus).toBe(10); // 5 * 2
+      expect(result.overtimeBonus).toBe(10); // 10 * 1
+      expect(result.customBonusesTotal).toBe(300);
+      expect(result.total).toBe(320 + 10 + 10 + 300);
+    });
   });
 });

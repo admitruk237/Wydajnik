@@ -29,6 +29,8 @@ export interface DailyResult {
   basePay: number;
   nightBonus: number;
   housingBonus: number;
+  overtimeBonus: number;
+  akordBonus: number;
   total: number;
 }
 
@@ -36,11 +38,16 @@ export interface MonthlySummary {
   totalValue: number;
   totalHours: number;
   totalNightHours: number;
+  totalOvertimeDayHours: number;
+  totalOvertimeNightHours: number;
+  customBonusesTotal: number;
   productivity: number | null;
   threshold: ThresholdDef | null;
   basePay: number;
   nightBonus: number;
   housingBonus: number;
+  overtimeBonus: number;
+  akordBonus: number;
   total: number;
 }
 
@@ -53,4 +60,20 @@ export interface WidgetData {
   pointsBuffer: number | null;
   pointsBufferPerHour: number | null;
   pointsToNext: number | null;
+}
+
+export interface ContractCalcSettings {
+  grossRate: number;
+  nightBonusRate: number;
+  overtimeDayRate: number;
+  overtimeNightRate: number;
+  akordThresholds: ThresholdDef[];
+}
+
+export interface ContractDailyInput {
+  totalValue: number;
+  hoursWorked: number;
+  nightHours: number;
+  overtimeDayHours: number;
+  overtimeNightHours: number;
 }
