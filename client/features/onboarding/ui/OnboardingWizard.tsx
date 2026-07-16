@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -35,7 +35,10 @@ import {
   useUpdateSettingsMutation,
   useCompleteOnboardingMutation,
 } from '@/entities/settings';
-import { useUpdateContractSettingsMutation } from '@/entities/contract-settings';
+import {
+  useContractSettingsQuery,
+  useUpdateContractSettingsMutation,
+} from '@/entities/contract-settings';
 import { useRouter } from '@/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { meQueryKey } from '@/entities/user';
@@ -128,7 +131,7 @@ export function OnboardingWizard() {
 
   const contractSchema = z.object({
     grossRate: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-      z.number().min(0, tv('nonNegative')),
+      z.number().min(0.01, tv('positive')),
     ),
     nightBonusRate: optionalNumber({ number: tv('number') }),
     overtimeDayRate: optionalNumber({ number: tv('number') }),
@@ -193,6 +196,30 @@ export function OnboardingWizard() {
 
   const updateContractSettingsMutation = useUpdateContractSettingsMutation();
 
+  // Every new user already has real seeded akord thresholds (from registration) —
+  // pull them in instead of leaving the hardcoded 3-row placeholder default above.
+  const contractSettingsQuery = useContractSettingsQuery({
+    enabled: employmentType === 'umowa_o_prace',
+  });
+
+  useEffect(() => {
+    if (!contractSettingsQuery.data) return;
+    const settings = contractSettingsQuery.data;
+    contractForm.reset({
+      grossRate: String(settings.grossRate) as unknown as undefined,
+      nightBonusRate: String(settings.nightBonusRate) as unknown as undefined,
+      overtimeDayRate: String(settings.overtimeDayRate) as unknown as undefined,
+      overtimeNightRate: String(settings.overtimeNightRate) as unknown as undefined,
+      akordThresholds: settings.akordThresholds.map((th) => ({
+        level: th.level,
+        minValue: String(th.minValue) as unknown as undefined,
+        maxValue: String(th.maxValue) as unknown as undefined,
+        rate: String(th.rate) as unknown as undefined,
+      })),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contractSettingsQuery.data]);
+
   function addAkordThreshold() {
     const current = contractForm.getValues('akordThresholds');
     if (current.length >= 12) return;
@@ -216,7 +243,15 @@ export function OnboardingWizard() {
     }, 0);
   }
 
-  function next() {
+  async function next() {
+    if (employmentType === 'umowa_o_prace' && step === 2) {
+      const valid = await contractForm.trigger(['grossRate', 'nightBonusRate']);
+      if (!valid) return;
+    }
+    if (employmentType === 'umowa_o_prace' && step === 3) {
+      const valid = await contractForm.trigger(['overtimeDayRate', 'overtimeNightRate']);
+      if (!valid) return;
+    }
     setStep((s) => Math.min(TOTAL_STEPS, s + 1));
   }
 

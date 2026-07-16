@@ -123,7 +123,7 @@ export function ProfileForm({ user }: Props) {
 
   const contractSchema = z.object({
     grossRate: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-      z.number().min(0, tv('nonNegative')),
+      z.number().min(0.01, tv('positive')),
     ),
     nightBonusRate: optionalNumber({ number: tv('number') }),
     overtimeDayRate: optionalNumber({ number: tv('number') }),
