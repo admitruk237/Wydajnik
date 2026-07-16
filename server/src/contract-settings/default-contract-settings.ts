@@ -1,12 +1,18 @@
 import { ContractSettings } from './entities/contract-settings.entity';
 import { AkordThreshold } from './entities/akord-threshold.entity';
 
+// 4806 zł is the official 2026 Polish minimum monthly wage (Rozporządzenie
+// Rady Ministrów z 11.09.2025, Dz.U. 2025 poz. 1242) — seeded as a helpful
+// starting default; the user can (and eventually must) update it themselves
+// when the law changes.
+const DEFAULT_MINIMUM_WAGE_2026 = 4806;
+
 export function buildDefaultContractSettings(): ContractSettings {
   const settings = new ContractSettings();
-  settings.grossRate = 0;
-  settings.nightBonusRate = 0;
-  settings.overtimeDayRate = 0;
-  settings.overtimeNightRate = 0;
+  settings.monthlySalary = 0;
+  settings.minimumWage = DEFAULT_MINIMUM_WAGE_2026;
+  settings.isUnder26 = false;
+  settings.ppkEnabled = false;
   settings.akordThresholds = [
     { level: 1, minValue: 0, maxValue: 99.99, rate: 0 },
     { level: 2, minValue: 100, maxValue: 109.99, rate: 0.03 },

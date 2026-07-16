@@ -21,16 +21,16 @@ export class ContractSettings {
   user: User;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  grossRate: number;
+  monthlySalary: number;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  nightBonusRate: number;
+  minimumWage: number;
 
-  @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  overtimeDayRate: number;
+  @Column({ default: false })
+  isUnder26: boolean;
 
-  @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  overtimeNightRate: number;
+  @Column({ default: false })
+  ppkEnabled: boolean;
 
   @OneToMany(() => AkordThreshold, (t) => t.contractSettings, {
     cascade: true,
