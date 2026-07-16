@@ -151,6 +151,8 @@
     "pointsBufferPerHour": "Points buffer per hour",
     "pointsToNext": "Points to next threshold",
     "currentRate": "Rate",
+    "netSalaryLabel": "Estimated take-home (net)",
+    "netSalaryDisclaimer": "Approximate amount, may vary depending on your individual situation",
     "nightBonusRate": "Night hour rate",
     "housingBonusAmount": "Housing bonus per hour",
     "exactProductivity": "Productivity",

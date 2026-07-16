@@ -151,6 +151,8 @@
     "pointsBufferPerHour": "Запас пунктів на годину",
     "pointsToNext": "Пунктів до наступного порогу",
     "currentRate": "Ставка",
+    "netSalaryLabel": "Орієнтовно на руки (netto)",
+    "netSalaryDisclaimer": "Орієнтовна сума, може відрізнятись залежно від індивідуальної ситуації",
     "nightBonusRate": "Ставка за нічну годину",
     "housingBonusAmount": "Доплата за мешкання за годину",
     "exactProductivity": "Видайність",

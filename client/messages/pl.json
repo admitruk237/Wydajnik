@@ -151,6 +151,8 @@
     "pointsBufferPerHour": "Zapas punktów na godzinę",
     "pointsToNext": "Punktów do następnego progu",
     "currentRate": "Stawka",
+    "netSalaryLabel": "Orientacyjnie na rękę (netto)",
+    "netSalaryDisclaimer": "Kwota orientacyjna, może się różnić w zależności od indywidualnej sytuacji",
     "nightBonusRate": "Stawka za godzinę nocną",
     "housingBonusAmount": "Dodatek mieszkaniowy za godzinę",
     "exactProductivity": "Wydajność",

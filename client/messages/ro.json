@@ -151,6 +151,8 @@
     "pointsBufferPerHour": "Rezervă de puncte pe oră",
     "pointsToNext": "Puncte până la următorul prag",
     "currentRate": "Tarif",
+    "netSalaryLabel": "Estimare netă",
+    "netSalaryDisclaimer": "Sumă orientativă, poate varia în funcție de situația individuală",
     "nightBonusRate": "Tarif pe oră de noapte",
     "housingBonusAmount": "Bonus de cazare pe oră",
     "exactProductivity": "Productivitate",
