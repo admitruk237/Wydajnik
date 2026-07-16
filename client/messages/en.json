@@ -139,6 +139,8 @@
     "tableHours": "Hours",
     "tableNightHours": "Night",
     "tableHousing": "Housing",
+    "tableOvertimeDay": "OT day",
+    "tableOvertimeNight": "OT night",
     "tableEarnings": "Earnings",
     "total": "TOTAL",
     "noEntries": "No entries for this month.",

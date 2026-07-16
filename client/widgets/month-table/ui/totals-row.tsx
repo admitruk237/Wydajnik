@@ -34,13 +34,19 @@ export function TotalsRow({ monthly, settings }: Props) {
           : t('noThreshold')}
       </TableCell>
       <TableCell>{formatHours(monthly.totalHours)}</TableCell>
-      {settings.nightBonusEnabled && (
+      {(settings.employmentType === 'umowa_o_prace' || settings.nightBonusEnabled) && (
         <TableCell>
           {formatHours(monthly.totalNightHours)} ({formatAmount(monthly.nightBonus)})
         </TableCell>
       )}
-      {settings.housingBonusEnabled && (
+      {settings.employmentType !== 'umowa_o_prace' && settings.housingBonusEnabled && (
         <TableCell>{formatAmount(monthly.housingBonus)}</TableCell>
+      )}
+      {settings.employmentType === 'umowa_o_prace' && (
+        <>
+          <TableCell>{formatHours(monthly.totalOvertimeDayHours)}</TableCell>
+          <TableCell>{formatHours(monthly.totalOvertimeNightHours)}</TableCell>
+        </>
       )}
       <TableCell>
         <CountUp value={monthly.total} formatter={formatAmount} />

@@ -56,11 +56,17 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
             <TableHead>{t('tableProductivity')}</TableHead>
             <TableHead>{t('tableThreshold')}</TableHead>
             <TableHead>{t('tableHours')}</TableHead>
-            {settings.nightBonusEnabled && (
+            {(settings.employmentType === 'umowa_o_prace' || settings.nightBonusEnabled) && (
               <TableHead>{t('tableNightHours')}</TableHead>
             )}
-            {settings.housingBonusEnabled && (
+            {settings.employmentType !== 'umowa_o_prace' && settings.housingBonusEnabled && (
               <TableHead>{t('tableHousing')}</TableHead>
+            )}
+            {settings.employmentType === 'umowa_o_prace' && (
+              <>
+                <TableHead>{t('tableOvertimeDay')}</TableHead>
+                <TableHead>{t('tableOvertimeNight')}</TableHead>
+              </>
             )}
             <TableHead>{t('tableEarnings')}</TableHead>
             <TableHead className="sr-only">{t('editEntry')}</TableHead>
@@ -95,13 +101,19 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
                   : t('noThreshold')}
               </TableCell>
               <TableCell>{formatHours(day.hoursWorked)}</TableCell>
-              {settings.nightBonusEnabled && (
+              {(settings.employmentType === 'umowa_o_prace' || settings.nightBonusEnabled) && (
                 <TableCell>
                   {formatHours(day.nightHours)} ({formatAmount(day.result.nightBonus)})
                 </TableCell>
               )}
-              {settings.housingBonusEnabled && (
+              {settings.employmentType !== 'umowa_o_prace' && settings.housingBonusEnabled && (
                 <TableCell>{formatAmount(day.result.housingBonus)}</TableCell>
+              )}
+              {settings.employmentType === 'umowa_o_prace' && (
+                <>
+                  <TableCell>{formatHours(day.overtimeDayHours)}</TableCell>
+                  <TableCell>{formatHours(day.overtimeNightHours)}</TableCell>
+                </>
               )}
               <TableCell>{formatAmount(day.result.total)}</TableCell>
               <TableCell className="text-right">

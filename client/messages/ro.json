@@ -139,6 +139,8 @@
     "tableHours": "Ore",
     "tableNightHours": "Noapte",
     "tableHousing": "Cazare",
+    "tableOvertimeDay": "Supl. zi",
+    "tableOvertimeNight": "Supl. noapte",
     "tableEarnings": "Venit",
     "total": "TOTAL",
     "noEntries": "Nu există înregistrări pentru această lună.",

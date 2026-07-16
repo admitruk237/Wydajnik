@@ -139,6 +139,8 @@
     "tableHours": "Godziny",
     "tableNightHours": "Nocne",
     "tableHousing": "Mieszkanie",
+    "tableOvertimeDay": "Nadg. dzień",
+    "tableOvertimeNight": "Nadg. noc",
     "tableEarnings": "Zarobek",
     "total": "SUMA",
     "noEntries": "Brak wpisów w tym miesiącu.",
