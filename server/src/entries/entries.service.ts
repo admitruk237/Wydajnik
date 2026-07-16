@@ -74,10 +74,8 @@ export class EntriesService {
   }
 
   async upsert(userId: string, dto: UpsertEntryDto) {
-    const { hoursWorked, nightHours } = computeShift(
-      dto.startTime,
-      dto.endTime,
-    );
+    const { hoursWorked, nightHours, overtimeDayHours, overtimeNightHours } =
+      computeShift(dto.startTime, dto.endTime);
 
     const existing = await this.entries.findOne({
       where: { user: { id: userId }, date: dto.date },
@@ -90,6 +88,8 @@ export class EntriesService {
     entity.endTime = dto.endTime;
     entity.hoursWorked = hoursWorked;
     entity.nightHours = nightHours;
+    entity.overtimeDayHours = overtimeDayHours;
+    entity.overtimeNightHours = overtimeNightHours;
     return this.entries.save(entity);
   }
 

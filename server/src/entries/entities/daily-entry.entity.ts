@@ -37,6 +37,12 @@ export class DailyEntry {
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
   nightHours: number;
 
+  @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
+  overtimeDayHours: number;
+
+  @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
+  overtimeNightHours: number;
+
   @CreateDateColumn()
   createdAt: Date;
 
