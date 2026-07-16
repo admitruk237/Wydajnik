@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsNumber,
   IsOptional,
   Min,
@@ -29,22 +30,20 @@ export class UpdateContractSettingsDto {
   @IsOptional()
   @IsNumber()
   @Min(0)
-  grossRate?: number;
+  monthlySalary?: number;
 
   @IsOptional()
   @IsNumber()
   @Min(0)
-  nightBonusRate?: number;
+  minimumWage?: number;
 
   @IsOptional()
-  @IsNumber()
-  @Min(0)
-  overtimeDayRate?: number;
+  @IsBoolean()
+  isUnder26?: boolean;
 
   @IsOptional()
-  @IsNumber()
-  @Min(0)
-  overtimeNightRate?: number;
+  @IsBoolean()
+  ppkEnabled?: boolean;
 
   @IsOptional()
   @IsArray()
