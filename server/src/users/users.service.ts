@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, AuthProvider } from './entities/user.entity';
 import { buildDefaultSettings } from '../settings/default-settings';
+import { buildDefaultContractSettings } from '../contract-settings/default-contract-settings';
 
 @Injectable()
 export class UsersService {
@@ -33,6 +34,7 @@ export class UsersService {
       googleId: data.googleId ?? null,
       onboardingCompleted: false,
       settings: buildDefaultSettings(),
+      contractSettings: buildDefaultContractSettings(),
     });
     return this.users.save(user);
   }
