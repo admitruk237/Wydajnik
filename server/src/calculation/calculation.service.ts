@@ -33,6 +33,10 @@ export class CalculationService {
     return Math.round((n + Number.EPSILON) * 100) / 100;
   }
 
+  private thresholdRate(threshold: ThresholdDef | null): number {
+    return threshold?.rate ?? 0;
+  }
+
   calculateDaily(input: DailyInput, settings: CalcSettings): DailyResult {
     const { totalValue, hoursWorked, nightHours } = input;
 
@@ -51,7 +55,7 @@ export class CalculationService {
 
     const productivity = totalValue / hoursWorked;
     const threshold = this.findThreshold(productivity, settings.thresholds);
-    const rate = threshold ? threshold.rate : 0;
+    const rate = this.thresholdRate(threshold);
 
     const basePay =
       settings.paymentType === 'per_hour'
@@ -114,7 +118,7 @@ export class CalculationService {
 
     const productivity = totalValue / totalHours;
     const threshold = this.findThreshold(productivity, settings.thresholds);
-    const rate = threshold ? threshold.rate : 0;
+    const rate = this.thresholdRate(threshold);
     const basePay =
       settings.paymentType === 'per_hour'
         ? rate * totalHours
@@ -221,7 +225,7 @@ export class CalculationService {
 
     const productivity = totalValue / hoursWorked;
     const threshold = this.findThreshold(productivity, settings.akordThresholds);
-    const akordBonus = (threshold ? threshold.rate : 0) * totalValue;
+    const akordBonus = this.thresholdRate(threshold) * totalValue;
 
     return {
       productivity,
@@ -273,7 +277,7 @@ export class CalculationService {
     const basePay = settings.grossRate * totalHours;
     const productivity = totalValue / totalHours;
     const threshold = this.findThreshold(productivity, settings.akordThresholds);
-    const akordBonus = (threshold ? threshold.rate : 0) * totalValue;
+    const akordBonus = this.thresholdRate(threshold) * totalValue;
 
     return {
       totalValue,
