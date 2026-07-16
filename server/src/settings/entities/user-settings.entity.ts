@@ -50,6 +50,10 @@ export class UserSettings {
   @Column({ default: 'uk' })
   language: string;
 
-  @OneToMany(() => Threshold, (t) => t.settings, { cascade: true, eager: true })
+  @OneToMany(() => Threshold, (t) => t.settings, {
+    cascade: true,
+    eager: true,
+    orphanedRowAction: 'delete',
+  })
   thresholds: Threshold[];
 }

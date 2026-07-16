@@ -5,6 +5,7 @@ import { DailyEntry } from './entities/daily-entry.entity';
 import { CalculationService } from '../calculation/calculation.service';
 import { SettingsService } from '../settings/settings.service';
 import { ContractSettingsService } from '../contract-settings/contract-settings.service';
+import { ContractSettings } from '../contract-settings/entities/contract-settings.entity';
 import { UpsertEntryDto } from './dto/upsert-entry.dto';
 import {
   CalcSettings,
@@ -40,7 +41,7 @@ export class EntriesService {
     };
   }
 
-  private toContractCalcSettings(s: any): ContractCalcSettings {
+  private toContractCalcSettings(s: ContractSettings): ContractCalcSettings {
     return {
       grossRate: Number(s.grossRate),
       nightBonusRate: Number(s.nightBonusRate),
@@ -87,10 +88,8 @@ export class EntriesService {
     const userSettings = await this.settings.getForUser(userId);
 
     if (userSettings.employmentType === 'umowa_o_prace') {
-      const contractSettings = this.toContractCalcSettings(
-        await this.contractSettings.getForUser(userId),
-      );
       const rawContractSettings = await this.contractSettings.getForUser(userId);
+      const contractSettings = this.toContractCalcSettings(rawContractSettings);
       const customBonusesTotal = (rawContractSettings.customBonuses ?? []).reduce(
         (sum, b) => sum + Number(b.amount),
         0,

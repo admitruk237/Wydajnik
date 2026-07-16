@@ -4,6 +4,7 @@ import {
   IsArray,
   IsNumber,
   IsOptional,
+  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -12,30 +13,37 @@ export class AkordThresholdDto {
   level: number;
 
   @IsNumber()
+  @Min(0)
   minValue: number;
 
   @IsNumber()
+  @Min(0)
   maxValue: number;
 
   @IsNumber()
+  @Min(0)
   rate: number;
 }
 
 export class UpdateContractSettingsDto {
   @IsOptional()
   @IsNumber()
+  @Min(0)
   grossRate?: number;
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   nightBonusRate?: number;
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   overtimeDayRate?: number;
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   overtimeNightRate?: number;
 
   @IsOptional()

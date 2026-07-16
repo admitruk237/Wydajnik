@@ -35,12 +35,14 @@ export class ContractSettings {
   @OneToMany(() => AkordThreshold, (t) => t.contractSettings, {
     cascade: true,
     eager: true,
+    orphanedRowAction: 'delete',
   })
   akordThresholds: AkordThreshold[];
 
   @OneToMany(() => CustomBonus, (b) => b.contractSettings, {
     cascade: true,
     eager: true,
+    orphanedRowAction: 'delete',
   })
   customBonuses: CustomBonus[];
 }

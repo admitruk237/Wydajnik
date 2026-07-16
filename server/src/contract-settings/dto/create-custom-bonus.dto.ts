@@ -1,4 +1,4 @@
-import { IsNumber, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsNumber, IsString, Min, MaxLength, MinLength } from 'class-validator';
 
 export class CreateCustomBonusDto {
   @IsString()
@@ -7,5 +7,6 @@ export class CreateCustomBonusDto {
   name: string;
 
   @IsNumber()
+  @Min(0)
   amount: number;
 }

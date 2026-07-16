@@ -20,6 +20,7 @@ interface Props {
 export function TotalsRow({ monthly, settings }: Props) {
   const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');
+  const isContractType = settings.employmentType === 'umowa_o_prace';
 
   return (
     <TableRow className="border-t-2 font-semibold">
@@ -34,15 +35,15 @@ export function TotalsRow({ monthly, settings }: Props) {
           : t('noThreshold')}
       </TableCell>
       <TableCell>{formatHours(monthly.totalHours)}</TableCell>
-      {(settings.employmentType === 'umowa_o_prace' || settings.nightBonusEnabled) && (
+      {(isContractType || settings.nightBonusEnabled) && (
         <TableCell>
           {formatHours(monthly.totalNightHours)} ({formatAmount(monthly.nightBonus)})
         </TableCell>
       )}
-      {settings.employmentType !== 'umowa_o_prace' && settings.housingBonusEnabled && (
+      {!isContractType && settings.housingBonusEnabled && (
         <TableCell>{formatAmount(monthly.housingBonus)}</TableCell>
       )}
-      {settings.employmentType === 'umowa_o_prace' && (
+      {isContractType && (
         <>
           <TableCell>{formatHours(monthly.totalOvertimeDayHours)}</TableCell>
           <TableCell>{formatHours(monthly.totalOvertimeNightHours)}</TableCell>
