@@ -130,12 +130,14 @@ export function OnboardingWizard() {
   const akordThresholdSchema = thresholdSchema;
 
   const contractSchema = z.object({
-    grossRate: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+    monthlySalary: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
       z.number().min(0.01, tv('positive')),
     ),
-    nightBonusRate: optionalNumber({ number: tv('number') }),
-    overtimeDayRate: optionalNumber({ number: tv('number') }),
-    overtimeNightRate: optionalNumber({ number: tv('number') }),
+    minimumWage: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+      z.number().min(0.01, tv('positive')),
+    ),
+    isUnder26: z.boolean(),
+    ppkEnabled: z.boolean(),
     akordThresholds: z.array(akordThresholdSchema).min(1),
   });
   type ContractFormInput = z.input<typeof contractSchema>;
@@ -177,10 +179,10 @@ export function OnboardingWizard() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(contractSchema) as any,
     defaultValues: {
-      grossRate: '' as unknown as undefined,
-      nightBonusRate: '' as unknown as undefined,
-      overtimeDayRate: '' as unknown as undefined,
-      overtimeNightRate: '' as unknown as undefined,
+      monthlySalary: '' as unknown as undefined,
+      minimumWage: '' as unknown as undefined,
+      isUnder26: false,
+      ppkEnabled: false,
       akordThresholds: [
         { level: 1, minValue: '0' as unknown as undefined, maxValue: '99.99' as unknown as undefined, rate: '0' as unknown as undefined },
         { level: 2, minValue: '100' as unknown as undefined, maxValue: '149.99' as unknown as undefined, rate: '0.05' as unknown as undefined },
@@ -206,10 +208,10 @@ export function OnboardingWizard() {
     if (!contractSettingsQuery.data) return;
     const settings = contractSettingsQuery.data;
     contractForm.reset({
-      grossRate: String(settings.grossRate) as unknown as undefined,
-      nightBonusRate: String(settings.nightBonusRate) as unknown as undefined,
-      overtimeDayRate: String(settings.overtimeDayRate) as unknown as undefined,
-      overtimeNightRate: String(settings.overtimeNightRate) as unknown as undefined,
+      monthlySalary: String(settings.monthlySalary) as unknown as undefined,
+      minimumWage: String(settings.minimumWage) as unknown as undefined,
+      isUnder26: settings.isUnder26,
+      ppkEnabled: settings.ppkEnabled,
       akordThresholds: settings.akordThresholds.map((th) => ({
         level: th.level,
         minValue: String(th.minValue) as unknown as undefined,
@@ -245,11 +247,7 @@ export function OnboardingWizard() {
 
   async function next() {
     if (employmentType === 'umowa_o_prace' && step === 2) {
-      const valid = await contractForm.trigger(['grossRate', 'nightBonusRate']);
-      if (!valid) return;
-    }
-    if (employmentType === 'umowa_o_prace' && step === 3) {
-      const valid = await contractForm.trigger(['overtimeDayRate', 'overtimeNightRate']);
+      const valid = await contractForm.trigger(['monthlySalary', 'minimumWage']);
       if (!valid) return;
     }
     setStep((s) => Math.min(TOTAL_STEPS, s + 1));
@@ -320,10 +318,10 @@ export function OnboardingWizard() {
     try {
       await updateSettingsMutation.mutateAsync({ employmentType: 'umowa_o_prace' });
       await updateContractSettingsMutation.mutateAsync({
-        grossRate: data.grossRate,
-        nightBonusRate: data.nightBonusRate ?? 0,
-        overtimeDayRate: data.overtimeDayRate ?? 0,
-        overtimeNightRate: data.overtimeNightRate ?? 0,
+        monthlySalary: data.monthlySalary,
+        minimumWage: data.minimumWage,
+        isUnder26: data.isUnder26,
+        ppkEnabled: data.ppkEnabled,
         akordThresholds: data.akordThresholds.map((th, i) => ({
           level: i + 1,
           minValue: th.minValue,
@@ -392,19 +390,19 @@ export function OnboardingWizard() {
                 {employmentType === 'umowa_o_prace' && step === 2 && (
                   <>
                     <CardHeader>
-                      <CardTitle>{t('contractRateTitle')}</CardTitle>
-                      <CardDescription>{t('contractRateDescription')}</CardDescription>
+                      <CardTitle>{t('monthlySalaryTitle')}</CardTitle>
+                      <CardDescription>{t('monthlySalaryDescription')}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3 sm:space-y-4">
                       <FormField
                         control={contractForm.control}
-                        name="grossRate"
+                        name="monthlySalary"
                         render={({ field }) => (
                           <FormItem>
-                            <Label htmlFor="gross-rate">{t('grossRateLabel')}</Label>
+                            <Label htmlFor="monthly-salary">{t('monthlySalaryLabel')}</Label>
                             <FormControl>
                               <Input
-                                id="gross-rate"
+                                id="monthly-salary"
                                 type="number"
                                 step="0.01"
                                 min="0"
@@ -419,15 +417,13 @@ export function OnboardingWizard() {
                       />
                       <FormField
                         control={contractForm.control}
-                        name="nightBonusRate"
+                        name="minimumWage"
                         render={({ field }) => (
                           <FormItem>
-                            <Label htmlFor="contract-night-bonus-rate">
-                              {t('contractNightBonusRateLabel')}
-                            </Label>
+                            <Label htmlFor="minimum-wage">{t('minimumWageLabel')}</Label>
                             <FormControl>
                               <Input
-                                id="contract-night-bonus-rate"
+                                id="minimum-wage"
                                 type="number"
                                 step="0.01"
                                 min="0"
@@ -447,54 +443,30 @@ export function OnboardingWizard() {
                 {employmentType === 'umowa_o_prace' && step === 3 && (
                   <>
                     <CardHeader>
-                      <CardTitle>{t('contractOvertimeTitle')}</CardTitle>
-                      <CardDescription>{t('contractOvertimeDescription')}</CardDescription>
+                      <CardTitle>{t('personalInfoTitle')}</CardTitle>
+                      <CardDescription>{t('personalInfoDescription')}</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-3 sm:space-y-4">
-                      <FormField
-                        control={contractForm.control}
-                        name="overtimeDayRate"
-                        render={({ field }) => (
-                          <FormItem>
-                            <Label htmlFor="overtime-day-rate">{t('overtimeDayRateLabel')}</Label>
-                            <FormControl>
-                              <Input
-                                id="overtime-day-rate"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                {...field}
-                                value={(field.value as string | undefined) ?? ''}
-                                onChange={(e) => field.onChange(e.target.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={contractForm.control}
-                        name="overtimeNightRate"
-                        render={({ field }) => (
-                          <FormItem>
-                            <Label htmlFor="overtime-night-rate">
-                              {t('overtimeNightRateLabel')}
-                            </Label>
-                            <FormControl>
-                              <Input
-                                id="overtime-night-rate"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                {...field}
-                                value={(field.value as string | undefined) ?? ''}
-                                onChange={(e) => field.onChange(e.target.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                    <CardContent className="space-y-4 sm:space-y-6">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="is-under-26">{t('isUnder26Label')}</Label>
+                        <Switch
+                          id="is-under-26"
+                          checked={contractForm.watch('isUnder26')}
+                          onCheckedChange={(v) =>
+                            contractForm.setValue('isUnder26', v, { shouldValidate: false })
+                          }
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="ppk-enabled">{t('ppkEnabledLabel')}</Label>
+                        <Switch
+                          id="ppk-enabled"
+                          checked={contractForm.watch('ppkEnabled')}
+                          onCheckedChange={(v) =>
+                            contractForm.setValue('ppkEnabled', v, { shouldValidate: false })
+                          }
+                        />
+                      </div>
                     </CardContent>
                   </>
                 )}
