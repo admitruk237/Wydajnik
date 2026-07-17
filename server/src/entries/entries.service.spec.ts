@@ -238,3 +238,105 @@ describe('EntriesService.getMonth (summary rows)', () => {
     expect(result.days[0].hoursWorked).toBe(40);
   });
 });
+
+describe('EntriesService.createSummary', () => {
+  const calc = new CalculationService();
+  const settingsService = {} as any;
+  const contractSettingsService = {} as any;
+
+  it('creates a new summary row the day before the earliest real entry', async () => {
+    const saved: any[] = [];
+    const repo = {
+      find: jest.fn().mockResolvedValue([
+        { date: '2026-06-15', startTime: '08:00:00', endTime: '16:00:00' },
+      ]),
+      findOne: jest.fn().mockResolvedValue(null),
+      create: jest.fn((data: any) => data),
+      save: jest.fn((entity: any) => {
+        saved.push(entity);
+        return Promise.resolve(entity);
+      }),
+    } as any;
+
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    await svc.createSummary('u1', { totalValue: 1200, hoursWorked: 40, nightHours: 8 });
+
+    expect(saved[0].date).toBe('2026-06-14');
+    expect(saved[0].totalValue).toBe(1200);
+    expect(saved[0].hoursWorked).toBe(40);
+    expect(saved[0].nightHours).toBe(8);
+    expect(saved[0].overtimeDayHours).toBe(0);
+    expect(saved[0].overtimeNightHours).toBe(0);
+    expect(saved[0].startTime).toBeNull();
+    expect(saved[0].endTime).toBeNull();
+  });
+
+  it('updates the existing summary row instead of creating a second one', async () => {
+    const saved: any[] = [];
+    const existingSummary = {
+      id: 'summary-1',
+      date: '2026-06-14',
+      totalValue: 1000,
+      hoursWorked: 30,
+      nightHours: 5,
+      startTime: null,
+      endTime: null,
+    };
+    const repo = {
+      find: jest.fn().mockResolvedValue([
+        existingSummary,
+        { date: '2026-06-15', startTime: '08:00:00', endTime: '16:00:00' },
+      ]),
+      findOne: jest.fn().mockResolvedValue(existingSummary),
+      create: jest.fn((data: any) => data),
+      save: jest.fn((entity: any) => {
+        saved.push(entity);
+        return Promise.resolve(entity);
+      }),
+    } as any;
+
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    await svc.createSummary('u1', { totalValue: 1500, hoursWorked: 45, nightHours: 10 });
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0].id).toBe('summary-1');
+    expect(saved[0].date).toBe('2026-06-14');
+    expect(saved[0].totalValue).toBe(1500);
+    expect(saved[0].hoursWorked).toBe(45);
+  });
+
+  it('walks back a day when the candidate date already holds a real entry', async () => {
+    const saved: any[] = [];
+    const repo = {
+      find: jest.fn().mockResolvedValue([
+        { date: '2026-06-14', startTime: '08:00:00', endTime: '16:00:00' },
+        { date: '2026-06-15', startTime: '08:00:00', endTime: '16:00:00' },
+      ]),
+      findOne: jest.fn().mockResolvedValue(null),
+      create: jest.fn((data: any) => data),
+      save: jest.fn((entity: any) => {
+        saved.push(entity);
+        return Promise.resolve(entity);
+      }),
+    } as any;
+
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    await svc.createSummary('u1', { totalValue: 500, hoursWorked: 20, nightHours: 0 });
+
+    expect(saved[0].date).toBe('2026-06-13');
+  });
+
+  it('rejects nightHours greater than hoursWorked', async () => {
+    const repo = {
+      find: jest.fn().mockResolvedValue([]),
+      findOne: jest.fn().mockResolvedValue(null),
+      create: jest.fn((data: any) => data),
+      save: jest.fn(),
+    } as any;
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+
+    await expect(
+      svc.createSummary('u1', { totalValue: 100, hoursWorked: 5, nightHours: 6 }),
+    ).rejects.toThrow(BadRequestException);
+  });
+});

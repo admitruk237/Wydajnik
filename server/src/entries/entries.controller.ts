@@ -11,6 +11,7 @@ import {
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { EntriesService } from './entries.service';
 import { UpsertEntryDto } from './dto/upsert-entry.dto';
+import { CreateSummaryEntryDto } from './dto/create-summary-entry.dto';
 import { ENTRIES_ROUTES } from './constants/entries.routes';
 
 // Protected by the global JwtAuthGuard (see app.module.ts) — no @UseGuards needed here.
@@ -27,6 +28,11 @@ export class EntriesController {
   @Post()
   upsert(@CurrentUser() user: JwtUser, @Body() dto: UpsertEntryDto) {
     return this.entries.upsert(user.userId, dto);
+  }
+
+  @Post(ENTRIES_ROUTES.SUMMARY)
+  createSummary(@CurrentUser() user: JwtUser, @Body() dto: CreateSummaryEntryDto) {
+    return this.entries.createSummary(user.userId, dto);
   }
 
   @HttpCode(204)
