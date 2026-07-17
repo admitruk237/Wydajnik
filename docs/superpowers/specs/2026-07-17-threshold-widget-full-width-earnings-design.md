@@ -97,26 +97,41 @@
 вже має ключі `deleteButton`/`deleteConfirm` — усе підготовлено, але ніде
 не підключено. Видалити запис із таблиці зараз неможливо.
 
-**Рішення:** підключити видалення через вже наявний `EntryForm` (діалог
-"Денний запис", що відкривається кнопкою "Редагувати" в `MonthTable`) —
-той самий патерн, що `features/delete-account/ui/DeleteAccountDialog.tsx`
-використовує для акаунту: вкладений `Dialog` з підтвердженням.
+**Перша ітерація (переглянута):** видалення підключили через `EntryForm`
+(діалог "Денний запис") — кнопка видалення під кнопкою "Зберегти", той
+самий патерн, що `DeleteAccountDialog` для акаунту. За фідбеком
+користувача перенесено — кнопка видалення має бути **в самій таблиці**,
+а не в модалці редагування/додавання запису.
 
-- `EntryForm.tsx`: додати `const existingEntry = monthQuery.data?.days.find((d) => d.date === date) ?? null` —
-  похідне значення в рендер-фазі (без нового `useEffect`/стану), що дає
-  `existingEntry.id` для видалення.
-- Коли `existingEntry` існує (редагування, не створення нового запису) —
-  під кнопкою "Зберегти" рендериться кнопка `variant="destructive"`
-  (`t('deleteButton')`), що відкриває вкладений `Dialog` із
-  `DialogTitle=t('deleteButton')`, `DialogDescription=t('deleteConfirm')`,
-  і футером "Скасувати" (`common.cancel`) / "Видалити" (`common.delete`).
-- Підтвердження викликає `useDeleteEntryMutation().mutateAsync(existingEntry.id)`,
-  на успіх — toast (`t('deleteSuccess')`, новий ключ) і `onSaved()` (закриває
-  зовнішній діалог редагування, той самий callback, що й після збереження);
-  на помилку — toast (`t('deleteError')`, новий ключ).
-- Нові i18n-ключі `log.deleteSuccess`/`log.deleteError` додаються в
-  uk/en/pl/ro поряд із наявними `saveSuccess`/`saveError`.
-- `MonthTable.tsx` не змінюється — видалення йде через уже наявний потік
-  "Редагувати" → `EntryForm`, а не через окрему кнопку в рядку таблиці,
-  щоб не дублювати підтвердження (`Dialog` у `Dialog`) і перевикористати
-  вже підготовлені `log.deleteButton`/`deleteConfirm`.
+**Фінальне рішення:** кнопка-іконка (`Trash2`) в кожному рядку
+`MonthTable`, поруч із "Редагувати":
+
+- `widgets/month-table/model/useMonthTable.ts` (новий) — інкапсулює
+  стан підтвердження й саму мутацію: `pendingDeleteId` (id запису, що
+  чекає підтвердження, або `null`), `handleDeleteRequest(id)` (клік по
+  іконці кошика в рядку), `handleDeleteDialogChange(open)` (закриття
+  діалогу без підтвердження), `handleDeleteConfirm()` (виклик
+  `useDeleteEntryMutation().mutateAsync`, toast `deleteSuccess`/`deleteError`).
+- `widgets/month-table/ui/DeleteEntryDialog.tsx` (новий) — керований
+  ззовні `Dialog` (без `DialogTrigger` — відкриття керує
+  `pendingDeleteId !== null` з хука), той самий текст/кнопки, що й у
+  видаленій першій ітерації.
+- `MonthTable.tsx`: у комірці з кнопкою "Редагувати" додано другу кнопку
+  — icon-only, `variant="ghost"`, `aria-label={tLog('deleteButton')}`
+  (а11y-вимога для icon-only кнопок), `onClick={() => handleDeleteRequest(day.id)}`.
+  Один спільний `<DeleteEntryDialog>` рендериться раз, під `<Table>`.
+- `EntryForm.tsx` повернуто до стану без видалення (прибрано
+  `existingEntry`, `useDeleteEntryMutation`, кнопку й вкладений діалог) —
+  `features/entry-form/ui/DeleteEntryDialog.tsx` видалено як
+  невикористаний.
+- i18n-ключі `log.deleteButton`/`deleteConfirm`/`deleteSuccess`/`deleteError`
+  лишаються ті самі — використовуються з `MonthTable` замість `EntryForm`.
+
+### 4.1 Виправлення: ICU quoting з'їдав `{value}`
+
+Перше формулювання `pushToNextBonus` містило `'{value}'` (в одинарних
+лапках). В ICU MessageFormat (next-intl) одинарна лапка починає
+"quoted literal" — текст усередині НЕ інтерпольється, тобто `{value}`
+показувалось буквально як текст `{value}` замість підставленого числа.
+Виправлено прибиранням одинарних лапок — `Поріг {level} ({value})`
+замість `Поріг {level} '{value}'`, в усіх 4 локалях.
