@@ -196,6 +196,14 @@
     "deleteError": "Nie udało się usunąć wpisu",
     "futureDateError": "Nie można tworzyć wpisów na przyszłe daty"
   },
+  "summaryEntry": {
+    "description": "Wypełnij, jeśli pracowałeś/-aś już w tym miesiącu przed rejestracją — to jeden zbiorczy wpis za cały ten okres.",
+    "hoursWorkedLabel": "Przepracowane godziny",
+    "nightHoursLabel": "W tym godziny nocne",
+    "saveButton": "Zapisz podsumowanie",
+    "saveSuccess": "Zapis podsumowujący zapisany",
+    "saveError": "Nie udało się zapisać wpisu podsumowującego"
+  },
   "profile": {
     "title": "Profil",
     "accountSection": "Konto",
@@ -234,7 +242,8 @@
     "min": "Wartość jest za mała",
     "positive": "Musi być większe od zera",
     "nonNegative": "Musi być zero lub więcej",
-    "minLessThanMax": "Minimum musi być mniejsze od maksimum"
+    "minLessThanMax": "Minimum musi być mniejsze od maksimum",
+    "nightExceedsHours": "Godziny nocne nie mogą przekraczać godzin łącznych"
   },
   "legal": {
     "privacyTitle": "Polityka prywatności",

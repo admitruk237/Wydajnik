@@ -1,0 +1,28 @@
+import { describe, it, expect } from 'vitest';
+import { createSummaryEntrySchema } from './schema';
+
+const tv = ((key: string) => key) as any;
+
+describe('createSummaryEntrySchema', () => {
+  const schema = createSummaryEntrySchema(tv);
+
+  it('accepts valid input and parses strings into numbers', () => {
+    const result = schema.safeParse({ totalValue: '1200', hoursWorked: '40', nightHours: '8' });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.totalValue).toBe(1200);
+      expect(result.data.hoursWorked).toBe(40);
+      expect(result.data.nightHours).toBe(8);
+    }
+  });
+
+  it('rejects nightHours greater than hoursWorked', () => {
+    const result = schema.safeParse({ totalValue: '100', hoursWorked: '5', nightHours: '6' });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a missing hoursWorked', () => {
+    const result = schema.safeParse({ totalValue: '100', hoursWorked: '', nightHours: '0' });
+    expect(result.success).toBe(false);
+  });
+});

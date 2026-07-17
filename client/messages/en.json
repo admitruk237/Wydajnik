@@ -196,6 +196,14 @@
     "deleteError": "Could not delete the entry",
     "futureDateError": "You can't create entries for future dates"
   },
+  "summaryEntry": {
+    "description": "Fill this in if you already worked earlier this month before signing up — it's one combined entry for that whole period.",
+    "hoursWorkedLabel": "Hours worked",
+    "nightHoursLabel": "Of which night hours",
+    "saveButton": "Save summary",
+    "saveSuccess": "Summary entry saved",
+    "saveError": "Failed to save the summary entry"
+  },
   "profile": {
     "title": "Profile",
     "accountSection": "Account",
@@ -234,7 +242,8 @@
     "min": "Value is too small",
     "positive": "Must be greater than zero",
     "nonNegative": "Must be zero or greater",
-    "minLessThanMax": "Minimum must be less than maximum"
+    "minLessThanMax": "Minimum must be less than maximum",
+    "nightExceedsHours": "Night hours cannot exceed total hours"
   },
   "legal": {
     "privacyTitle": "Privacy Policy",

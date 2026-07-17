@@ -196,6 +196,14 @@
     "deleteError": "Înregistrarea nu a putut fi ștearsă",
     "futureDateError": "Nu poți crea înregistrări pentru date viitoare"
   },
+  "summaryEntry": {
+    "description": "Completează dacă ai lucrat deja în luna aceasta înainte de înregistrare — este o singură înregistrare agregată pentru toată acea perioadă.",
+    "hoursWorkedLabel": "Ore lucrate",
+    "nightHoursLabel": "Din care ore de noapte",
+    "saveButton": "Salvează rezumatul",
+    "saveSuccess": "Înregistrarea sumară a fost salvată",
+    "saveError": "Nu s-a putut salva înregistrarea sumară"
+  },
   "profile": {
     "title": "Profil",
     "accountSection": "Cont",
@@ -234,7 +242,8 @@
     "min": "Valoarea este prea mică",
     "positive": "Trebuie să fie mai mare decât zero",
     "nonNegative": "Trebuie să fie zero sau mai mult",
-    "minLessThanMax": "Minimul trebuie să fie mai mic decât maximul"
+    "minLessThanMax": "Minimul trebuie să fie mai mic decât maximul",
+    "nightExceedsHours": "Orele de noapte nu pot depăși orele totale"
   },
   "legal": {
     "privacyTitle": "Politica de confidențialitate",
