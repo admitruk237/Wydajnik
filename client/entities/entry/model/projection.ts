@@ -65,6 +65,7 @@ export function calculateStayOnThreshold(
 }
 
 export interface PushToNextInput {
+  currentThreshold: ThresholdSummary | null;
   nextThreshold: ThresholdSummary | null;
   pointsToNext: number | null;
   avgDailyHours: number | null;
@@ -78,13 +79,18 @@ export interface PushToNextProjection {
   achievable: boolean;
   totalPointsNeeded: number | null;
   requiredRatePerHour: number | null;
-  potentialMonthlyEarnings: number | null;
+  /** Extra PLN earned by month end purely from closing the next threshold —
+   *  projected pay at the next threshold's rate minus projected pay at the
+   *  current threshold's rate, for the same projected totals. Not the whole
+   *  month's salary. */
+  thresholdBonus: number | null;
 }
 
 export function calculatePushToNext(
   input: PushToNextInput,
 ): PushToNextProjection {
   const {
+    currentThreshold,
     nextThreshold,
     pointsToNext,
     avgDailyHours,
@@ -98,7 +104,7 @@ export function calculatePushToNext(
     achievable: false,
     totalPointsNeeded: null,
     requiredRatePerHour: null,
-    potentialMonthlyEarnings: null,
+    thresholdBonus: null,
   };
 
   if (
@@ -120,15 +126,23 @@ export function calculatePushToNext(
   }
 
   const totalPointsNeeded = requiredRatePerHour * remainingWorkHours;
-  const potentialMonthlyEarnings =
+  const projectedAtNextRate =
     paymentType === 'per_hour'
       ? nextThreshold.rate * (totalHours + remainingWorkHours)
       : nextThreshold.rate * (totalValue + totalPointsNeeded);
+  const projectedAtCurrentRate = currentThreshold
+    ? paymentType === 'per_hour'
+      ? currentThreshold.rate * (totalHours + remainingWorkHours)
+      : currentThreshold.rate * (totalValue + totalPointsNeeded)
+    : null;
 
   return {
     achievable: true,
     totalPointsNeeded: round2(totalPointsNeeded),
     requiredRatePerHour: round2(requiredRatePerHour),
-    potentialMonthlyEarnings: round2(potentialMonthlyEarnings),
+    thresholdBonus:
+      projectedAtCurrentRate !== null
+        ? round2(projectedAtNextRate - projectedAtCurrentRate)
+        : null,
   };
 }

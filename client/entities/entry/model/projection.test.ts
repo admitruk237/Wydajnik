@@ -53,8 +53,9 @@ describe('calculateStayOnThreshold', () => {
 });
 
 describe('calculatePushToNext', () => {
-  it('computes the required rate, points needed, and potential earnings (per_hour) when achievable', () => {
+  it('computes the required rate, points needed, and threshold bonus (per_hour) when achievable', () => {
     const r = calculatePushToNext({
+      currentThreshold,
       nextThreshold,
       pointsToNext: 300,
       avgDailyHours: 8,
@@ -67,11 +68,13 @@ describe('calculatePushToNext', () => {
     expect(r.achievable).toBe(true);
     expect(r.requiredRatePerHour).toBeCloseTo(168.5);
     expect(r.totalPointsNeeded).toBeCloseTo(4044); // 168.5 * 24
-    expect(r.potentialMonthlyEarnings).toBeCloseTo(4092); // 33 * (100 + 24)
+    // bonus = 33 * (100 + 24) - 30 * (100 + 24) = 4092 - 3720
+    expect(r.thresholdBonus).toBeCloseTo(372);
   });
 
-  it('computes potential earnings for per_package payment type', () => {
+  it('computes the threshold bonus for per_package payment type', () => {
     const r = calculatePushToNext({
+      currentThreshold,
       nextThreshold,
       pointsToNext: 300,
       avgDailyHours: 8,
@@ -80,12 +83,29 @@ describe('calculatePushToNext', () => {
       totalHours: 100,
       totalValue: 10000,
     });
-    // totalPointsNeeded = 4044 (same math as above); earnings = 33 * (10000 + 4044)
-    expect(r.potentialMonthlyEarnings).toBeCloseTo(463452);
+    // totalPointsNeeded = 4044 (same math as above)
+    // bonus = 33 * (10000 + 4044) - 30 * (10000 + 4044) = 463452 - 421320
+    expect(r.thresholdBonus).toBeCloseTo(42132);
+  });
+
+  it('returns a null bonus when there is no current threshold', () => {
+    const r = calculatePushToNext({
+      currentThreshold: null,
+      nextThreshold,
+      pointsToNext: 300,
+      avgDailyHours: 8,
+      remainingWorkingDays: 3,
+      paymentType: 'per_hour',
+      totalHours: 100,
+      totalValue: 15000,
+    });
+    expect(r.achievable).toBe(true);
+    expect(r.thresholdBonus).toBeNull();
   });
 
   it('is not achievable when the required rate exceeds the realistic cap', () => {
     const r = calculatePushToNext({
+      currentThreshold,
       nextThreshold,
       pointsToNext: 6000,
       avgDailyHours: 8,
@@ -98,12 +118,13 @@ describe('calculatePushToNext', () => {
     expect(r.achievable).toBe(false);
     expect(r.totalPointsNeeded).toBeNull();
     expect(r.requiredRatePerHour).toBeNull();
-    expect(r.potentialMonthlyEarnings).toBeNull();
+    expect(r.thresholdBonus).toBeNull();
     expect(REALISTIC_MAX_RATE_PER_HOUR).toBe(300);
   });
 
   it('is not achievable when there is no next threshold', () => {
     const r = calculatePushToNext({
+      currentThreshold,
       nextThreshold: null,
       pointsToNext: null,
       avgDailyHours: 8,
@@ -113,11 +134,12 @@ describe('calculatePushToNext', () => {
       totalValue: 15000,
     });
     expect(r.achievable).toBe(false);
-    expect(r.potentialMonthlyEarnings).toBeNull();
+    expect(r.thresholdBonus).toBeNull();
   });
 
   it('is not achievable when there are no remaining working days', () => {
     const r = calculatePushToNext({
+      currentThreshold,
       nextThreshold,
       pointsToNext: 300,
       avgDailyHours: 8,

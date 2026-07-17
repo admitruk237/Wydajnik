@@ -16,7 +16,12 @@ import {
 } from 'lucide-react';
 import { Card, CardContent } from '@/shared/ui/card';
 import { cn } from '@/shared/lib/cn';
-import { formatHours, formatNumber, splitHoursMinutes } from '@/shared/lib/format';
+import {
+  formatCurrency,
+  formatHours,
+  formatNumber,
+  splitHoursMinutes,
+} from '@/shared/lib/format';
 import {
   calculateStayOnThreshold,
   calculatePushToNext,
@@ -54,6 +59,7 @@ export function ThresholdWidget({
     restableHours !== null ? splitHoursMinutes(restableHours) : null;
 
   const push = calculatePushToNext({
+    currentThreshold: widgets.currentThreshold,
     nextThreshold: widgets.nextThreshold,
     pointsToNext: widgets.pointsToNext,
     avgDailyHours: widgets.avgDailyHours,
@@ -190,7 +196,14 @@ export function ThresholdWidget({
             </p>
             <p className="text-xs text-muted-foreground sm:text-sm">
               {t('pushToNextPointsDetailed', {
-                points: formatNumber(push.totalPointsNeeded),
+                points: formatNumber(widgets.pointsToNext),
+              })}
+            </p>
+            <p className="text-xs font-medium text-primary sm:text-sm">
+              {t('pushToNextBonus', {
+                level: nextThreshold?.level ?? 0,
+                value: formatNumber(nextThreshold?.minValue ?? null),
+                amount: formatCurrency(push.thresholdBonus ?? 0),
               })}
             </p>
           </div>
