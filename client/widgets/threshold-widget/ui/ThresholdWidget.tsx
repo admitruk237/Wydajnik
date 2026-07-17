@@ -201,6 +201,7 @@ export function ThresholdWidget({
             </p>
             <p className="text-xs font-medium text-primary sm:text-sm">
               {t('pushToNextBonus', {
+                level: nextThreshold?.level ?? 0,
                 amount: formatCurrency(push.thresholdBonus ?? 0),
               })}
             </p>
