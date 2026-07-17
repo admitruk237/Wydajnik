@@ -116,6 +116,7 @@
     "monthlySalaryDescription": "Podaj swoje wynagrodzenie brutto miesięcznie oraz aktualną płacę minimalną w Polsce.",
     "monthlySalaryLabel": "Wynagrodzenie brutto miesięcznie (PLN)",
     "minimumWageLabel": "Aktualna płaca minimalna w Polsce (PLN)",
+    "minimumWageHint": "To oficjalna kwota ogólnokrajowa (taka sama dla wszystkich), a nie Twoja stawka — jest potrzebna wyłącznie do wyliczenia ustawowego dodatku nocnego.",
     "personalInfoTitle": "O Tobie",
     "personalInfoDescription": "Potrzebne tylko do orientacyjnego wyliczenia kwoty netto.",
     "isUnder26Label": "Nie mam jeszcze 26 lat",

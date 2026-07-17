@@ -116,6 +116,7 @@
     "monthlySalaryDescription": "Introdu salariul tău brut lunar și salariul minim actual din Polonia.",
     "monthlySalaryLabel": "Salariu brut lunar (PLN)",
     "minimumWageLabel": "Salariul minim actual în Polonia (PLN)",
+    "minimumWageHint": "Aceasta este suma oficială la nivel național (aceeași pentru toți), nu tariful tău — este folosită doar pentru calculul legal al sporului de noapte.",
     "personalInfoTitle": "Despre tine",
     "personalInfoDescription": "Necesar doar pentru o estimare aproximativă a sumei nete.",
     "isUnder26Label": "Nu am încă 26 de ani",

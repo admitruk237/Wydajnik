@@ -116,6 +116,7 @@
     "monthlySalaryDescription": "Enter your gross monthly salary and the current Polish minimum wage.",
     "monthlySalaryLabel": "Gross monthly salary (PLN)",
     "minimumWageLabel": "Current Polish minimum wage (PLN)",
+    "minimumWageHint": "This is the official nationwide amount (the same for everyone), not your own rate — it's only used to calculate the legally required night-shift differential.",
     "personalInfoTitle": "About you",
     "personalInfoDescription": "Only used for an approximate net-pay estimate.",
     "isUnder26Label": "I'm not yet 26 years old",

@@ -421,6 +421,9 @@ export function OnboardingWizard() {
                         render={({ field }) => (
                           <FormItem>
                             <Label htmlFor="minimum-wage">{t('minimumWageLabel')}</Label>
+                            <p className="text-xs text-muted-foreground">
+                              {t('minimumWageHint')}
+                            </p>
                             <FormControl>
                               <Input
                                 id="minimum-wage"

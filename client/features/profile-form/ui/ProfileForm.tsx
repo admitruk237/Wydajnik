@@ -660,6 +660,9 @@ export function ProfileForm({ user }: Props) {
                       <Label htmlFor="profile-minimum-wage">
                         {tOnboarding('minimumWageLabel')}
                       </Label>
+                      <p className="text-xs text-muted-foreground">
+                        {tOnboarding('minimumWageHint')}
+                      </p>
                       <FormControl>
                         <Input
                           id="profile-minimum-wage"
