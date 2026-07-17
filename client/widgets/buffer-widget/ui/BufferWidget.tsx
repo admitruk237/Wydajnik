@@ -85,6 +85,7 @@ export function BufferWidget({
             <p className="text-xs sm:text-sm">
               {t('pushToNextBonus', {
                 level: widgets.nextThreshold?.level ?? 0,
+                value: formatNumber(widgets.nextThreshold?.minValue ?? null),
                 amount: formatCurrency(push.thresholdBonus ?? 0),
               })}
             </p>
