@@ -25,6 +25,7 @@ import type { ProductivityMeasure } from '@/entities/settings';
 import type { AppLocale } from '@/i18n/routing';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from '../model/schema';
 import { DATE_PICKER_LOCALES } from '../model/constants';
+import { sumPriorDaysTotal, computeCounterDiff } from '../model/counterDiff';
 
 interface Props {
   initialDate: string;
@@ -50,6 +51,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   const locale = useLocale();
   const [date, setDate] = useState(initialDate);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [counterValue, setCounterValue] = useState('');
 
   const schema = createEntryFormSchema(tv);
 
@@ -81,6 +83,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     if (!monthQuery.data) return;
     const existing = monthQuery.data.days.find((day) => day.date === date);
     if (existing) {
+      setCounterValue('');
       form.reset({
         date,
         totalValue: String(existing.totalValue) as unknown as undefined,
@@ -88,6 +91,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
         endTime: existing.endTime,
       });
     } else if (!hasPrefilledOnce.current) {
+      setCounterValue('');
       form.reset({
         date,
         totalValue: '' as unknown as undefined,
@@ -103,6 +107,15 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     productivityMeasure === 'packages'
       ? t('totalValuePackages')
       : t('totalValuePoints');
+
+  function handleCounterValueChange(raw: string) {
+    setCounterValue(raw);
+    const parsed = Number(raw);
+    if (raw === '' || Number.isNaN(parsed)) return;
+    const priorDaysTotal = sumPriorDaysTotal(monthQuery.data?.days ?? [], date);
+    const diff = computeCounterDiff(parsed, priorDaysTotal);
+    form.setValue('totalValue', String(diff));
+  }
 
   const upsertEntryMutation = useUpsertEntryMutation();
 
@@ -162,6 +175,22 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
             </PopoverContent>
           </Popover>
         </div>
+
+        {productivityMeasure === 'points' && (
+          <div className="space-y-1">
+            <Label htmlFor="counterValue">{t('counterValue')}</Label>
+            <Input
+              id="counterValue"
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              value={counterValue}
+              onChange={(e) => handleCounterValueChange(e.target.value)}
+            />
+            <p className="text-sm text-muted-foreground">{t('counterValueHint')}</p>
+          </div>
+        )}
 
         <FormField
           control={form.control}
