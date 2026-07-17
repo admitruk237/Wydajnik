@@ -1,0 +1,66 @@
+import { describe, it, expect } from 'vitest';
+import { sumPriorDaysTotal, computeCounterDiff } from './counterDiff';
+import type { DailyEntryRow } from '@/entities/entry';
+
+function makeDay(date: string, totalValue: number): DailyEntryRow {
+  return {
+    id: date,
+    date,
+    totalValue,
+    hoursWorked: 8,
+    nightHours: 0,
+    overtimeDayHours: 0,
+    overtimeNightHours: 0,
+    startTime: '06:00',
+    endTime: '14:00',
+    result: {
+      productivity: null,
+      threshold: null,
+      basePay: 0,
+      nightBonus: 0,
+      housingBonus: 0,
+      overtimeBonus: 0,
+      akordBonus: 0,
+      total: 0,
+    },
+  };
+}
+
+describe('sumPriorDaysTotal', () => {
+  it('sums totalValue only for days before the given date', () => {
+    const days = [
+      makeDay('2026-07-15', 100),
+      makeDay('2026-07-16', 50),
+      makeDay('2026-07-17', 30),
+    ];
+    expect(sumPriorDaysTotal(days, '2026-07-17')).toBe(150);
+  });
+
+  it('returns 0 when there are no prior days', () => {
+    const days = [makeDay('2026-07-17', 30)];
+    expect(sumPriorDaysTotal(days, '2026-07-01')).toBe(0);
+  });
+
+  it('ignores days on or after the given date', () => {
+    const days = [makeDay('2026-07-17', 30), makeDay('2026-07-18', 40)];
+    expect(sumPriorDaysTotal(days, '2026-07-17')).toBe(0);
+  });
+});
+
+describe('computeCounterDiff', () => {
+  it('returns the difference when the counter is greater than the prior total', () => {
+    expect(computeCounterDiff(48350, 48200)).toBe(150);
+  });
+
+  it('returns the counter value as-is when it equals the prior total', () => {
+    expect(computeCounterDiff(48200, 48200)).toBe(48200);
+  });
+
+  it('returns the counter value as-is when it is less than the prior total (reset)', () => {
+    expect(computeCounterDiff(120, 48200)).toBe(120);
+  });
+
+  it('returns the full counter value when there is no prior total', () => {
+    expect(computeCounterDiff(150, 0)).toBe(150);
+  });
+});
