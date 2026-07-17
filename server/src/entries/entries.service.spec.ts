@@ -195,3 +195,46 @@ describe('EntriesService.upsert', () => {
     ).rejects.toThrow(BadRequestException);
   });
 });
+
+describe('EntriesService.getMonth (summary rows)', () => {
+  const calc = new CalculationService();
+
+  const settings = {
+    paymentType: 'per_hour',
+    nightBonusEnabled: false,
+    nightBonusRate: 0,
+    housingBonusEnabled: false,
+    housingBonusAmount: 0,
+    thresholds: [{ level: 1, minValue: 0, maxValue: 999, rate: 25 }],
+  };
+
+  const repo = {
+    find: jest.fn().mockResolvedValue([
+      {
+        id: 'summary-1',
+        date: '2026-06-01',
+        totalValue: 1200,
+        hoursWorked: 40,
+        nightHours: 8,
+        overtimeDayHours: 0,
+        overtimeNightHours: 0,
+        startTime: null,
+        endTime: null,
+      },
+    ]),
+  } as any;
+
+  const settingsService = {
+    getForUser: jest.fn().mockResolvedValue({ ...settings, employmentType: 'zlecenie' }),
+  } as any;
+  const contractSettingsService = {} as any;
+
+  it('passes through null startTime/endTime without throwing', async () => {
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const result = await svc.getMonth('u1', '2026-06');
+    expect(result.days).toHaveLength(1);
+    expect(result.days[0].startTime).toBeNull();
+    expect(result.days[0].endTime).toBeNull();
+    expect(result.days[0].hoursWorked).toBe(40);
+  });
+});
