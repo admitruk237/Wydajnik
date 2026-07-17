@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
@@ -70,8 +70,13 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   });
 
   const monthQuery = useMonthQuery(date.slice(0, 7));
+  const hasPrefilledOnce = useRef(false);
 
   // Prefill the form once the month's data has loaded for the selected date.
+  // If the user picks a different date afterward and that date already has a
+  // saved entry, load it (they're now editing that day). If it doesn't, leave
+  // whatever they've already typed alone — a wrong initial date pick shouldn't
+  // wipe out values entered before the correction.
   useEffect(() => {
     if (!monthQuery.data) return;
     const existing = monthQuery.data.days.find((day) => day.date === date);
@@ -82,7 +87,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
         startTime: existing.startTime,
         endTime: existing.endTime,
       });
-    } else {
+    } else if (!hasPrefilledOnce.current) {
       form.reset({
         date,
         totalValue: '' as unknown as undefined,
@@ -90,6 +95,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
         endTime: '',
       });
     }
+    hasPrefilledOnce.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, monthQuery.data]);
 
