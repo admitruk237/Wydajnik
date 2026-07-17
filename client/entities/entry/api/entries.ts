@@ -1,5 +1,5 @@
 import { apiClient } from '@/shared/api/client';
-import type { MonthResponse, UpsertEntryDto } from '../model/types';
+import type { MonthResponse, UpsertEntryDto, CreateSummaryEntryDto } from '../model/types';
 
 export async function getMonth(month: string): Promise<MonthResponse> {
   const { data } = await apiClient.get<MonthResponse>('/entries', {
@@ -15,4 +15,9 @@ export async function upsertEntry(dto: UpsertEntryDto) {
 
 export async function deleteEntry(id: string): Promise<void> {
   await apiClient.delete(`/entries/${id}`);
+}
+
+export async function createSummaryEntry(dto: CreateSummaryEntryDto) {
+  const { data } = await apiClient.post('/entries/summary', dto);
+  return data;
 }

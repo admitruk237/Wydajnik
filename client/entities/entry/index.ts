@@ -1,5 +1,6 @@
 export { useMonthQuery, entriesQueryKey } from './api/useMonthQuery';
 export { useUpsertEntryMutation } from './api/useUpsertEntryMutation';
+export { useCreateSummaryEntryMutation } from './api/useCreateSummaryEntryMutation';
 export { useDeleteEntryMutation } from './api/useDeleteEntryMutation';
 export {
   daysInMonth,
@@ -27,6 +28,7 @@ export type {
   DailyEntryRow,
   MonthResponse,
   UpsertEntryDto,
+  CreateSummaryEntryDto,
 } from './model/types';
 export {
   getProductivityLevel,

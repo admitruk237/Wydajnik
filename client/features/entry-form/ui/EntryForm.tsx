@@ -87,8 +87,8 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
       form.reset({
         date,
         totalValue: String(existing.totalValue) as unknown as undefined,
-        startTime: existing.startTime,
-        endTime: existing.endTime,
+        startTime: existing.startTime ?? '',
+        endTime: existing.endTime ?? '',
       });
     } else if (!hasPrefilledOnce.current) {
       setCounterValue('');

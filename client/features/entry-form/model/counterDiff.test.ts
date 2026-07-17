@@ -45,6 +45,12 @@ describe('sumPriorDaysTotal', () => {
     const days = [makeDay('2026-07-17', 30), makeDay('2026-07-18', 40)];
     expect(sumPriorDaysTotal(days, '2026-07-17')).toBe(0);
   });
+
+  it('counts a summary row (null startTime/endTime) like any other day', () => {
+    const summaryDay: DailyEntryRow = { ...makeDay('2026-07-01', 1200), startTime: null, endTime: null };
+    const days = [summaryDay, makeDay('2026-07-15', 100)];
+    expect(sumPriorDaysTotal(days, '2026-07-16')).toBe(1300);
+  });
 });
 
 describe('computeCounterDiff', () => {
