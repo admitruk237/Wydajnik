@@ -183,6 +183,8 @@
     "totalValue": "Points/packages for the day",
     "totalValuePoints": "Number of points",
     "totalValuePackages": "Number of packages",
+    "counterValue": "Today's counter",
+    "counterValueHint": "Enter the number your workplace counter shows right now — the app will calculate today's difference and fill it into the points field.",
     "startTime": "Shift start",
     "endTime": "Shift end",
     "saveButton": "Save entry",

@@ -183,6 +183,8 @@
     "totalValue": "Punkty/paczki dziennie",
     "totalValuePoints": "Liczba punktów",
     "totalValuePackages": "Liczba paczek",
+    "counterValue": "Dzisiejszy licznik",
+    "counterValueHint": "Wpisz liczbę, którą teraz pokazuje licznik w pracy — aplikacja obliczy dzisiejszą różnicę i wpisze ją w pole liczby punktów.",
     "startTime": "Początek zmiany",
     "endTime": "Koniec zmiany",
     "saveButton": "Zapisz wpis",
