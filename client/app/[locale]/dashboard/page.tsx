@@ -87,12 +87,12 @@ export default function DashboardPage() {
       </div>
 
       {loading || !data || !settings ? (
-        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-3 sm:gap-4">
           <Skeleton className="h-48 w-full" />
           {showBufferWidgets && <Skeleton className="h-48 w-full" />}
         </div>
       ) : (
-        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-3 sm:gap-4">
           <ThresholdWidget
             widgets={data.widgets}
             settings={settings}

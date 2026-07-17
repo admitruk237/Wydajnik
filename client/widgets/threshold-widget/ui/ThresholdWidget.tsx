@@ -16,7 +16,12 @@ import {
 } from 'lucide-react';
 import { Card, CardContent } from '@/shared/ui/card';
 import { cn } from '@/shared/lib/cn';
-import { formatHours, formatNumber, splitHoursMinutes } from '@/shared/lib/format';
+import {
+  formatCurrency,
+  formatHours,
+  formatNumber,
+  splitHoursMinutes,
+} from '@/shared/lib/format';
 import {
   calculateStayOnThreshold,
   calculatePushToNext,
@@ -191,6 +196,11 @@ export function ThresholdWidget({
             <p className="text-xs text-muted-foreground sm:text-sm">
               {t('pushToNextPointsDetailed', {
                 points: formatNumber(push.totalPointsNeeded),
+              })}
+            </p>
+            <p className="text-xs font-medium text-primary sm:text-sm">
+              {t('pushToNextEarnings', {
+                amount: formatCurrency(push.potentialMonthlyEarnings ?? 0),
               })}
             </p>
           </div>
