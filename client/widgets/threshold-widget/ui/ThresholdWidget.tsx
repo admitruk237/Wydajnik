@@ -196,7 +196,7 @@ export function ThresholdWidget({
             </p>
             <p className="text-xs text-muted-foreground sm:text-sm">
               {t('pushToNextPointsDetailed', {
-                points: formatNumber(push.totalPointsNeeded),
+                points: formatNumber(widgets.pointsToNext),
               })}
             </p>
             <p className="text-xs font-medium text-primary sm:text-sm">

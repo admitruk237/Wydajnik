@@ -75,7 +75,7 @@ export function BufferWidget({
             <p className="text-xs font-semibold sm:text-sm">{t('pushToNextTitle')}</p>
             <p className="text-xs sm:text-sm">
               {t('pushToNextPoints', {
-                points: formatNumber(push.totalPointsNeeded),
+                points: formatNumber(widgets.pointsToNext),
               })}
               {' — '}
               {t('pushToNextRate', {
