@@ -183,7 +183,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
               id="counterValue"
               type="number"
               inputMode="decimal"
-              step="0.01"
+              step="any"
               min="0"
               value={counterValue}
               onChange={(e) => handleCounterValueChange(e.target.value)}
@@ -203,7 +203,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
                   id="totalValue"
                   type="number"
                   inputMode="decimal"
-                  step="0.01"
+                  step="any"
                   min="0"
                   {...field}
                   value={(field.value as string | undefined) ?? ''}
