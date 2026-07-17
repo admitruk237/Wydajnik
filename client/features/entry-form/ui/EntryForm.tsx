@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
@@ -25,6 +25,7 @@ import type { ProductivityMeasure } from '@/entities/settings';
 import type { AppLocale } from '@/i18n/routing';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from '../model/schema';
 import { DATE_PICKER_LOCALES } from '../model/constants';
+import { sumPriorDaysTotal, computeCounterDiff } from '../model/counterDiff';
 
 interface Props {
   initialDate: string;
@@ -50,6 +51,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   const locale = useLocale();
   const [date, setDate] = useState(initialDate);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [counterValue, setCounterValue] = useState('');
 
   const schema = createEntryFormSchema(tv);
 
@@ -70,19 +72,26 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   });
 
   const monthQuery = useMonthQuery(date.slice(0, 7));
+  const hasPrefilledOnce = useRef(false);
 
   // Prefill the form once the month's data has loaded for the selected date.
+  // If the user picks a different date afterward and that date already has a
+  // saved entry, load it (they're now editing that day). If it doesn't, leave
+  // whatever they've already typed alone — a wrong initial date pick shouldn't
+  // wipe out values entered before the correction.
   useEffect(() => {
     if (!monthQuery.data) return;
     const existing = monthQuery.data.days.find((day) => day.date === date);
     if (existing) {
+      setCounterValue('');
       form.reset({
         date,
         totalValue: String(existing.totalValue) as unknown as undefined,
         startTime: existing.startTime,
         endTime: existing.endTime,
       });
-    } else {
+    } else if (!hasPrefilledOnce.current) {
+      setCounterValue('');
       form.reset({
         date,
         totalValue: '' as unknown as undefined,
@@ -90,6 +99,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
         endTime: '',
       });
     }
+    hasPrefilledOnce.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, monthQuery.data]);
 
@@ -97,6 +107,15 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     productivityMeasure === 'packages'
       ? t('totalValuePackages')
       : t('totalValuePoints');
+
+  function handleCounterValueChange(raw: string) {
+    setCounterValue(raw);
+    const parsed = Number(raw);
+    if (raw === '' || Number.isNaN(parsed)) return;
+    const priorDaysTotal = sumPriorDaysTotal(monthQuery.data?.days ?? [], date);
+    const diff = computeCounterDiff(parsed, priorDaysTotal);
+    form.setValue('totalValue', String(diff));
+  }
 
   const upsertEntryMutation = useUpsertEntryMutation();
 
@@ -157,6 +176,22 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
           </Popover>
         </div>
 
+        {productivityMeasure === 'points' && (
+          <div className="space-y-1">
+            <Label htmlFor="counterValue">{t('counterValue')}</Label>
+            <Input
+              id="counterValue"
+              type="number"
+              inputMode="decimal"
+              step="any"
+              min="0"
+              value={counterValue}
+              onChange={(e) => handleCounterValueChange(e.target.value)}
+            />
+            <p className="text-sm text-muted-foreground">{t('counterValueHint')}</p>
+          </div>
+        )}
+
         <FormField
           control={form.control}
           name="totalValue"
@@ -168,7 +203,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
                   id="totalValue"
                   type="number"
                   inputMode="decimal"
-                  step="0.01"
+                  step="any"
                   min="0"
                   {...field}
                   value={(field.value as string | undefined) ?? ''}
@@ -233,6 +268,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
 }
 
 export function defaultDate(): string {
-  const now = new Date();
-  return `${currentMonthString(now)}-${String(now.getDate()).padStart(2, '0')}`;
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return `${currentMonthString(yesterday)}-${String(yesterday.getDate()).padStart(2, '0')}`;
 }

@@ -199,6 +199,14 @@ html {
     font-family: var(--font-sans), sans-serif;
   }
 
+  /* Radix (Select/Dialog/Popover) locks scroll by forcing margin-right on
+     body[data-scroll-locked] via an !important inline stylesheet. scrollbar-gutter:
+     stable above already reserves that space, so Radix's own compensation just
+     shifts the page an extra scrollbar-width to the left every time a popup opens. */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+
   h1,
   h2,
   h3,

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import {
   CalcSettings,
+  ContractCalcSettings,
+  ContractDailyInput,
   DailyInput,
   DailyResult,
   MonthlySummary,
@@ -31,6 +33,10 @@ export class CalculationService {
     return Math.round((n + Number.EPSILON) * 100) / 100;
   }
 
+  private thresholdRate(threshold: ThresholdDef | null): number {
+    return threshold?.rate ?? 0;
+  }
+
   calculateDaily(input: DailyInput, settings: CalcSettings): DailyResult {
     const { totalValue, hoursWorked, nightHours } = input;
 
@@ -41,13 +47,15 @@ export class CalculationService {
         basePay: 0,
         nightBonus: 0,
         housingBonus: 0,
+        overtimeBonus: 0,
+        akordBonus: 0,
         total: 0,
       };
     }
 
     const productivity = totalValue / hoursWorked;
     const threshold = this.findThreshold(productivity, settings.thresholds);
-    const rate = threshold ? threshold.rate : 0;
+    const rate = this.thresholdRate(threshold);
 
     const basePay =
       settings.paymentType === 'per_hour'
@@ -68,6 +76,8 @@ export class CalculationService {
       basePay: this.round(basePay),
       nightBonus: this.round(nightBonus),
       housingBonus: this.round(housingBonus),
+      overtimeBonus: 0,
+      akordBonus: 0,
       total: this.round(basePay + nightBonus + housingBonus),
     };
   }
@@ -92,18 +102,24 @@ export class CalculationService {
         totalValue,
         totalHours,
         totalNightHours,
+        totalOvertimeDayHours: 0,
+        totalOvertimeNightHours: 0,
+        customBonusesTotal: 0,
         productivity: null,
         threshold: null,
         basePay: 0,
         nightBonus: this.round(nightBonus),
         housingBonus: this.round(housingBonus),
+        overtimeBonus: 0,
+        akordBonus: 0,
+        netTotal: null,
         total: this.round(nightBonus + housingBonus),
       };
     }
 
     const productivity = totalValue / totalHours;
     const threshold = this.findThreshold(productivity, settings.thresholds);
-    const rate = threshold ? threshold.rate : 0;
+    const rate = this.thresholdRate(threshold);
     const basePay =
       settings.paymentType === 'per_hour'
         ? rate * totalHours
@@ -113,11 +129,17 @@ export class CalculationService {
       totalValue,
       totalHours,
       totalNightHours,
+      totalOvertimeDayHours: 0,
+      totalOvertimeNightHours: 0,
+      customBonusesTotal: 0,
       productivity,
       threshold,
       basePay: this.round(basePay),
       nightBonus: this.round(nightBonus),
       housingBonus: this.round(housingBonus),
+      overtimeBonus: 0,
+      akordBonus: 0,
+      netTotal: null,
       total: this.round(basePay + nightBonus + housingBonus),
     };
   }
@@ -174,6 +196,115 @@ export class CalculationService {
       pointsBuffer,
       pointsBufferPerHour,
       pointsToNext,
+    };
+  }
+
+  calculateDailyContract(
+    input: ContractDailyInput,
+    settings: ContractCalcSettings,
+  ): DailyResult {
+    const { totalValue, hoursWorked, nightHours, overtimeDayHours, overtimeNightHours } =
+      input;
+
+    if (!hoursWorked || hoursWorked <= 0) {
+      return {
+        productivity: null,
+        threshold: null,
+        basePay: 0,
+        nightBonus: 0,
+        housingBonus: 0,
+        overtimeBonus: 0,
+        akordBonus: 0,
+        total: 0,
+      };
+    }
+
+    const hourlyRate = settings.monthlySalary / settings.workingHoursNorm;
+    const nightRate = (0.2 * settings.minimumWage) / settings.workingHoursNorm;
+
+    // Base salary is a monthly concept — never allocated to a single day.
+    const basePay = 0;
+    const nightBonus = nightRate * nightHours;
+    const overtimeBonus =
+      hourlyRate * 1.5 * overtimeDayHours + hourlyRate * 2.0 * overtimeNightHours;
+
+    const productivity = totalValue / hoursWorked;
+    const threshold = this.findThreshold(productivity, settings.akordThresholds);
+    const akordBonus = this.thresholdRate(threshold) * totalValue;
+
+    return {
+      productivity,
+      threshold,
+      basePay,
+      nightBonus: this.round(nightBonus),
+      housingBonus: 0,
+      overtimeBonus: this.round(overtimeBonus),
+      akordBonus: this.round(akordBonus),
+      total: this.round(nightBonus + overtimeBonus + akordBonus),
+    };
+  }
+
+  calculateMonthlyContract(
+    entries: ContractDailyInput[],
+    settings: ContractCalcSettings,
+    customBonusesTotal: number,
+  ): MonthlySummary {
+    const totalValue = entries.reduce((s, e) => s + e.totalValue, 0);
+    const totalHours = entries.reduce((s, e) => s + e.hoursWorked, 0);
+    const totalNightHours = entries.reduce((s, e) => s + e.nightHours, 0);
+    const totalOvertimeDayHours = entries.reduce((s, e) => s + e.overtimeDayHours, 0);
+    const totalOvertimeNightHours = entries.reduce((s, e) => s + e.overtimeNightHours, 0);
+
+    const hourlyRate = settings.monthlySalary / settings.workingHoursNorm;
+    const nightRate = (0.2 * settings.minimumWage) / settings.workingHoursNorm;
+
+    const nightBonus = nightRate * totalNightHours;
+    const overtimeBonus =
+      hourlyRate * 1.5 * totalOvertimeDayHours + hourlyRate * 2.0 * totalOvertimeNightHours;
+
+    if (totalHours <= 0) {
+      return {
+        totalValue,
+        totalHours,
+        totalNightHours,
+        totalOvertimeDayHours,
+        totalOvertimeNightHours,
+        customBonusesTotal: this.round(customBonusesTotal),
+        productivity: null,
+        threshold: null,
+        basePay: 0,
+        nightBonus: this.round(nightBonus),
+        housingBonus: 0,
+        overtimeBonus: this.round(overtimeBonus),
+        akordBonus: 0,
+        netTotal: null,
+        total: this.round(nightBonus + overtimeBonus + customBonusesTotal),
+      };
+    }
+
+    const basePay = settings.monthlySalary;
+    const productivity = totalValue / totalHours;
+    const threshold = this.findThreshold(productivity, settings.akordThresholds);
+    const akordBonus = this.thresholdRate(threshold) * totalValue;
+
+    return {
+      totalValue,
+      totalHours,
+      totalNightHours,
+      totalOvertimeDayHours,
+      totalOvertimeNightHours,
+      customBonusesTotal: this.round(customBonusesTotal),
+      productivity,
+      threshold,
+      basePay: this.round(basePay),
+      nightBonus: this.round(nightBonus),
+      housingBonus: 0,
+      overtimeBonus: this.round(overtimeBonus),
+      akordBonus: this.round(akordBonus),
+      netTotal: null,
+      total: this.round(
+        basePay + nightBonus + overtimeBonus + akordBonus + customBonusesTotal,
+      ),
     };
   }
 }

@@ -1,12 +1,11 @@
-﻿'use client';
+'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trash2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -27,6 +26,7 @@ import {
 } from '@/shared/ui/form';
 import { requiredNumber, optionalNumber } from '@/shared/lib/validation';
 import type {
+  EmploymentType,
   PaymentType,
   ProductivityMeasure,
   UpdateSettingsDto,
@@ -35,11 +35,14 @@ import {
   useUpdateSettingsMutation,
   useCompleteOnboardingMutation,
 } from '@/entities/settings';
+import {
+  useContractSettingsQuery,
+  useUpdateContractSettingsMutation,
+} from '@/entities/contract-settings';
 import { useRouter } from '@/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { meQueryKey } from '@/entities/user';
-
-const TOTAL_STEPS = 5;
+import { ThresholdsFieldArray } from './ThresholdsFieldArray';
 
 export function OnboardingWizard() {
   const t = useTranslations('onboarding');
@@ -52,6 +55,9 @@ export function OnboardingWizard() {
 
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const [employmentType, setEmploymentType] = useState<EmploymentType>('zlecenie');
+
+  const TOTAL_STEPS = employmentType === 'zlecenie' ? 6 : 4;
 
   // Schema
   const thresholdSchema = z
@@ -120,6 +126,23 @@ export function OnboardingWizard() {
   // OUTPUT type: what submit handler receives after zod parsing
   type FormOutput = z.output<typeof schema>;
 
+  // Contract (umowa o pracę) schema — reuses the same threshold shape for akord thresholds
+  const akordThresholdSchema = thresholdSchema;
+
+  const contractSchema = z.object({
+    monthlySalary: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+      z.number().min(0.01, tv('positive')),
+    ),
+    minimumWage: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
+      z.number().min(0.01, tv('positive')),
+    ),
+    isUnder26: z.boolean(),
+    ppkEnabled: z.boolean(),
+    akordThresholds: z.array(akordThresholdSchema).min(1),
+  });
+  type ContractFormInput = z.input<typeof contractSchema>;
+  type ContractFormOutput = z.output<typeof contractSchema>;
+
   const form = useForm<FormInput>({
     mode: 'onBlur',
     reValidateMode: 'onBlur',
@@ -150,7 +173,83 @@ export function OnboardingWizard() {
   const nightBonusEnabled = form.watch('nightBonusEnabled');
   const housingBonusEnabled = form.watch('housingBonusEnabled');
 
-  function next() {
+  const contractForm = useForm<ContractFormInput>({
+    mode: 'onBlur',
+    reValidateMode: 'onBlur',
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(contractSchema) as any,
+    defaultValues: {
+      monthlySalary: '' as unknown as undefined,
+      minimumWage: '' as unknown as undefined,
+      isUnder26: false,
+      ppkEnabled: false,
+      akordThresholds: [
+        { level: 1, minValue: '0' as unknown as undefined, maxValue: '99.99' as unknown as undefined, rate: '0' as unknown as undefined },
+        { level: 2, minValue: '100' as unknown as undefined, maxValue: '149.99' as unknown as undefined, rate: '0.05' as unknown as undefined },
+        { level: 3, minValue: '150' as unknown as undefined, maxValue: '999999' as unknown as undefined, rate: '0.06' as unknown as undefined },
+      ],
+    },
+  });
+  const {
+    fields: akordFields,
+    append: appendAkord,
+    remove: removeAkordField,
+  } = useFieldArray({ control: contractForm.control, name: 'akordThresholds' });
+
+  const updateContractSettingsMutation = useUpdateContractSettingsMutation();
+
+  // Every new user already has real seeded akord thresholds (from registration) —
+  // pull them in instead of leaving the hardcoded 3-row placeholder default above.
+  const contractSettingsQuery = useContractSettingsQuery({
+    enabled: employmentType === 'umowa_o_prace',
+  });
+
+  useEffect(() => {
+    if (!contractSettingsQuery.data) return;
+    const settings = contractSettingsQuery.data;
+    contractForm.reset({
+      monthlySalary: String(settings.monthlySalary) as unknown as undefined,
+      minimumWage: String(settings.minimumWage) as unknown as undefined,
+      isUnder26: settings.isUnder26,
+      ppkEnabled: settings.ppkEnabled,
+      akordThresholds: settings.akordThresholds.map((th) => ({
+        level: th.level,
+        minValue: String(th.minValue) as unknown as undefined,
+        maxValue: String(th.maxValue) as unknown as undefined,
+        rate: String(th.rate) as unknown as undefined,
+      })),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contractSettingsQuery.data]);
+
+  function addAkordThreshold() {
+    const current = contractForm.getValues('akordThresholds');
+    if (current.length >= 12) return;
+    const last = current[current.length - 1];
+    const lastMax = last ? Number(last.maxValue) : 0;
+    appendAkord({
+      level: current.length + 1,
+      minValue: String(lastMax + 0.01) as unknown as undefined,
+      maxValue: String(lastMax + 10) as unknown as undefined,
+      rate: '0' as unknown as undefined,
+    });
+  }
+
+  function removeAkordThreshold(index: number) {
+    removeAkordField(index);
+    setTimeout(() => {
+      const updated = contractForm.getValues('akordThresholds');
+      updated.forEach((_, i) => {
+        contractForm.setValue(`akordThresholds.${i}.level`, i + 1, { shouldValidate: false });
+      });
+    }, 0);
+  }
+
+  async function next() {
+    if (employmentType === 'umowa_o_prace' && step === 2) {
+      const valid = await contractForm.trigger(['monthlySalary', 'minimumWage']);
+      if (!valid) return;
+    }
     setStep((s) => Math.min(TOTAL_STEPS, s + 1));
   }
 
@@ -188,6 +287,7 @@ export function OnboardingWizard() {
     setSubmitting(true);
     try {
       const dto: UpdateSettingsDto = {
+        employmentType: 'zlecenie',
         productivityMeasure: data.productivityMeasure as ProductivityMeasure,
         paymentType: data.paymentType as PaymentType,
         nightBonusEnabled: data.nightBonusEnabled,
@@ -204,6 +304,31 @@ export function OnboardingWizard() {
         })),
       };
       await updateSettingsMutation.mutateAsync(dto);
+      await completeOnboardingMutation.mutateAsync();
+      await queryClient.invalidateQueries({ queryKey: meQueryKey });
+      router.replace('/dashboard');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function onValidContract(raw: ContractFormInput) {
+    const data = raw as unknown as ContractFormOutput;
+    setSubmitting(true);
+    try {
+      await updateSettingsMutation.mutateAsync({ employmentType: 'umowa_o_prace' });
+      await updateContractSettingsMutation.mutateAsync({
+        monthlySalary: data.monthlySalary,
+        minimumWage: data.minimumWage,
+        isUnder26: data.isUnder26,
+        ppkEnabled: data.ppkEnabled,
+        akordThresholds: data.akordThresholds.map((th, i) => ({
+          level: i + 1,
+          minValue: th.minValue,
+          maxValue: th.maxValue,
+          rate: th.rate,
+        })),
+      });
       await completeOnboardingMutation.mutateAsync();
       await queryClient.invalidateQueries({ queryKey: meQueryKey });
       router.replace('/dashboard');
@@ -239,6 +364,209 @@ export function OnboardingWizard() {
               {step === 1 && (
                 <>
                   <CardHeader>
+                    <CardTitle>{t('employmentTypeTitle')}</CardTitle>
+                    <CardDescription>{t('employmentTypeDescription')}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex gap-3">
+                    <Button
+                      type="button"
+                      variant={employmentType === 'zlecenie' ? 'default' : 'outline'}
+                      onClick={() => setEmploymentType('zlecenie')}
+                    >
+                      {t('employmentTypeZlecenie')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={employmentType === 'umowa_o_prace' ? 'default' : 'outline'}
+                      onClick={() => setEmploymentType('umowa_o_prace')}
+                    >
+                      {t('employmentTypeUmowaOPrace')}
+                    </Button>
+                  </CardContent>
+                </>
+              )}
+
+              <Form {...contractForm}>
+                {employmentType === 'umowa_o_prace' && step === 2 && (
+                  <>
+                    <CardHeader>
+                      <CardTitle>{t('monthlySalaryTitle')}</CardTitle>
+                      <CardDescription>{t('monthlySalaryDescription')}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3 sm:space-y-4">
+                      <FormField
+                        control={contractForm.control}
+                        name="monthlySalary"
+                        render={({ field }) => (
+                          <FormItem>
+                            <Label htmlFor="monthly-salary">{t('monthlySalaryLabel')}</Label>
+                            <FormControl>
+                              <Input
+                                id="monthly-salary"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                {...field}
+                                value={(field.value as string | undefined) ?? ''}
+                                onChange={(e) => field.onChange(e.target.value)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={contractForm.control}
+                        name="minimumWage"
+                        render={({ field }) => (
+                          <FormItem>
+                            <Label htmlFor="minimum-wage">{t('minimumWageLabel')}</Label>
+                            <p className="text-xs text-muted-foreground">
+                              {t('minimumWageHint')}
+                            </p>
+                            <FormControl>
+                              <Input
+                                id="minimum-wage"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                {...field}
+                                value={(field.value as string | undefined) ?? ''}
+                                onChange={(e) => field.onChange(e.target.value)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </CardContent>
+                  </>
+                )}
+
+                {employmentType === 'umowa_o_prace' && step === 3 && (
+                  <>
+                    <CardHeader>
+                      <CardTitle>{t('personalInfoTitle')}</CardTitle>
+                      <CardDescription>{t('personalInfoDescription')}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 sm:space-y-6">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="is-under-26">{t('isUnder26Label')}</Label>
+                        <Switch
+                          id="is-under-26"
+                          checked={contractForm.watch('isUnder26')}
+                          onCheckedChange={(v) =>
+                            contractForm.setValue('isUnder26', v, { shouldValidate: false })
+                          }
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="ppk-enabled">{t('ppkEnabledLabel')}</Label>
+                        <Switch
+                          id="ppk-enabled"
+                          checked={contractForm.watch('ppkEnabled')}
+                          onCheckedChange={(v) =>
+                            contractForm.setValue('ppkEnabled', v, { shouldValidate: false })
+                          }
+                        />
+                      </div>
+                    </CardContent>
+                  </>
+                )}
+
+                {employmentType === 'umowa_o_prace' && step === 4 && (
+                  <>
+                    <CardHeader>
+                      <CardTitle>{t('akordThresholdsTitle')}</CardTitle>
+                      <CardDescription>{t('akordThresholdsDescription')}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <ThresholdsFieldArray
+                        rows={akordFields.map((field, index) => ({
+                          id: field.id,
+                          renderMin: () => (
+                            <FormField
+                              control={contractForm.control}
+                              name={`akordThresholds.${index}.minValue`}
+                              render={({ field: f }) => (
+                                <FormItem className="min-w-0 space-y-0">
+                                  <FormControl>
+                                    <Input
+                                      type="number"
+                                      step="0.01"
+                                      className="px-2"
+                                      {...f}
+                                      value={(f.value as string | undefined) ?? ''}
+                                      onChange={(e) => f.onChange(e.target.value)}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          ),
+                          renderMax: () => (
+                            <FormField
+                              control={contractForm.control}
+                              name={`akordThresholds.${index}.maxValue`}
+                              render={({ field: f }) => (
+                                <FormItem className="min-w-0 space-y-0">
+                                  <FormControl>
+                                    <Input
+                                      type="number"
+                                      step="0.01"
+                                      className="px-2"
+                                      {...f}
+                                      value={(f.value as string | undefined) ?? ''}
+                                      onChange={(e) => f.onChange(e.target.value)}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          ),
+                          renderRate: () => (
+                            <FormField
+                              control={contractForm.control}
+                              name={`akordThresholds.${index}.rate`}
+                              render={({ field: f }) => (
+                                <FormItem className="min-w-0 space-y-0">
+                                  <FormControl>
+                                    <Input
+                                      type="number"
+                                      step="0.0001"
+                                      className="px-2"
+                                      {...f}
+                                      value={(f.value as string | undefined) ?? ''}
+                                      onChange={(e) => f.onChange(e.target.value)}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          ),
+                        }))}
+                        onRemove={removeAkordThreshold}
+                        onAdd={addAkordThreshold}
+                        canAddMore={akordFields.length < 12}
+                        levelLabel={t('thresholdLevel')}
+                        minLabel={t('thresholdMin')}
+                        maxLabel={t('thresholdMax')}
+                        rateLabel={t('thresholdRate')}
+                        addLabel={t('addThreshold')}
+                        maxReachedLabel={t('maxThresholdsReached')}
+                        deleteLabel={tCommon('delete')}
+                      />
+                    </CardContent>
+                  </>
+                )}
+              </Form>
+
+              {employmentType === 'zlecenie' && step === 2 && (
+                <>
+                  <CardHeader>
                     <CardTitle>{t('measureTitle')}</CardTitle>
                     <CardDescription>{t('measureDescription')}</CardDescription>
                   </CardHeader>
@@ -269,7 +597,7 @@ export function OnboardingWizard() {
                 </>
               )}
 
-              {step === 2 && (
+              {employmentType === 'zlecenie' && step === 3 && (
                 <>
                   <CardHeader>
                     <CardTitle>{t('paymentTitle')}</CardTitle>
@@ -300,7 +628,7 @@ export function OnboardingWizard() {
                 </>
               )}
 
-              {step === 3 && (
+              {employmentType === 'zlecenie' && step === 4 && (
                 <>
                   <CardHeader>
                     <CardTitle>{t('nightBonusTitle')}</CardTitle>
@@ -350,7 +678,7 @@ export function OnboardingWizard() {
                 </>
               )}
 
-              {step === 4 && (
+              {employmentType === 'zlecenie' && step === 5 && (
                 <>
                   <CardHeader>
                     <CardTitle>{t('housingBonusTitle')}</CardTitle>
@@ -402,26 +730,17 @@ export function OnboardingWizard() {
                 </>
               )}
 
-              {step === 5 && (
+              {employmentType === 'zlecenie' && step === 6 && (
                 <>
                   <CardHeader>
                     <CardTitle>{t('thresholdsTitle')}</CardTitle>
                     <CardDescription>{t('thresholdsDescription')}</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2rem] items-center gap-1.5 text-xs font-medium text-muted-foreground sm:gap-2">
-                      <span className="truncate">{t('thresholdLevel')}</span>
-                      <span className="truncate">{t('thresholdMin')}</span>
-                      <span className="truncate">{t('thresholdMax')}</span>
-                      <span className="truncate">{t('thresholdRate')}</span>
-                      <span />
-                    </div>
-                    {fields.map((field, index) => (
-                      <div key={field.id} className="space-y-1">
-                        <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2rem] items-start gap-1.5 sm:gap-2">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-sm font-medium">
-                            {index + 1}
-                          </span>
+                  <CardContent>
+                    <ThresholdsFieldArray
+                      rows={fields.map((field, index) => ({
+                        id: field.id,
+                        renderMin: () => (
                           <FormField
                             control={form.control}
                             name={`thresholds.${index}.minValue`}
@@ -441,6 +760,8 @@ export function OnboardingWizard() {
                               </FormItem>
                             )}
                           />
+                        ),
+                        renderMax: () => (
                           <FormField
                             control={form.control}
                             name={`thresholds.${index}.maxValue`}
@@ -460,6 +781,8 @@ export function OnboardingWizard() {
                               </FormItem>
                             )}
                           />
+                        ),
+                        renderRate: () => (
                           <FormField
                             control={form.control}
                             name={`thresholds.${index}.rate`}
@@ -479,29 +802,19 @@ export function OnboardingWizard() {
                               </FormItem>
                             )}
                           />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 shrink-0"
-                            aria-label={tCommon('delete')}
-                            onClick={() => removeThreshold(index)}
-                            disabled={fields.length <= 1}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                    {fields.length < 12 ? (
-                      <Button variant="outline" size="sm" onClick={addThreshold}>
-                        {t('addThreshold')}
-                      </Button>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        {t('maxThresholdsReached')}
-                      </p>
-                    )}
+                        ),
+                      }))}
+                      onRemove={removeThreshold}
+                      onAdd={addThreshold}
+                      canAddMore={fields.length < 12}
+                      levelLabel={t('thresholdLevel')}
+                      minLabel={t('thresholdMin')}
+                      maxLabel={t('thresholdMax')}
+                      rateLabel={t('thresholdRate')}
+                      addLabel={t('addThreshold')}
+                      maxReachedLabel={t('maxThresholdsReached')}
+                      deleteLabel={tCommon('delete')}
+                    />
                   </CardContent>
                 </>
               )}
@@ -516,7 +829,11 @@ export function OnboardingWizard() {
               <Button onClick={next}>{tCommon('continue')}</Button>
             ) : (
               <Button
-                onClick={form.handleSubmit(onValid)}
+                onClick={() =>
+                  employmentType === 'zlecenie'
+                    ? form.handleSubmit(onValid)()
+                    : contractForm.handleSubmit(onValidContract)()
+                }
                 disabled={submitting}
               >
                 {t('finishButton')}

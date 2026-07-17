@@ -4,6 +4,7 @@ export { useCompleteOnboardingMutation } from './api/useCompleteOnboardingMutati
 export type {
   ProductivityMeasure,
   PaymentType,
+  EmploymentType,
   ThresholdDef,
   UserSettings,
   UpdateSettingsDto,

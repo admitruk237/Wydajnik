@@ -1,0 +1,31 @@
+// Approximate gross-to-net calculator for a standard umowa o pracę employee
+// in Poland. Deliberately simplified — see docs/superpowers/specs/2026-07-16-
+// umowa-o-prace-payroll-formulas-design.md §6 for the accepted simplifications
+// (no annual "ulga dla młodych" limit tracking, no joint taxation, standard
+// KUP/PPK rate only). This is an orientation figure, not a payroll system.
+const ZUS_RATE = 0.1371;
+const PPK_RATE = 0.02;
+const HEALTH_INSURANCE_RATE = 0.09;
+const MONTHLY_TAX_DEDUCTIBLE_COST = 250; // koszty uzyskania przychodu
+const PIT_RATE = 0.12;
+const MONTHLY_TAX_REDUCING_AMOUNT = 300; // kwota zmniejszająca podatek (PIT-2 filed)
+
+export interface NetSalaryOptions {
+  isUnder26: boolean;
+  ppkEnabled: boolean;
+}
+
+export function calculateNetSalary(
+  gross: number,
+  options: NetSalaryOptions,
+): number {
+  const zus = gross * ZUS_RATE;
+  const ppk = options.ppkEnabled ? gross * PPK_RATE : 0;
+  const healthInsurance = (gross - zus) * HEALTH_INSURANCE_RATE;
+  const pitBase = gross - zus - MONTHLY_TAX_DEDUCTIBLE_COST;
+  const pit = options.isUnder26
+    ? 0
+    : Math.max(0, pitBase * PIT_RATE - MONTHLY_TAX_REDUCING_AMOUNT);
+  const net = gross - zus - ppk - healthInsurance - pit;
+  return Math.round((net + Number.EPSILON) * 100) / 100;
+}

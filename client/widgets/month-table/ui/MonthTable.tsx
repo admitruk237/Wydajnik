@@ -39,6 +39,7 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
   const tLog = useTranslations('log');
   const tCommon = useTranslations('common');
   const locale = useLocale();
+  const isContractType = settings.employmentType === 'umowa_o_prace';
   const {
     pendingDeleteId,
     isDeleting,
@@ -66,11 +67,17 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
             <TableHead>{t('tableProductivity')}</TableHead>
             <TableHead>{t('tableThreshold')}</TableHead>
             <TableHead>{t('tableHours')}</TableHead>
-            {settings.nightBonusEnabled && (
+            {(isContractType || settings.nightBonusEnabled) && (
               <TableHead>{t('tableNightHours')}</TableHead>
             )}
-            {settings.housingBonusEnabled && (
+            {!isContractType && settings.housingBonusEnabled && (
               <TableHead>{t('tableHousing')}</TableHead>
+            )}
+            {isContractType && (
+              <>
+                <TableHead>{t('tableOvertimeDay')}</TableHead>
+                <TableHead>{t('tableOvertimeNight')}</TableHead>
+              </>
             )}
             <TableHead>{t('tableEarnings')}</TableHead>
             <TableHead className="sr-only">{t('editEntry')}</TableHead>
@@ -105,13 +112,19 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
                   : t('noThreshold')}
               </TableCell>
               <TableCell>{formatHours(day.hoursWorked)}</TableCell>
-              {settings.nightBonusEnabled && (
+              {(isContractType || settings.nightBonusEnabled) && (
                 <TableCell>
                   {formatHours(day.nightHours)} ({formatAmount(day.result.nightBonus)})
                 </TableCell>
               )}
-              {settings.housingBonusEnabled && (
+              {!isContractType && settings.housingBonusEnabled && (
                 <TableCell>{formatAmount(day.result.housingBonus)}</TableCell>
+              )}
+              {isContractType && (
+                <>
+                  <TableCell>{formatHours(day.overtimeDayHours)}</TableCell>
+                  <TableCell>{formatHours(day.overtimeNightHours)}</TableCell>
+                </>
               )}
               <TableCell>{formatAmount(day.result.total)}</TableCell>
               <TableCell className="text-right">

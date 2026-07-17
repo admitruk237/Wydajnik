@@ -13,6 +13,7 @@ import {
   CalendarDays,
   Timer,
   Rocket,
+  Wallet,
 } from 'lucide-react';
 import { Card, CardContent } from '@/shared/ui/card';
 import { cn } from '@/shared/lib/cn';
@@ -138,6 +139,13 @@ export function ThresholdWidget({
             label={t('currentRate')}
             value={`${formatNumber(currentThreshold.rate)} PLN`}
           />
+          {settings.employmentType === 'umowa_o_prace' && monthly.netTotal !== null && (
+            <StatItem
+              icon={Wallet}
+              label={t('netSalaryLabel')}
+              value={`${formatNumber(monthly.netTotal)} PLN`}
+            />
+          )}
           {settings.nightBonusEnabled && (
             <StatItem
               icon={Moon}
@@ -182,6 +190,12 @@ export function ThresholdWidget({
             />
           )}
         </div>
+
+        {settings.employmentType === 'umowa_o_prace' && monthly.netTotal !== null && (
+          <p className="text-[10px] text-muted-foreground sm:text-xs">
+            {t('netSalaryDisclaimer')}
+          </p>
+        )}
 
         {push.achievable && (
           <div className="space-y-1 rounded-lg border border-primary/20 bg-primary/5 p-3">

@@ -12,6 +12,7 @@ import { NumericTransformer } from '../../common/types/numeric.transformer';
 
 export type ProductivityMeasure = 'points' | 'packages';
 export type PaymentType = 'per_hour' | 'per_package';
+export type EmploymentType = 'zlecenie' | 'umowa_o_prace';
 
 @Entity('user_settings')
 export class UserSettings {
@@ -31,6 +32,9 @@ export class UserSettings {
   @Column({ default: 'PLN' })
   currency: string;
 
+  @Column({ type: 'varchar', default: 'zlecenie' })
+  employmentType: EmploymentType;
+
   @Column({ default: false })
   nightBonusEnabled: boolean;
 
@@ -46,6 +50,10 @@ export class UserSettings {
   @Column({ default: 'uk' })
   language: string;
 
-  @OneToMany(() => Threshold, (t) => t.settings, { cascade: true, eager: true })
+  @OneToMany(() => Threshold, (t) => t.settings, {
+    cascade: true,
+    eager: true,
+    orphanedRowAction: 'delete',
+  })
   thresholds: Threshold[];
 }
