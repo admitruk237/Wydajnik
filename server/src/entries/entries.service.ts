@@ -230,9 +230,13 @@ export class EntriesService {
 
     let candidate = this.dayBefore(referenceDate);
     // Walk backward past any REAL (non-summary) entry already sitting on the
-    // candidate date — never silently overwrite a normal day's data.
+    // candidate date — checked directly against the DB (not just this
+    // month's rows) since the candidate can cross a month boundary, and
+    // never silently overwrite a normal day's data.
     while (true) {
-      const occupant = rows.find((r) => r.date === candidate);
+      const occupant = await this.entries.findOne({
+        where: { user: { id: userId }, date: candidate },
+      });
       if (!occupant || occupant.startTime === null) return candidate;
       candidate = this.dayBefore(candidate);
     }
