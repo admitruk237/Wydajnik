@@ -167,8 +167,8 @@
     "pushToNextPoints": "Musisz zdobyć: {points} punktów",
     "pushToNextRate": "{rate} punktów/godz.",
     "pushToNextRateDetailed": "Aby osiągnąć następny próg, musisz osiągać {rate} punktów/godz. każdego dnia do końca miesiąca",
-    "pushToNextPointsDetailed": "Łącznie musi być {points} punktów",
-    "pushToNextEarnings": "Zarobisz w tym miesiącu: {amount}",
+    "pushToNextPointsDetailed": "Brakuje Ci {points} punktów do następnego progu",
+    "pushToNextBonus": "W razie osiągnięcia progu {level} ({value}) — dopłata {amount}",
     "last3DaysNote": "Prognoza jest widoczna w ostatnie 3 dni miesiąca",
     "chartTitle": "Zarobek i godziny dziennie",
     "chartDescription": "Zarobek dzienny (PLN, lewa oś) i przepracowane godziny (prawa oś). Każda kropka to jeden dzień — najedź, aby zobaczyć szczegóły.",
@@ -192,6 +192,8 @@
     "saveError": "Nie udało się zapisać wpisu",
     "deleteButton": "Usuń wpis",
     "deleteConfirm": "Usunąć ten wpis? Tej operacji nie można odwrócić.",
+    "deleteSuccess": "Wpis usunięty",
+    "deleteError": "Nie udało się usunąć wpisu",
     "futureDateError": "Nie można tworzyć wpisów na przyszłe daty"
   },
   "profile": {

@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -22,8 +22,10 @@ import {
   type MonthlySummary,
 } from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
+import { useMonthTable } from '../model/useMonthTable';
 import { TotalsRow } from './totals-row';
 import { ProductivityLegend } from './productivity-legend';
+import { DeleteEntryDialog } from './DeleteEntryDialog';
 
 interface Props {
   days: DailyEntryRow[];
@@ -34,9 +36,17 @@ interface Props {
 
 export function MonthTable({ days, monthly, settings, onEdit }: Props) {
   const t = useTranslations('dashboard');
+  const tLog = useTranslations('log');
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const isContractType = settings.employmentType === 'umowa_o_prace';
+  const {
+    pendingDeleteId,
+    isDeleting,
+    handleDeleteRequest,
+    handleDeleteDialogChange,
+    handleDeleteConfirm,
+  } = useMonthTable();
 
   if (days.length === 0) {
     return (
@@ -118,20 +128,37 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
               )}
               <TableCell>{formatAmount(day.result.total)}</TableCell>
               <TableCell className="text-right">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
-                  onClick={() => onEdit(day.date)}
-                >
-                  {t('editEntry')}
-                </Button>
+                <div className="flex justify-end gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
+                    onClick={() => onEdit(day.date)}
+                  >
+                    {t('editEntry')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-destructive hover:text-destructive sm:h-9 sm:w-9"
+                    aria-label={tLog('deleteButton')}
+                    onClick={() => handleDeleteRequest(day.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
               </TableCell>
             </motion.tr>
           ))}
           <TotalsRow monthly={monthly} settings={settings} />
         </TableBody>
       </Table>
+      <DeleteEntryDialog
+        open={pendingDeleteId !== null}
+        onOpenChange={handleDeleteDialogChange}
+        onConfirm={handleDeleteConfirm}
+        isDeleting={isDeleting}
+      />
     </div>
   );
 }
