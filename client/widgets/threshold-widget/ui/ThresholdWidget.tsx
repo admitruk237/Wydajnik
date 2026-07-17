@@ -59,6 +59,7 @@ export function ThresholdWidget({
     restableHours !== null ? splitHoursMinutes(restableHours) : null;
 
   const push = calculatePushToNext({
+    currentThreshold: widgets.currentThreshold,
     nextThreshold: widgets.nextThreshold,
     pointsToNext: widgets.pointsToNext,
     avgDailyHours: widgets.avgDailyHours,
@@ -199,8 +200,8 @@ export function ThresholdWidget({
               })}
             </p>
             <p className="text-xs font-medium text-primary sm:text-sm">
-              {t('pushToNextEarnings', {
-                amount: formatCurrency(push.potentialMonthlyEarnings ?? 0),
+              {t('pushToNextBonus', {
+                amount: formatCurrency(push.thresholdBonus ?? 0),
               })}
             </p>
           </div>

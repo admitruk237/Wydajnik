@@ -148,8 +148,8 @@
     "pushToNextPoints": "Trebuie să obții: {points} puncte",
     "pushToNextRate": "{rate} puncte/oră",
     "pushToNextRateDetailed": "Pentru a atinge următorul prag, trebuie să obții {rate} puncte/oră în fiecare zi până la sfârșitul lunii",
-    "pushToNextPointsDetailed": "În total trebuie să fie {points} puncte",
-    "pushToNextEarnings": "Vei câștiga luna aceasta: {amount}",
+    "pushToNextPointsDetailed": "Îți mai lipsesc {points} puncte până la următorul prag",
+    "pushToNextBonus": "Suprataxă pentru prag: {amount}",
     "last3DaysNote": "Prognoza este afișată în ultimele 3 zile ale lunii",
     "chartTitle": "Venit și ore pe zile",
     "chartDescription": "Venitul zilnic (PLN, axa stângă) și orele lucrate (axa dreaptă). Fiecare punct este o zi — treci cu mouse-ul pentru detalii.",
@@ -171,6 +171,8 @@
     "saveError": "Înregistrarea nu a putut fi salvată",
     "deleteButton": "Șterge înregistrarea",
     "deleteConfirm": "Ștergi această înregistrare? Această acțiune nu poate fi anulată.",
+    "deleteSuccess": "Înregistrare ștearsă",
+    "deleteError": "Înregistrarea nu a putut fi ștearsă",
     "futureDateError": "Nu poți crea înregistrări pentru date viitoare"
   },
   "profile": {

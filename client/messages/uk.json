@@ -148,8 +148,8 @@
     "pushToNextPoints": "Треба закрити: {points} пунктів",
     "pushToNextRate": "{rate} пунктів/год",
     "pushToNextRateDetailed": "Щоб закрити наступний поріг, потрібно закривати {rate} пунктів/год щодня до кінця місяця",
-    "pushToNextPointsDetailed": "Загалом має бути {points} пунктів",
-    "pushToNextEarnings": "Заробиш за місяць: {amount}",
+    "pushToNextPointsDetailed": "Тобі бракує {points} пунктів до наступного порогу",
+    "pushToNextBonus": "Доплата за поріг: {amount}",
     "last3DaysNote": "Прогноз показується в останні 3 дні місяця",
     "chartTitle": "Заробіток і години по днях",
     "chartDescription": "Заробіток за день (PLN, ліва вісь) та відпрацьовані години (права вісь). Точка — окремий день, наведіть на неї для деталей.",
@@ -171,6 +171,8 @@
     "saveError": "Не вдалося зберегти запис",
     "deleteButton": "Видалити запис",
     "deleteConfirm": "Видалити цей запис? Цю дію не можна скасувати.",
+    "deleteSuccess": "Запис видалено",
+    "deleteError": "Не вдалося видалити запис",
     "futureDateError": "Не можна створювати записи на майбутні дати"
   },
   "profile": {

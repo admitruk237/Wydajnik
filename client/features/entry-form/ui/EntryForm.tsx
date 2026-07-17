@@ -20,11 +20,17 @@ import {
   FormMessage,
 } from '@/shared/ui/form';
 import { dateStrToTs, formatFullDate } from '@/shared/lib/format';
-import { useMonthQuery, useUpsertEntryMutation, currentMonthString } from '@/entities/entry';
+import {
+  useMonthQuery,
+  useUpsertEntryMutation,
+  useDeleteEntryMutation,
+  currentMonthString,
+} from '@/entities/entry';
 import type { ProductivityMeasure } from '@/entities/settings';
 import type { AppLocale } from '@/i18n/routing';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from '../model/schema';
 import { DATE_PICKER_LOCALES } from '../model/constants';
+import { DeleteEntryDialog } from './DeleteEntryDialog';
 
 interface Props {
   initialDate: string;
@@ -50,6 +56,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   const locale = useLocale();
   const [date, setDate] = useState(initialDate);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const schema = createEntryFormSchema(tv);
 
@@ -98,7 +105,23 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
       ? t('totalValuePackages')
       : t('totalValuePoints');
 
+  const existingEntry = monthQuery.data?.days.find((day) => day.date === date) ?? null;
+
   const upsertEntryMutation = useUpsertEntryMutation();
+  const deleteEntryMutation = useDeleteEntryMutation();
+
+  async function handleDelete() {
+    if (!existingEntry) return;
+
+    try {
+      await deleteEntryMutation.mutateAsync(existingEntry.id);
+      toast.success(t('deleteSuccess'));
+      setDeleteDialogOpen(false);
+      onSaved();
+    } catch {
+      toast.error(t('deleteError'));
+    }
+  }
 
   async function onValid(raw: FormInput) {
     // After zod parsing the values are numbers
@@ -227,6 +250,15 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
         <Button type="submit" disabled={form.formState.isSubmitting}>
           {t('saveButton')}
         </Button>
+
+        {existingEntry && (
+          <DeleteEntryDialog
+            open={deleteDialogOpen}
+            onOpenChange={setDeleteDialogOpen}
+            onConfirm={handleDelete}
+            isDeleting={deleteEntryMutation.isPending}
+          />
+        )}
       </form>
     </Form>
   );

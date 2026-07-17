@@ -31,6 +31,7 @@ export function BufferWidget({
   );
 
   const push = calculatePushToNext({
+    currentThreshold: widgets.currentThreshold,
     nextThreshold: widgets.nextThreshold,
     pointsToNext: widgets.pointsToNext,
     avgDailyHours: widgets.avgDailyHours,
@@ -82,8 +83,8 @@ export function BufferWidget({
               })}
             </p>
             <p className="text-xs sm:text-sm">
-              {t('pushToNextEarnings', {
-                amount: formatCurrency(push.potentialMonthlyEarnings ?? 0),
+              {t('pushToNextBonus', {
+                amount: formatCurrency(push.thresholdBonus ?? 0),
               })}
             </p>
           </div>
