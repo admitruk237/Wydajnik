@@ -239,6 +239,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
 }
 
 export function defaultDate(): string {
-  const now = new Date();
-  return `${currentMonthString(now)}-${String(now.getDate()).padStart(2, '0')}`;
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return `${currentMonthString(yesterday)}-${String(yesterday.getDate()).padStart(2, '0')}`;
 }
