@@ -22,6 +22,7 @@ export const buildDataSourceOptions = (
 
   return {
     type: 'postgres',
+    url: config.get<string>('DATABASE_URL'),
     host: config.get<string>('DB_HOST', 'localhost'),
     port: parseInt(config.get<string>('DB_PORT', '5432'), 10),
     username: config.get<string>('DB_USERNAME', 'warehouse'),
