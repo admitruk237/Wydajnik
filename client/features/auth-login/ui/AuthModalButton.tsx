@@ -17,29 +17,16 @@ interface Props {
   variant?: ButtonProps['variant'];
   size?: ButtonProps['size'];
   className?: string;
-  onTriggerClick?: () => void;
   children: ReactNode;
 }
 
-export function AuthModalButton({
-  defaultTab,
-  variant,
-  size,
-  className,
-  onTriggerClick,
-  children,
-}: Props) {
+export function AuthModalButton({ defaultTab, variant, size, className, children }: Props) {
   const t = useTranslations('landing');
   const [open, setOpen] = useState(false);
 
-  function handleTriggerClick() {
-    onTriggerClick?.();
-    setOpen(true);
-  }
-
   return (
     <>
-      <Button variant={variant} size={size} className={className} onClick={handleTriggerClick}>
+      <Button variant={variant} size={size} className={className} onClick={() => setOpen(true)}>
         {children}
       </Button>
 

@@ -6,19 +6,32 @@ import { Menu } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Button } from '@/shared/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/shared/ui/dialog';
 import { ThemeToggle } from '@/features/theme-switch';
 import { LanguageSwitcher } from '@/features/language-switch';
-import { AuthModalButton } from '@/features/auth-login';
+import { AuthModalButton, LoginRegisterCard } from '@/features/auth-login';
 import { useMeQuery, useLogoutMutation } from '@/entities/user';
 import { cn } from '@/shared/lib/cn';
 
 export function Header() {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
+  const tLanding = useTranslations('landing');
   const { data: user } = useMeQuery();
   const logoutMutation = useLogoutMutation();
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  // Rendered OUTSIDE the Sheet (see below) — a Dialog nested inside SheetContent
+  // unmounts along with it the instant the Sheet closes, which happened on the
+  // very same click that was supposed to open it (dismissed before the user
+  // could see it).
+  const [mobileAuthTab, setMobileAuthTab] = useState<'login' | 'register' | null>(null);
 
   function closeMobileNav() {
     setMobileNavOpen(false);
@@ -113,17 +126,24 @@ export function Header() {
                 )}
                 {!user && (
                   <>
-                    <AuthModalButton
-                      defaultTab="login"
+                    <Button
                       variant="ghost"
                       className="justify-start"
-                      onTriggerClick={closeMobileNav}
+                      onClick={() => {
+                        closeMobileNav();
+                        setMobileAuthTab('login');
+                      }}
                     >
                       {t('login')}
-                    </AuthModalButton>
-                    <AuthModalButton defaultTab="register" onTriggerClick={closeMobileNav}>
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        closeMobileNav();
+                        setMobileAuthTab('register');
+                      }}
+                    >
                       {t('register')}
-                    </AuthModalButton>
+                    </Button>
                   </>
                 )}
                 {user && (
@@ -142,6 +162,19 @@ export function Header() {
           </Sheet>
         </div>
       </div>
+
+      <Dialog
+        open={mobileAuthTab !== null}
+        onOpenChange={(open) => !open && setMobileAuthTab(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader className="sr-only">
+            <DialogTitle>{tLanding('title')}</DialogTitle>
+            <DialogDescription>{tLanding('subtitle')}</DialogDescription>
+          </DialogHeader>
+          <LoginRegisterCard defaultTab={mobileAuthTab ?? 'login'} />
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }
