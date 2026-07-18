@@ -127,6 +127,8 @@
   "dashboard": {
     "title": "Entries",
     "addEntry": "Add entry",
+    "summaryButton": "Add period summary",
+    "summaryLabel": "Summary",
     "monthSwitcher": "Month",
     "tableDate": "Date",
     "tablePoints": "Points",

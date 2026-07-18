@@ -17,6 +17,7 @@ import { MonthTable } from '@/widgets/month-table';
 import { ThresholdWidget } from '@/widgets/threshold-widget';
 import { BufferWidget } from '@/widgets/buffer-widget';
 import { EntryForm, defaultDate } from '@/features/entry-form';
+import { SummaryEntryForm } from '@/features/summary-entry';
 import { useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 import {
@@ -41,6 +42,7 @@ export default function DashboardPage() {
 
   const [month, setMonth] = useState(() => currentMonthString(new Date()));
   const [entryDialogDate, setEntryDialogDate] = useState<string | null>(null);
+  const [summaryDialogOpen, setSummaryDialogOpen] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -76,14 +78,24 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-4 py-2 sm:gap-6 sm:py-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('title')}</h1>
-        <Button
-          size="sm"
-          className="animate-attention-pulse sm:h-10 sm:px-4 sm:py-2 sm:text-sm"
-          onClick={() => setEntryDialogDate(defaultDate())}
-        >
-          <Plus className="h-4 w-4" />
-          {t('addEntry')}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            className="animate-attention-pulse sm:h-10 sm:px-4 sm:py-2 sm:text-sm"
+            onClick={() => setEntryDialogDate(defaultDate())}
+          >
+            <Plus className="h-4 w-4" />
+            {t('addEntry')}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="sm:h-10 sm:px-4 sm:py-2 sm:text-sm"
+            onClick={() => setSummaryDialogOpen(true)}
+          >
+            {t('summaryButton')}
+          </Button>
+        </div>
       </div>
 
       {loading || !data || !settings ? (
@@ -122,7 +134,14 @@ export default function DashboardPage() {
               days={data.days}
               monthly={data.monthly}
               settings={settings}
-              onEdit={(date) => setEntryDialogDate(date)}
+              onEdit={(date) => {
+                const day = data.days.find((d) => d.date === date);
+                if (day?.startTime === null) {
+                  setSummaryDialogOpen(true);
+                } else {
+                  setEntryDialogDate(date);
+                }
+              }}
             />
           )}
         </CardContent>
@@ -170,6 +189,20 @@ export default function DashboardPage() {
               initialDate={entryDialogDate}
               productivityMeasure={settings.productivityMeasure}
               onSaved={() => setEntryDialogDate(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={summaryDialogOpen} onOpenChange={setSummaryDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('summaryButton')}</DialogTitle>
+          </DialogHeader>
+          {settings && (
+            <SummaryEntryForm
+              productivityMeasure={settings.productivityMeasure}
+              onSaved={() => setSummaryDialogOpen(false)}
             />
           )}
         </DialogContent>

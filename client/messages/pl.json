@@ -127,6 +127,8 @@
   "dashboard": {
     "title": "Wpisy",
     "addEntry": "Dodaj wpis",
+    "summaryButton": "Podsumowanie okresu",
+    "summaryLabel": "Podsumowanie",
     "monthSwitcher": "Miesiąc",
     "tableDate": "Data",
     "tablePoints": "Punkty",

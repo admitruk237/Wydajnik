@@ -127,6 +127,8 @@
   "dashboard": {
     "title": "Înregistrări",
     "addEntry": "Adaugă înregistrare",
+    "summaryButton": "Rezumat perioadă",
+    "summaryLabel": "Rezumat",
     "monthSwitcher": "Lună",
     "tableDate": "Data",
     "tablePoints": "Puncte",

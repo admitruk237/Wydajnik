@@ -127,6 +127,8 @@
   "dashboard": {
     "title": "Записи",
     "addEntry": "Додати запис",
+    "summaryButton": "Підсумок за період",
+    "summaryLabel": "Підсумок",
     "monthSwitcher": "Місяць",
     "tableDate": "Дата",
     "tablePoints": "Пункти",
