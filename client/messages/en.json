@@ -203,7 +203,7 @@
     "deleteError": "Could not delete the entry",
     "futureDateError": "You can't create entries for future dates",
     "suspiciousPointsConfirmTitle": "Check the points value",
-    "suspiciousPointsConfirmDescription": "You entered {value} points for a single day — that looks unrealistic. Are you sure you received that many?"
+    "suspiciousPointsConfirmDescription": "You entered {value} points for a single day — that looks unrealistic. If this is a total for several days, use the \"Add period summary\" button instead. Are you sure you received that many in a single day?"
   },
   "summaryEntry": {
     "description": "Fill this in if you already worked earlier this month before signing up — it's one combined entry for that whole period.",

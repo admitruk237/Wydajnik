@@ -203,7 +203,7 @@
     "deleteError": "Înregistrarea nu a putut fi ștearsă",
     "futureDateError": "Nu poți crea înregistrări pentru date viitoare",
     "suspiciousPointsConfirmTitle": "Verifică numărul de puncte",
-    "suspiciousPointsConfirmDescription": "Ai introdus {value} puncte într-o singură zi — această valoare pare nerealistă. Ești sigur(ă) că ai primit atâtea?"
+    "suspiciousPointsConfirmDescription": "Ai introdus {value} puncte într-o singură zi — această valoare pare nerealistă. Dacă este o sumă pentru mai multe zile, folosește în schimb butonul „Rezumat perioadă”. Ești sigur(ă) că ai primit atâtea într-o singură zi?"
   },
   "summaryEntry": {
     "description": "Completează dacă ai lucrat deja în luna aceasta înainte de înregistrare — este o singură înregistrare agregată pentru toată acea perioadă.",
