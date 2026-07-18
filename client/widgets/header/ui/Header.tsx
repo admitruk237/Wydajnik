@@ -163,18 +163,20 @@ export function Header() {
         </div>
       </div>
 
-      <Dialog
-        open={mobileAuthTab !== null}
-        onOpenChange={(open) => !open && setMobileAuthTab(null)}
-      >
-        <DialogContent className="max-w-md">
-          <DialogHeader className="sr-only">
-            <DialogTitle>{tLanding('title')}</DialogTitle>
-            <DialogDescription>{tLanding('subtitle')}</DialogDescription>
-          </DialogHeader>
-          <LoginRegisterCard defaultTab={mobileAuthTab ?? 'login'} />
-        </DialogContent>
-      </Dialog>
+      {!user && (
+        <Dialog
+          open={mobileAuthTab !== null}
+          onOpenChange={(open) => !open && setMobileAuthTab(null)}
+        >
+          <DialogContent className="max-w-md">
+            <DialogHeader className="sr-only">
+              <DialogTitle>{tLanding('title')}</DialogTitle>
+              <DialogDescription>{tLanding('subtitle')}</DialogDescription>
+            </DialogHeader>
+            <LoginRegisterCard defaultTab={mobileAuthTab ?? 'login'} />
+          </DialogContent>
+        </Dialog>
+      )}
     </header>
   );
 }
