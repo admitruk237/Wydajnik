@@ -42,6 +42,7 @@ import {
 import { useRouter } from '@/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { meQueryKey } from '@/entities/user';
+import { SummaryEntryForm } from '@/features/summary-entry';
 import { ThresholdsFieldArray } from './ThresholdsFieldArray';
 
 export function OnboardingWizard() {
@@ -56,8 +57,9 @@ export function OnboardingWizard() {
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [employmentType, setEmploymentType] = useState<EmploymentType>('zlecenie');
+  const [hasPriorWork, setHasPriorWork] = useState<boolean | null>(null);
 
-  const TOTAL_STEPS = employmentType === 'zlecenie' ? 6 : 4;
+  const TOTAL_STEPS = (employmentType === 'zlecenie' ? 6 : 4) + 1;
 
   // Schema
   const thresholdSchema = z
@@ -818,6 +820,45 @@ export function OnboardingWizard() {
                   </CardContent>
                 </>
               )}
+
+              {step === TOTAL_STEPS && (
+                <>
+                  <CardHeader>
+                    <CardTitle>{t('priorWorkTitle')}</CardTitle>
+                    <CardDescription>{t('priorWorkDescription')}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex flex-col gap-3">
+                    <div className="flex gap-3">
+                      <Button
+                        type="button"
+                        variant={hasPriorWork === false ? 'default' : 'outline'}
+                        onClick={() => setHasPriorWork(false)}
+                      >
+                        {t('priorWorkNo')}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={hasPriorWork === true ? 'default' : 'outline'}
+                        onClick={() => setHasPriorWork(true)}
+                      >
+                        {t('priorWorkYes')}
+                      </Button>
+                    </div>
+                    {hasPriorWork && (
+                      <SummaryEntryForm
+                        productivityMeasure={
+                          employmentType === 'zlecenie' ? productivityMeasure : 'points'
+                        }
+                        onSaved={() =>
+                          employmentType === 'zlecenie'
+                            ? form.handleSubmit(onValid)()
+                            : contractForm.handleSubmit(onValidContract)()
+                        }
+                      />
+                    )}
+                  </CardContent>
+                </>
+              )}
             </motion.div>
           </AnimatePresence>
 
@@ -827,7 +868,7 @@ export function OnboardingWizard() {
             </Button>
             {step < TOTAL_STEPS ? (
               <Button onClick={next}>{tCommon('continue')}</Button>
-            ) : (
+            ) : hasPriorWork ? null : (
               <Button
                 onClick={() =>
                   employmentType === 'zlecenie'

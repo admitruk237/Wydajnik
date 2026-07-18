@@ -122,11 +122,18 @@
     "isUnder26Label": "I'm not yet 26 years old",
     "ppkEnabledLabel": "I'm enrolled in PPK",
     "akordThresholdsTitle": "Akord threshold table",
-    "akordThresholdsDescription": "Add up to 12 productivity thresholds — the rate is paid per unit produced."
+    "akordThresholdsDescription": "Add up to 12 productivity thresholds — the rate is paid per unit produced.",
+    "priorWorkTitle": "Work before signing up",
+    "priorWorkDescription": "Did you already work this month before signing up?",
+    "priorWorkYes": "Yes",
+    "priorWorkNo": "No"
   },
   "dashboard": {
     "title": "Entries",
     "addEntry": "Add entry",
+    "summaryButton": "Add period summary",
+    "summaryLabel": "Summary",
+    "buttonsHint": "\"Add entry\" is for one day you worked. \"Add period summary\" is one combined entry for several days you haven't logged yet (e.g. before you signed up).",
     "monthSwitcher": "Month",
     "tableDate": "Date",
     "tablePoints": "Points",
@@ -194,7 +201,17 @@
     "deleteConfirm": "Delete this entry? This action cannot be undone.",
     "deleteSuccess": "Entry deleted",
     "deleteError": "Could not delete the entry",
-    "futureDateError": "You can't create entries for future dates"
+    "futureDateError": "You can't create entries for future dates",
+    "suspiciousPointsConfirmTitle": "Check the points value",
+    "suspiciousPointsConfirmDescription": "You entered {value} points for a single day — that looks unrealistic. If this is a total for several days, use the \"Add period summary\" button instead. Are you sure you received that many in a single day?"
+  },
+  "summaryEntry": {
+    "description": "Fill this in if you already worked earlier this month before signing up — it's one combined entry for that whole period.",
+    "hoursWorkedLabel": "Hours worked",
+    "nightHoursLabel": "Of which night hours",
+    "saveButton": "Save summary",
+    "saveSuccess": "Summary entry saved",
+    "saveError": "Failed to save the summary entry"
   },
   "profile": {
     "title": "Profile",
@@ -234,7 +251,8 @@
     "min": "Value is too small",
     "positive": "Must be greater than zero",
     "nonNegative": "Must be zero or greater",
-    "minLessThanMax": "Minimum must be less than maximum"
+    "minLessThanMax": "Minimum must be less than maximum",
+    "nightExceedsHours": "Night hours cannot exceed total hours"
   },
   "legal": {
     "privacyTitle": "Privacy Policy",

@@ -92,7 +92,9 @@ export function MonthTable({ days, monthly, settings, onEdit }: Props) {
               transition={{ duration: 0.15, delay: Math.min(index * 0.02, 0.3) }}
               className="border-b transition-colors hover:bg-muted/50"
             >
-              <TableCell>{formatShortDate(day.date, locale)}</TableCell>
+              <TableCell>
+                {day.startTime === null ? t('summaryLabel') : formatShortDate(day.date, locale)}
+              </TableCell>
               <TableCell>
                 <span className="inline-flex items-center gap-1">
                   {formatNumber(day.totalValue)}

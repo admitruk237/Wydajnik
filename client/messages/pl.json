@@ -122,11 +122,18 @@
     "isUnder26Label": "Nie mam jeszcze 26 lat",
     "ppkEnabledLabel": "Jestem uczestnikiem PPK",
     "akordThresholdsTitle": "Tabela progów akordowych",
-    "akordThresholdsDescription": "Dodaj do 12 progów wydajności — stawka jest naliczana za każdy wykonany punkt."
+    "akordThresholdsDescription": "Dodaj do 12 progów wydajności — stawka jest naliczana za każdy wykonany punkt.",
+    "priorWorkTitle": "Praca przed rejestracją",
+    "priorWorkDescription": "Czy pracowałeś/-aś już w tym miesiącu przed rejestracją w aplikacji?",
+    "priorWorkYes": "Tak",
+    "priorWorkNo": "Nie"
   },
   "dashboard": {
     "title": "Wpisy",
     "addEntry": "Dodaj wpis",
+    "summaryButton": "Podsumowanie okresu",
+    "summaryLabel": "Podsumowanie",
+    "buttonsHint": "„Dodaj wpis” — dla jednego przepracowanego dnia. „Podsumowanie okresu” — jeden zbiorczy wpis za kilka dni, których jeszcze nie wprowadziłeś/-aś (np. przed rejestracją).",
     "monthSwitcher": "Miesiąc",
     "tableDate": "Data",
     "tablePoints": "Punkty",
@@ -194,7 +201,17 @@
     "deleteConfirm": "Usunąć ten wpis? Tej operacji nie można odwrócić.",
     "deleteSuccess": "Wpis usunięty",
     "deleteError": "Nie udało się usunąć wpisu",
-    "futureDateError": "Nie można tworzyć wpisów na przyszłe daty"
+    "futureDateError": "Nie można tworzyć wpisów na przyszłe daty",
+    "suspiciousPointsConfirmTitle": "Sprawdź liczbę punktów",
+    "suspiciousPointsConfirmDescription": "Wpisałeś/-aś {value} punktów za jeden dzień — ta wartość wygląda nierealistycznie. Jeśli to suma za kilka dni, użyj zamiast tego przycisku „Podsumowanie okresu”. Czy na pewno otrzymałeś/-aś tyle właśnie w jeden dzień?"
+  },
+  "summaryEntry": {
+    "description": "Wypełnij, jeśli pracowałeś/-aś już w tym miesiącu przed rejestracją — to jeden zbiorczy wpis za cały ten okres.",
+    "hoursWorkedLabel": "Przepracowane godziny",
+    "nightHoursLabel": "W tym godziny nocne",
+    "saveButton": "Zapisz podsumowanie",
+    "saveSuccess": "Zapis podsumowujący zapisany",
+    "saveError": "Nie udało się zapisać wpisu podsumowującego"
   },
   "profile": {
     "title": "Profil",
@@ -234,7 +251,8 @@
     "min": "Wartość jest za mała",
     "positive": "Musi być większe od zera",
     "nonNegative": "Musi być zero lub więcej",
-    "minLessThanMax": "Minimum musi być mniejsze od maksimum"
+    "minLessThanMax": "Minimum musi być mniejsze od maksimum",
+    "nightExceedsHours": "Godziny nocne nie mogą przekraczać godzin łącznych"
   },
   "legal": {
     "privacyTitle": "Polityka prywatności",

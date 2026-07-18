@@ -25,11 +25,11 @@ export class DailyEntry {
   @Column({ type: 'numeric', transformer: NumericTransformer })
   totalValue: number;
 
-  @Column({ type: 'time' })
-  startTime: string;
+  @Column({ type: 'time', nullable: true })
+  startTime: string | null;
 
-  @Column({ type: 'time' })
-  endTime: string;
+  @Column({ type: 'time', nullable: true })
+  endTime: string | null;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
   hoursWorked: number;

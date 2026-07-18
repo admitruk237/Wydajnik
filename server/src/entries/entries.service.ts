@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
 import { DailyEntry } from './entities/daily-entry.entity';
@@ -7,6 +7,7 @@ import { SettingsService } from '../settings/settings.service';
 import { ContractSettingsService } from '../contract-settings/contract-settings.service';
 import { ContractSettings } from '../contract-settings/entities/contract-settings.entity';
 import { UpsertEntryDto } from './dto/upsert-entry.dto';
+import { CreateSummaryEntryDto } from './dto/create-summary-entry.dto';
 import {
   CalcSettings,
   ContractCalcSettings,
@@ -123,8 +124,8 @@ export class EntriesService {
           nightHours: Number(row.nightHours),
           overtimeDayHours: Number(row.overtimeDayHours),
           overtimeNightHours: Number(row.overtimeNightHours),
-          startTime: row.startTime.slice(0, 5),
-          endTime: row.endTime.slice(0, 5),
+          startTime: row.startTime ? row.startTime.slice(0, 5) : null,
+          endTime: row.endTime ? row.endTime.slice(0, 5) : null,
           result: this.calc.calculateDailyContract(
             this.toContractInput(row),
             contractSettings,
@@ -161,8 +162,8 @@ export class EntriesService {
         nightHours: Number(row.nightHours),
         overtimeDayHours: Number(row.overtimeDayHours),
         overtimeNightHours: Number(row.overtimeNightHours),
-        startTime: row.startTime.slice(0, 5),
-        endTime: row.endTime.slice(0, 5),
+        startTime: row.startTime ? row.startTime.slice(0, 5) : null,
+        endTime: row.endTime ? row.endTime.slice(0, 5) : null,
         result: this.calc.calculateDaily(this.toInput(row), settings),
       })),
       monthly: this.calc.calculateMonthly(inputs, settings),
@@ -188,6 +189,63 @@ export class EntriesService {
     entity.overtimeDayHours = overtimeDayHours;
     entity.overtimeNightHours = overtimeNightHours;
     return this.entries.save(entity);
+  }
+
+  async createSummary(userId: string, dto: CreateSummaryEntryDto) {
+    if (dto.nightHours > dto.hoursWorked) {
+      throw new BadRequestException('nightHours cannot exceed hoursWorked');
+    }
+
+    const month = new Date().toISOString().slice(0, 7);
+    const date = await this.resolveSummaryDate(userId, month);
+
+    const existing = await this.entries.findOne({
+      where: { user: { id: userId }, date },
+    });
+    const entity =
+      existing ?? this.entries.create({ user: { id: userId } as any, date });
+    entity.totalValue = dto.totalValue;
+    entity.hoursWorked = dto.hoursWorked;
+    entity.nightHours = dto.nightHours;
+    entity.overtimeDayHours = 0;
+    entity.overtimeNightHours = 0;
+    entity.startTime = null;
+    entity.endTime = null;
+    return this.entries.save(entity);
+  }
+
+  private async resolveSummaryDate(userId: string, month: string): Promise<string> {
+    const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
+    const start = `${year}-${String(mon).padStart(2, '0')}-01`;
+    const endDate = new Date(year, mon, 0).getDate();
+    const end = `${year}-${String(mon).padStart(2, '0')}-${String(endDate).padStart(2, '0')}`;
+
+    const rows = await this.entries.find({
+      where: { user: { id: userId }, date: Between(start, end) },
+      order: { date: 'ASC' },
+    });
+
+    const earliestReal = rows.find((r) => r.startTime !== null)?.date;
+    const referenceDate = earliestReal ?? new Date().toISOString().slice(0, 10);
+
+    let candidate = this.dayBefore(referenceDate);
+    // Walk backward past any REAL (non-summary) entry already sitting on the
+    // candidate date — checked directly against the DB (not just this
+    // month's rows) since the candidate can cross a month boundary, and
+    // never silently overwrite a normal day's data.
+    while (true) {
+      const occupant = await this.entries.findOne({
+        where: { user: { id: userId }, date: candidate },
+      });
+      if (!occupant || occupant.startTime === null) return candidate;
+      candidate = this.dayBefore(candidate);
+    }
+  }
+
+  private dayBefore(date: string): string {
+    const d = new Date(date + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
   }
 
   async remove(userId: string, id: string) {

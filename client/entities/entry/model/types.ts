@@ -48,8 +48,8 @@ export interface DailyEntryRow {
   nightHours: number;
   overtimeDayHours: number;
   overtimeNightHours: number;
-  startTime: string;
-  endTime: string;
+  startTime: string | null;
+  endTime: string | null;
   result: DailyResult;
 }
 
@@ -64,4 +64,15 @@ export interface UpsertEntryDto {
   totalValue: number;
   startTime: string;
   endTime: string;
+}
+
+export interface CreateSummaryEntryDto {
+  totalValue: number;
+  hoursWorked: number;
+  nightHours: number;
+}
+
+export interface CreateSummaryEntryResult {
+  id: string;
+  date: string;
 }
