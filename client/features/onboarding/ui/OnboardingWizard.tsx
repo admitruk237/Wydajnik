@@ -846,7 +846,9 @@ export function OnboardingWizard() {
                     </div>
                     {hasPriorWork && (
                       <SummaryEntryForm
-                        productivityMeasure={productivityMeasure}
+                        productivityMeasure={
+                          employmentType === 'zlecenie' ? productivityMeasure : 'points'
+                        }
                         onSaved={() =>
                           employmentType === 'zlecenie'
                             ? form.handleSubmit(onValid)()

@@ -71,3 +71,8 @@ export interface CreateSummaryEntryDto {
   hoursWorked: number;
   nightHours: number;
 }
+
+export interface CreateSummaryEntryResult {
+  id: string;
+  date: string;
+}

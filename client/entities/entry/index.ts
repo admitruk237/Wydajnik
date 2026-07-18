@@ -29,6 +29,7 @@ export type {
   MonthResponse,
   UpsertEntryDto,
   CreateSummaryEntryDto,
+  CreateSummaryEntryResult,
 } from './model/types';
 export {
   getProductivityLevel,
