@@ -31,6 +31,6 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       provider: 'google',
       googleId: profile.id,
     });
-    done(null, { userId: user.id, email: user.email });
+    done(null, { id: user.id, email: user.email });
   }
 }
