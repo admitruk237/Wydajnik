@@ -76,9 +76,9 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-4 py-2 sm:gap-6 sm:py-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('title')}</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
             className="animate-attention-pulse sm:h-10 sm:px-4 sm:py-2 sm:text-sm"
