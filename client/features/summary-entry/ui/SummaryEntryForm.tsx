@@ -5,15 +5,7 @@ import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/shared/ui/form';
+import { Form } from '@/shared/ui/form';
 import type { ProductivityMeasure } from '@/entities/settings';
 import { useCreateSummaryEntryMutation } from '@/entities/entry';
 import {
@@ -21,6 +13,7 @@ import {
   type SummaryEntryFormInput,
   type SummaryEntryFormOutput,
 } from '../model/schema';
+import { NumberField } from './NumberField';
 
 interface Props {
   productivityMeasure: ProductivityMeasure;
@@ -74,71 +67,11 @@ export function SummaryEntryForm({ productivityMeasure, onSaved }: Props) {
       <form className="flex flex-col gap-3 sm:gap-4" onSubmit={form.handleSubmit(onValid)}>
         <p className="text-sm text-muted-foreground">{t('description')}</p>
 
-        <FormField
-          control={form.control}
-          name="totalValue"
-          render={({ field }) => (
-            <FormItem className="space-y-1">
-              <FormLabel>{totalValueLabel}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  step="any"
-                  min="0"
-                  {...field}
-                  value={(field.value as string | undefined) ?? ''}
-                  onChange={(e) => field.onChange(e.target.value)}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <NumberField control={form.control} name="totalValue" label={totalValueLabel} />
 
-        <FormField
-          control={form.control}
-          name="hoursWorked"
-          render={({ field }) => (
-            <FormItem className="space-y-1">
-              <FormLabel>{t('hoursWorkedLabel')}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  step="any"
-                  min="0"
-                  {...field}
-                  value={(field.value as string | undefined) ?? ''}
-                  onChange={(e) => field.onChange(e.target.value)}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <NumberField control={form.control} name="hoursWorked" label={t('hoursWorkedLabel')} />
 
-        <FormField
-          control={form.control}
-          name="nightHours"
-          render={({ field }) => (
-            <FormItem className="space-y-1">
-              <FormLabel>{t('nightHoursLabel')}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  step="any"
-                  min="0"
-                  {...field}
-                  value={(field.value as string | undefined) ?? ''}
-                  onChange={(e) => field.onChange(e.target.value)}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <NumberField control={form.control} name="nightHours" label={t('nightHoursLabel')} />
 
         <Button type="submit" disabled={form.formState.isSubmitting}>
           {t('saveButton')}
