@@ -41,7 +41,7 @@ import {
 } from '@/entities/contract-settings';
 import { useRouter } from '@/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { meQueryKey } from '@/entities/user';
+import { meQueryKey, type CurrentUser } from '@/entities/user';
 import { SummaryEntryForm } from '@/features/summary-entry';
 import { ThresholdsFieldArray } from './ThresholdsFieldArray';
 
@@ -307,7 +307,15 @@ export function OnboardingWizard() {
       };
       await updateSettingsMutation.mutateAsync(dto);
       await completeOnboardingMutation.mutateAsync();
-      await queryClient.invalidateQueries({ queryKey: meQueryKey });
+      // Patch the cache directly instead of invalidating + awaiting a refetch:
+      // completeOnboardingMutation already told us the true value, and if that
+      // refetch were to fail silently (e.g. a flaky mobile connection), the
+      // stale cached `onboardingCompleted: false` would survive the redirect
+      // and DashboardPage's guard would bounce straight back to /onboarding,
+      // resetting this wizard to step 1.
+      queryClient.setQueryData<CurrentUser | null>(meQueryKey, (old) =>
+        old ? { ...old, onboardingCompleted: true } : old,
+      );
       router.replace('/dashboard');
     } finally {
       setSubmitting(false);
@@ -332,7 +340,15 @@ export function OnboardingWizard() {
         })),
       });
       await completeOnboardingMutation.mutateAsync();
-      await queryClient.invalidateQueries({ queryKey: meQueryKey });
+      // Patch the cache directly instead of invalidating + awaiting a refetch:
+      // completeOnboardingMutation already told us the true value, and if that
+      // refetch were to fail silently (e.g. a flaky mobile connection), the
+      // stale cached `onboardingCompleted: false` would survive the redirect
+      // and DashboardPage's guard would bounce straight back to /onboarding,
+      // resetting this wizard to step 1.
+      queryClient.setQueryData<CurrentUser | null>(meQueryKey, (old) =>
+        old ? { ...old, onboardingCompleted: true } : old,
+      );
       router.replace('/dashboard');
     } finally {
       setSubmitting(false);
