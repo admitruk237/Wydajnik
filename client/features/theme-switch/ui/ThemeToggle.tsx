@@ -19,9 +19,18 @@ export function ThemeToggle() {
     const isDark = theme === 'dark';
     const nextTheme = isDark ? 'light' : 'dark';
 
-    const originX = isDark ? 0 : window.innerWidth;
-    const originY = isDark ? window.innerHeight : 0;
-    const maxRadius = Math.hypot(window.innerWidth, window.innerHeight);
+    // Use the max of the layout viewport and the physical screen size, not
+    // just window.innerWidth/innerHeight — on mobile, those shrink/grow as
+    // the browser's address bar shows or hides mid-interaction, so a radius
+    // computed from a stale (smaller) reading leaves part of the screen
+    // uncovered when the toolbar later hides, and that remainder just snaps
+    // to the new theme instead of animating.
+    const viewportWidth = Math.max(window.innerWidth, window.screen.width);
+    const viewportHeight = Math.max(window.innerHeight, window.screen.height);
+
+    const originX = isDark ? 0 : viewportWidth;
+    const originY = isDark ? viewportHeight : 0;
+    const maxRadius = Math.hypot(viewportWidth, viewportHeight) * 1.1;
 
     if (!document.startViewTransition) {
       setTheme(nextTheme);
