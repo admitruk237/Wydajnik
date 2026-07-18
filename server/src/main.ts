@@ -42,6 +42,7 @@ async function bootstrap() {
   app.use(json());
   app.useGlobalPipes(new ValidationPipe(validationPipeConfig));
   app.enableCors(corsConfig(config));
-  await app.listen(parseInt(config.get<string>('PORT', '4000'), 10));
+  const port = parseInt(config.get<string>('PORT', '4000'), 10);
+  await app.listen(port, '0.0.0.0');
 }
 bootstrap();
