@@ -97,6 +97,7 @@ export default function DashboardPage() {
           </Button>
         </div>
       </div>
+      <p className="text-sm text-muted-foreground">{t('buttonsHint')}</p>
 
       {loading || !data || !settings ? (
         <div className="flex flex-col gap-3 sm:gap-4">

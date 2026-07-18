@@ -12,6 +12,14 @@ import { Label } from '@/shared/ui/label';
 import { Calendar } from '@/shared/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/ui/dialog';
+import {
   Form,
   FormControl,
   FormField,
@@ -19,12 +27,12 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form';
-import { dateStrToTs, formatFullDate } from '@/shared/lib/format';
+import { dateStrToTs, formatFullDate, formatNumber } from '@/shared/lib/format';
 import { useMonthQuery, useUpsertEntryMutation, currentMonthString } from '@/entities/entry';
 import type { ProductivityMeasure } from '@/entities/settings';
 import type { AppLocale } from '@/i18n/routing';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from '../model/schema';
-import { DATE_PICKER_LOCALES } from '../model/constants';
+import { DATE_PICKER_LOCALES, IMPLAUSIBLE_DAILY_POINTS } from '../model/constants';
 import { sumPriorDaysTotal, computeCounterDiff } from '../model/counterDiff';
 
 interface Props {
@@ -48,10 +56,12 @@ function isFutureDate(day: Date): boolean {
 export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) {
   const t = useTranslations('log');
   const tv = useTranslations('validation');
+  const tCommon = useTranslations('common');
   const locale = useLocale();
   const [date, setDate] = useState(initialDate);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [counterValue, setCounterValue] = useState('');
+  const [pendingConfirmValue, setPendingConfirmValue] = useState<EntryFormOutput | null>(null);
 
   const schema = createEntryFormSchema(tv);
 
@@ -119,10 +129,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
 
   const upsertEntryMutation = useUpsertEntryMutation();
 
-  async function onValid(raw: FormInput) {
-    // After zod parsing the values are numbers
-    const data = raw as unknown as FormOutput;
-
+  async function performSave(data: FormOutput) {
     const dto = {
       date,
       totalValue: data.totalValue,
@@ -139,6 +146,25 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     } catch {
       toast.error(t('saveError'));
     }
+  }
+
+  async function onValid(raw: FormInput) {
+    // After zod parsing the values are numbers
+    const data = raw as unknown as FormOutput;
+
+    if (data.totalValue > IMPLAUSIBLE_DAILY_POINTS) {
+      setPendingConfirmValue(data);
+      return;
+    }
+
+    await performSave(data);
+  }
+
+  async function handleConfirmSuspiciousValue() {
+    if (!pendingConfirmValue) return;
+    const data = pendingConfirmValue;
+    setPendingConfirmValue(null);
+    await performSave(data);
   }
 
   return (
@@ -263,6 +289,29 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
           {t('saveButton')}
         </Button>
       </form>
+
+      <Dialog
+        open={pendingConfirmValue !== null}
+        onOpenChange={(open) => !open && setPendingConfirmValue(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('suspiciousPointsConfirmTitle')}</DialogTitle>
+            <DialogDescription>
+              {pendingConfirmValue &&
+                t('suspiciousPointsConfirmDescription', {
+                  value: formatNumber(pendingConfirmValue.totalValue),
+                })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPendingConfirmValue(null)}>
+              {tCommon('no')}
+            </Button>
+            <Button onClick={handleConfirmSuspiciousValue}>{tCommon('yes')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Form>
   );
 }

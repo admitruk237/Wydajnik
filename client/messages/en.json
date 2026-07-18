@@ -133,6 +133,7 @@
     "addEntry": "Add entry",
     "summaryButton": "Add period summary",
     "summaryLabel": "Summary",
+    "buttonsHint": "\"Add entry\" is for one day you worked. \"Add period summary\" is one combined entry for several days you haven't logged yet (e.g. before you signed up).",
     "monthSwitcher": "Month",
     "tableDate": "Date",
     "tablePoints": "Points",
@@ -200,7 +201,9 @@
     "deleteConfirm": "Delete this entry? This action cannot be undone.",
     "deleteSuccess": "Entry deleted",
     "deleteError": "Could not delete the entry",
-    "futureDateError": "You can't create entries for future dates"
+    "futureDateError": "You can't create entries for future dates",
+    "suspiciousPointsConfirmTitle": "Check the points value",
+    "suspiciousPointsConfirmDescription": "You entered {value} points for a single day — that looks unrealistic. Are you sure you received that many?"
   },
   "summaryEntry": {
     "description": "Fill this in if you already worked earlier this month before signing up — it's one combined entry for that whole period.",

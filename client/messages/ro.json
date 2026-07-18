@@ -133,6 +133,7 @@
     "addEntry": "Adaugă înregistrare",
     "summaryButton": "Rezumat perioadă",
     "summaryLabel": "Rezumat",
+    "buttonsHint": "„Adaugă înregistrare” este pentru o singură zi lucrată. „Rezumat perioadă” este o singură înregistrare agregată pentru mai multe zile pe care nu le-ai introdus încă (de exemplu, înainte de înregistrare).",
     "monthSwitcher": "Lună",
     "tableDate": "Data",
     "tablePoints": "Puncte",
@@ -200,7 +201,9 @@
     "deleteConfirm": "Ștergi această înregistrare? Această acțiune nu poate fi anulată.",
     "deleteSuccess": "Înregistrare ștearsă",
     "deleteError": "Înregistrarea nu a putut fi ștearsă",
-    "futureDateError": "Nu poți crea înregistrări pentru date viitoare"
+    "futureDateError": "Nu poți crea înregistrări pentru date viitoare",
+    "suspiciousPointsConfirmTitle": "Verifică numărul de puncte",
+    "suspiciousPointsConfirmDescription": "Ai introdus {value} puncte într-o singură zi — această valoare pare nerealistă. Ești sigur(ă) că ai primit atâtea?"
   },
   "summaryEntry": {
     "description": "Completează dacă ai lucrat deja în luna aceasta înainte de înregistrare — este o singură înregistrare agregată pentru toată acea perioadă.",
