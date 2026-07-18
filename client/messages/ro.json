@@ -122,7 +122,11 @@
     "isUnder26Label": "Nu am încă 26 de ani",
     "ppkEnabledLabel": "Particip la PPK",
     "akordThresholdsTitle": "Tabel de praguri acord",
-    "akordThresholdsDescription": "Adaugă până la 12 praguri de productivitate — tariful se plătește pentru fiecare unitate produsă."
+    "akordThresholdsDescription": "Adaugă până la 12 praguri de productivitate — tariful se plătește pentru fiecare unitate produsă.",
+    "priorWorkTitle": "Muncă înainte de înregistrare",
+    "priorWorkDescription": "Ai lucrat deja în luna aceasta înainte de a te înregistra în aplicație?",
+    "priorWorkYes": "Da",
+    "priorWorkNo": "Nu"
   },
   "dashboard": {
     "title": "Înregistrări",

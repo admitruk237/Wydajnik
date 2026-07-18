@@ -122,7 +122,11 @@
     "isUnder26Label": "Nie mam jeszcze 26 lat",
     "ppkEnabledLabel": "Jestem uczestnikiem PPK",
     "akordThresholdsTitle": "Tabela progów akordowych",
-    "akordThresholdsDescription": "Dodaj do 12 progów wydajności — stawka jest naliczana za każdy wykonany punkt."
+    "akordThresholdsDescription": "Dodaj do 12 progów wydajności — stawka jest naliczana za każdy wykonany punkt.",
+    "priorWorkTitle": "Praca przed rejestracją",
+    "priorWorkDescription": "Czy pracowałeś/-aś już w tym miesiącu przed rejestracją w aplikacji?",
+    "priorWorkYes": "Tak",
+    "priorWorkNo": "Nie"
   },
   "dashboard": {
     "title": "Wpisy",

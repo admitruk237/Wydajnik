@@ -122,7 +122,11 @@
     "isUnder26Label": "I'm not yet 26 years old",
     "ppkEnabledLabel": "I'm enrolled in PPK",
     "akordThresholdsTitle": "Akord threshold table",
-    "akordThresholdsDescription": "Add up to 12 productivity thresholds — the rate is paid per unit produced."
+    "akordThresholdsDescription": "Add up to 12 productivity thresholds — the rate is paid per unit produced.",
+    "priorWorkTitle": "Work before signing up",
+    "priorWorkDescription": "Did you already work this month before signing up?",
+    "priorWorkYes": "Yes",
+    "priorWorkNo": "No"
   },
   "dashboard": {
     "title": "Entries",

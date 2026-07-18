@@ -122,7 +122,11 @@
     "isUnder26Label": "Мені ще нема 26 років",
     "ppkEnabledLabel": "Я в PPK",
     "akordThresholdsTitle": "Таблиця акордових порогів",
-    "akordThresholdsDescription": "Додайте до 12 порогів видайності — ставка нараховується за кожен виконаний пункт."
+    "akordThresholdsDescription": "Додайте до 12 порогів видайності — ставка нараховується за кожен виконаний пункт.",
+    "priorWorkTitle": "Робота до реєстрації",
+    "priorWorkDescription": "Ви вже працювали в цьому місяці до реєстрації в додатку?",
+    "priorWorkYes": "Так",
+    "priorWorkNo": "Ні"
   },
   "dashboard": {
     "title": "Записи",
