@@ -72,7 +72,8 @@
     "orContinueWith": "or",
     "googleButton": "Continue with Google",
     "loginError": "Could not log in. Check your email and password.",
-    "registerError": "Could not register. This email may already be in use."
+    "registerError": "Could not register. This email may already be in use.",
+    "networkError": "Could not connect to the server. Check your internet connection and try again."
   },
   "auth": {
     "callbackProcessing": "Signing you in...",

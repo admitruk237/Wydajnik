@@ -7,6 +7,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
+import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { PasswordInput } from '@/shared/ui/password-input';
@@ -28,6 +30,30 @@ interface Props {
   defaultTab: 'login' | 'register';
 }
 
+// TEMPORARY diagnostic detail — no devtools access on the reporting device
+// (iOS Safari), so surface the real failure as the toast's description
+// instead of guessing. Remove once the iOS auth issue is confirmed fixed.
+function debugDetail(err: unknown): string {
+  if (isAxiosError(err)) {
+    if (err.response) {
+      return `HTTP ${err.response.status}: ${JSON.stringify(err.response.data)}`;
+    }
+    if (err.request) {
+      return `no response (network/CORS): ${err.message}`;
+    }
+    return `request setup error: ${err.message}`;
+  }
+  return err instanceof Error ? err.message : String(err);
+}
+
+// A request that never got a response at all (offline, CORS block, DNS
+// failure, timeout) is a distinct, more actionable case for the user than a
+// server-returned error (wrong password, duplicate email) — worth its own
+// message instead of collapsing both into one generic "couldn't log in".
+function isNetworkError(err: unknown): boolean {
+  return isAxiosError(err) && !err.response;
+}
+
 export function LoginRegisterCard({ defaultTab }: Props) {
   const t = useTranslations('landing');
   const tv = useTranslations('validation');
@@ -38,8 +64,6 @@ export function LoginRegisterCard({ defaultTab }: Props) {
   const registerMutation = useRegisterMutation();
 
   const [tab, setTab] = useState<'login' | 'register'>(defaultTab);
-  const [loginError, setLoginError] = useState<string | null>(null);
-  const [registerError, setRegisterError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && user) {
@@ -62,13 +86,14 @@ export function LoginRegisterCard({ defaultTab }: Props) {
   });
 
   async function handleLogin(data: LoginValues) {
-    setLoginError(null);
     try {
       await loginMutation.mutateAsync({ email: data.email, password: data.password });
       const me = await queryClient.fetchQuery({ queryKey: meQueryKey, queryFn: getMe });
       router.replace(getPostAuthRedirect(me));
-    } catch {
-      setLoginError(t('loginError'));
+    } catch (err) {
+      toast.error(isNetworkError(err) ? t('networkError') : t('loginError'), {
+        description: debugDetail(err),
+      });
     }
   }
 
@@ -88,7 +113,6 @@ export function LoginRegisterCard({ defaultTab }: Props) {
   });
 
   async function handleRegister(data: RegisterValues) {
-    setRegisterError(null);
     try {
       await registerMutation.mutateAsync({
         email: data.email,
@@ -97,8 +121,10 @@ export function LoginRegisterCard({ defaultTab }: Props) {
       });
       const me = await queryClient.fetchQuery({ queryKey: meQueryKey, queryFn: getMe });
       router.replace(getPostAuthRedirect(me));
-    } catch {
-      setRegisterError(t('registerError'));
+    } catch (err) {
+      toast.error(isNetworkError(err) ? t('networkError') : t('registerError'), {
+        description: debugDetail(err),
+      });
     }
   }
 
@@ -163,7 +189,6 @@ export function LoginRegisterCard({ defaultTab }: Props) {
                 </FormItem>
               )}
             />
-            {loginError && <p className="text-sm text-destructive">{loginError}</p>}
             <Button
               type="submit"
               variant="default"
@@ -220,7 +245,6 @@ export function LoginRegisterCard({ defaultTab }: Props) {
                 </FormItem>
               )}
             />
-            {registerError && <p className="text-sm text-destructive">{registerError}</p>}
             <Button
               type="submit"
               variant="default"

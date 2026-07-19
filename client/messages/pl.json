@@ -72,7 +72,8 @@
     "orContinueWith": "lub",
     "googleButton": "Kontynuuj z Google",
     "loginError": "Nie udało się zalogować. Sprawdź e-mail i hasło.",
-    "registerError": "Nie udało się zarejestrować. Ten e-mail może być już używany."
+    "registerError": "Nie udało się zarejestrować. Ten e-mail może być już używany.",
+    "networkError": "Nie udało się połączyć z serwerem. Sprawdź połączenie z internetem i spróbuj ponownie."
   },
   "auth": {
     "callbackProcessing": "Logowanie w toku...",

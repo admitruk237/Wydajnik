@@ -72,7 +72,8 @@
     "orContinueWith": "sau",
     "googleButton": "Continuă cu Google",
     "loginError": "Conectare nereușită. Verifică e-mailul și parola.",
-    "registerError": "Înregistrare nereușită. Acest e-mail poate fi deja folosit."
+    "registerError": "Înregistrare nereușită. Acest e-mail poate fi deja folosit.",
+    "networkError": "Nu s-a putut conecta la server. Verifică conexiunea la internet și încearcă din nou."
   },
   "auth": {
     "callbackProcessing": "Se efectuează conectarea...",
