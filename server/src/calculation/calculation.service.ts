@@ -9,6 +9,11 @@ import {
   ThresholdDef,
   WidgetData,
 } from './calculation.types';
+import {
+  NIGHT_BONUS_SHARE_OF_MINIMUM_WAGE,
+  OVERTIME_DAY_MULTIPLIER,
+  OVERTIME_NIGHT_MULTIPLIER,
+} from './constants/calculation.constants';
 
 @Injectable()
 export class CalculationService {
@@ -35,6 +40,18 @@ export class CalculationService {
 
   private thresholdRate(threshold: ThresholdDef | null): number {
     return threshold?.rate ?? 0;
+  }
+
+  private contractRates(settings: ContractCalcSettings): {
+    hourlyRate: number;
+    nightRate: number;
+  } {
+    return {
+      hourlyRate: settings.monthlySalary / settings.workingHoursNorm,
+      nightRate:
+        (NIGHT_BONUS_SHARE_OF_MINIMUM_WAGE * settings.minimumWage) /
+        settings.workingHoursNorm,
+    };
   }
 
   calculateDaily(input: DailyInput, settings: CalcSettings): DailyResult {
@@ -219,14 +236,14 @@ export class CalculationService {
       };
     }
 
-    const hourlyRate = settings.monthlySalary / settings.workingHoursNorm;
-    const nightRate = (0.2 * settings.minimumWage) / settings.workingHoursNorm;
+    const { hourlyRate, nightRate } = this.contractRates(settings);
 
     // Base salary is a monthly concept — never allocated to a single day.
     const basePay = 0;
     const nightBonus = nightRate * nightHours;
     const overtimeBonus =
-      hourlyRate * 1.5 * overtimeDayHours + hourlyRate * 2.0 * overtimeNightHours;
+      hourlyRate * OVERTIME_DAY_MULTIPLIER * overtimeDayHours +
+      hourlyRate * OVERTIME_NIGHT_MULTIPLIER * overtimeNightHours;
 
     const productivity = totalValue / hoursWorked;
     const threshold = this.findThreshold(productivity, settings.akordThresholds);
@@ -255,12 +272,12 @@ export class CalculationService {
     const totalOvertimeDayHours = entries.reduce((s, e) => s + e.overtimeDayHours, 0);
     const totalOvertimeNightHours = entries.reduce((s, e) => s + e.overtimeNightHours, 0);
 
-    const hourlyRate = settings.monthlySalary / settings.workingHoursNorm;
-    const nightRate = (0.2 * settings.minimumWage) / settings.workingHoursNorm;
+    const { hourlyRate, nightRate } = this.contractRates(settings);
 
     const nightBonus = nightRate * totalNightHours;
     const overtimeBonus =
-      hourlyRate * 1.5 * totalOvertimeDayHours + hourlyRate * 2.0 * totalOvertimeNightHours;
+      hourlyRate * OVERTIME_DAY_MULTIPLIER * totalOvertimeDayHours +
+      hourlyRate * OVERTIME_NIGHT_MULTIPLIER * totalOvertimeNightHours;
 
     if (totalHours <= 0) {
       return {

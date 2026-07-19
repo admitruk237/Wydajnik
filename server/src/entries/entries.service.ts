@@ -6,6 +6,7 @@ import { CalculationService } from '../calculation/calculation.service';
 import { SettingsService } from '../settings/settings.service';
 import { ContractSettingsService } from '../contract-settings/contract-settings.service';
 import { ContractSettings } from '../contract-settings/entities/contract-settings.entity';
+import { AkordThreshold } from '../contract-settings/entities/akord-threshold.entity';
 import { UpsertEntryDto } from './dto/upsert-entry.dto';
 import { CreateSummaryEntryDto } from './dto/create-summary-entry.dto';
 import {
@@ -17,6 +18,13 @@ import {
 import { computeShift } from './shift-time.util';
 import { getWorkingHoursNorm } from '../calculation/working-hours-norm';
 import { calculateNetSalary } from '../calculation/net-salary.util';
+import { UserSettings } from '../settings/entities/user-settings.entity';
+import { Threshold } from '../settings/entities/threshold.entity';
+
+interface MonthDateRange {
+  start: string;
+  end: string;
+}
 
 @Injectable()
 export class EntriesService {
@@ -28,14 +36,14 @@ export class EntriesService {
     private readonly contractSettings: ContractSettingsService,
   ) {}
 
-  private toCalcSettings(s: any): CalcSettings {
+  private toCalcSettings(s: UserSettings): CalcSettings {
     return {
       paymentType: s.paymentType,
       nightBonusEnabled: s.nightBonusEnabled,
       nightBonusRate: Number(s.nightBonusRate),
       housingBonusEnabled: s.housingBonusEnabled,
       housingBonusAmount: Number(s.housingBonusAmount),
-      thresholds: (s.thresholds ?? []).map((t: any) => ({
+      thresholds: (s.thresholds ?? []).map((t: Threshold) => ({
         level: t.level,
         minValue: Number(t.minValue),
         maxValue: Number(t.maxValue),
@@ -52,7 +60,7 @@ export class EntriesService {
       monthlySalary: Number(s.monthlySalary),
       minimumWage: Number(s.minimumWage),
       workingHoursNorm,
-      akordThresholds: (s.akordThresholds ?? []).map((t: any) => ({
+      akordThresholds: (s.akordThresholds ?? []).map((t: AkordThreshold) => ({
         level: t.level,
         minValue: Number(t.minValue),
         maxValue: Number(t.maxValue),
@@ -79,11 +87,17 @@ export class EntriesService {
     };
   }
 
-  async getMonth(userId: string, month: string) {
+  private monthDateRange(month: string): MonthDateRange {
     const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
     const start = `${year}-${String(mon).padStart(2, '0')}-01`;
     const endDate = new Date(year, mon, 0).getDate();
     const end = `${year}-${String(mon).padStart(2, '0')}-${String(endDate).padStart(2, '0')}`;
+    return { start, end };
+  }
+
+  async getMonth(userId: string, month: string) {
+    const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
+    const { start, end } = this.monthDateRange(month);
 
     const rows = await this.entries.find({
       where: { user: { id: userId }, date: Between(start, end) },
@@ -179,8 +193,7 @@ export class EntriesService {
       where: { user: { id: userId }, date: dto.date },
     });
     const entity =
-      existing ??
-      this.entries.create({ user: { id: userId } as any, date: dto.date });
+      existing ?? this.entries.create({ user: { id: userId }, date: dto.date });
     entity.totalValue = dto.totalValue;
     entity.startTime = dto.startTime;
     entity.endTime = dto.endTime;
@@ -202,8 +215,7 @@ export class EntriesService {
     const existing = await this.entries.findOne({
       where: { user: { id: userId }, date },
     });
-    const entity =
-      existing ?? this.entries.create({ user: { id: userId } as any, date });
+    const entity = existing ?? this.entries.create({ user: { id: userId }, date });
     entity.totalValue = dto.totalValue;
     entity.hoursWorked = dto.hoursWorked;
     entity.nightHours = dto.nightHours;
@@ -215,10 +227,7 @@ export class EntriesService {
   }
 
   private async resolveSummaryDate(userId: string, month: string): Promise<string> {
-    const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
-    const start = `${year}-${String(mon).padStart(2, '0')}-01`;
-    const endDate = new Date(year, mon, 0).getDate();
-    const end = `${year}-${String(mon).padStart(2, '0')}-${String(endDate).padStart(2, '0')}`;
+    const { start, end } = this.monthDateRange(month);
 
     const rows = await this.entries.find({
       where: { user: { id: userId }, date: Between(start, end) },
