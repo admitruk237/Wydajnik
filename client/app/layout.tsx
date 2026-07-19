@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Manrope } from 'next/font/google';
 import './globals.css';
@@ -12,6 +12,18 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: 'Wydajnik',
   description: 'Warehouse productivity & salary calculator',
+  appleWebApp: {
+    capable: true,
+    title: 'Wydajnik',
+    statusBarStyle: 'default',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#eef1f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#191430' },
+  ],
 };
 
 export default function RootLayout({
