@@ -20,7 +20,9 @@
     "packages": "paczek",
     "hours": "godz",
     "minutes": "min",
-    "level": "Próg"
+    "level": "Próg",
+    "toggleTheme": "Przełącz motyw",
+    "language": "Język"
   },
   "nav": {
     "dashboard": "Wpisy",
@@ -183,7 +185,9 @@
     "chartEarnings": "Zarobek (PLN)",
     "chartHours": "Godziny",
     "editEntry": "Edytuj",
-    "noThreshold": "—"
+    "noThreshold": "—",
+    "prevMonth": "Poprzedni miesiąc",
+    "nextMonth": "Następny miesiąc"
   },
   "log": {
     "title": "Wpis dzienny",

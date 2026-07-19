@@ -1,5 +1,5 @@
-export function formatCurrency(value: number): string {
-  return `${value.toFixed(2)} PLN`;
+export function formatCurrency(value: number, currency = 'PLN'): string {
+  return `${value.toFixed(2)} ${currency}`;
 }
 
 export function formatAmount(value: number): string {
@@ -12,6 +12,10 @@ export function formatNumber(value: number | null): string {
   if (Number.isInteger(rounded)) return rounded.toString();
   // Trim trailing zero from two-decimal values like 155.50 -> 155.5
   return rounded.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+}
+
+export function formatNumberWithUnit(value: number | null, unit: string): string {
+  return `${formatNumber(value)} ${unit}`;
 }
 
 export function formatHours(value: number): string {

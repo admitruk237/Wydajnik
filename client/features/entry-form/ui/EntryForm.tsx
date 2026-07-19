@@ -28,11 +28,20 @@ import {
   FormMessage,
 } from '@/shared/ui/form';
 import { dateStrToTs, formatFullDate, formatNumber } from '@/shared/lib/format';
-import { useMonthQuery, useUpsertEntryMutation, currentMonthString } from '@/entities/entry';
+import {
+  useMonthQuery,
+  useUpsertEntryMutation,
+  currentMonthString,
+  IMPLAUSIBLE_DAILY_POINTS,
+} from '@/entities/entry';
 import type { ProductivityMeasure } from '@/entities/settings';
 import type { AppLocale } from '@/i18n/routing';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from '../model/schema';
-import { DATE_PICKER_LOCALES, IMPLAUSIBLE_DAILY_POINTS } from '../model/constants';
+import {
+  DATE_PICKER_LOCALES,
+  START_TIME_PLACEHOLDER,
+  END_TIME_PLACEHOLDER,
+} from '../model/constants';
 import { sumPriorDaysTotal, computeCounterDiff } from '../model/counterDiff';
 
 interface Props {
@@ -68,11 +77,10 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   type FormInput = EntryFormInput;
   type FormOutput = EntryFormOutput;
 
-  const form = useForm<FormInput>({
+  const form = useForm<FormInput, unknown, FormOutput>({
     mode: 'onBlur',
     reValidateMode: 'onBlur',
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(schema) as any,
+    resolver: zodResolver(schema),
     defaultValues: {
       date,
       totalValue: '' as unknown as undefined,
@@ -148,10 +156,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     }
   }
 
-  async function onValid(raw: FormInput) {
-    // After zod parsing the values are numbers
-    const data = raw as unknown as FormOutput;
-
+  async function onValid(data: FormOutput) {
     if (data.totalValue > IMPLAUSIBLE_DAILY_POINTS) {
       setPendingConfirmValue(data);
       return;
@@ -252,7 +257,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
                   id="startTime"
                   type="text"
                   inputMode="numeric"
-                  placeholder="17:00"
+                  placeholder={START_TIME_PLACEHOLDER}
                   maxLength={5}
                   {...field}
                   onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
@@ -274,7 +279,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
                   id="endTime"
                   type="text"
                   inputMode="numeric"
-                  placeholder="03:00"
+                  placeholder={END_TIME_PLACEHOLDER}
                   maxLength={5}
                   {...field}
                   onChange={(e) => field.onChange(formatTimeInput(e.target.value))}

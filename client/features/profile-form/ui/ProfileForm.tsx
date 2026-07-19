@@ -1,11 +1,10 @@
 ﻿'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -26,14 +25,23 @@ import {
 } from '@/shared/ui/form';
 import { LanguageSwitcher } from '@/features/language-switch';
 import { DeleteAccountDialog } from '@/features/delete-account';
-import { ThresholdsFieldArray } from '@/features/onboarding';
+import {
+  ThresholdsFieldArray,
+  MAX_THRESHOLDS,
+  createSettingsSchema,
+  createContractSchema,
+  computeNextThresholdRow,
+  type SettingsFormInput,
+  type SettingsFormOutput,
+  type ContractFormInput,
+  type ContractFormOutput,
+} from '@/features/onboarding';
 import { CustomBonusesSection } from './CustomBonusesSection';
 import { useSettingsQuery, useUpdateSettingsMutation } from '@/entities/settings';
 import {
   useContractSettingsQuery,
   useUpdateContractSettingsMutation,
 } from '@/entities/contract-settings';
-import { requiredNumber, optionalNumber } from '@/shared/lib/validation';
 import type { CurrentUser } from '@/entities/user';
 import type {
   EmploymentType,
@@ -53,93 +61,16 @@ export function ProfileForm({ user }: Props) {
   const tCommon = useTranslations('common');
   const tv = useTranslations('validation');
 
-  // Schema
-  const thresholdSchema = z
-    .object({
-      level: z.number(),
-      minValue: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-        z.number().min(0, tv('nonNegative')),
-      ),
-      maxValue: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-        z.number().min(0, tv('nonNegative')),
-      ),
-      rate: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-        z.number().min(0, tv('nonNegative')),
-      ),
-    })
-    .refine((d) => (d.maxValue as number) > (d.minValue as number), {
-      message: tv('minLessThanMax'),
-      path: ['maxValue'],
-    });
+  const schema = useMemo(() => createSettingsSchema(tv), [tv]);
+  const contractSchema = useMemo(() => createContractSchema(tv), [tv]);
 
-  const schema = z
-    .object({
-      productivityMeasure: z.enum(['points', 'packages']),
-      paymentType: z.enum(['per_hour', 'per_package']),
-      nightBonusEnabled: z.boolean(),
-      nightBonusRate: optionalNumber({ number: tv('number') }),
-      housingBonusEnabled: z.boolean(),
-      housingBonusAmount: optionalNumber({ number: tv('number') }),
-      thresholds: z.array(thresholdSchema).min(1),
-    })
-    .superRefine((data, ctx) => {
-      if (data.nightBonusEnabled) {
-        if (data.nightBonusRate === undefined || data.nightBonusRate === null) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: tv('required'),
-            path: ['nightBonusRate'],
-          });
-        } else if ((data.nightBonusRate as number) < 0) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: tv('nonNegative'),
-            path: ['nightBonusRate'],
-          });
-        }
-      }
-      if (data.housingBonusEnabled) {
-        if (data.housingBonusAmount === undefined || data.housingBonusAmount === null) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: tv('required'),
-            path: ['housingBonusAmount'],
-          });
-        } else if ((data.housingBonusAmount as number) < 0) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: tv('nonNegative'),
-            path: ['housingBonusAmount'],
-          });
-        }
-      }
-    });
+  type FormInput = SettingsFormInput;
+  type FormOutput = SettingsFormOutput;
 
-  type FormInput = z.input<typeof schema>;
-  type FormOutput = z.output<typeof schema>;
-
-  // Contract (umowa o pracę) schema — reuses the same threshold shape for akord thresholds
-  const akordThresholdSchema = thresholdSchema;
-
-  const contractSchema = z.object({
-    monthlySalary: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-      z.number().min(0.01, tv('positive')),
-    ),
-    minimumWage: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-      z.number().min(0.01, tv('positive')),
-    ),
-    isUnder26: z.boolean(),
-    ppkEnabled: z.boolean(),
-    akordThresholds: z.array(akordThresholdSchema).min(1),
-  });
-  type ContractFormInput = z.input<typeof contractSchema>;
-  type ContractFormOutput = z.output<typeof contractSchema>;
-
-  const form = useForm<FormInput>({
+  const form = useForm<FormInput, unknown, FormOutput>({
     mode: 'onBlur',
     reValidateMode: 'onBlur',
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(schema) as any,
+    resolver: zodResolver(schema),
     defaultValues: {
       productivityMeasure: 'points',
       paymentType: 'per_hour',
@@ -156,11 +87,10 @@ export function ProfileForm({ user }: Props) {
     name: 'thresholds',
   });
 
-  const contractForm = useForm<ContractFormInput>({
+  const contractForm = useForm<ContractFormInput, unknown, ContractFormOutput>({
     mode: 'onBlur',
     reValidateMode: 'onBlur',
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(contractSchema) as any,
+    resolver: zodResolver(contractSchema),
     defaultValues: {
       monthlySalary: '' as unknown as undefined,
       minimumWage: '' as unknown as undefined,
@@ -202,7 +132,6 @@ export function ProfileForm({ user }: Props) {
       housingBonusEnabled: settings.housingBonusEnabled,
       housingBonusAmount: String(settings.housingBonusAmount) as unknown as undefined,
       thresholds: settings.thresholds.map((th) => ({
-        level: th.level,
         minValue: String(th.minValue) as unknown as undefined,
         maxValue: String(th.maxValue) as unknown as undefined,
         rate: String(th.rate) as unknown as undefined,
@@ -220,7 +149,6 @@ export function ProfileForm({ user }: Props) {
       isUnder26: settings.isUnder26,
       ppkEnabled: settings.ppkEnabled,
       akordThresholds: settings.akordThresholds.map((th) => ({
-        level: th.level,
         minValue: String(th.minValue) as unknown as undefined,
         maxValue: String(th.maxValue) as unknown as undefined,
         rate: String(th.rate) as unknown as undefined,
@@ -231,54 +159,25 @@ export function ProfileForm({ user }: Props) {
 
   function addThreshold() {
     const current = form.getValues('thresholds');
-    if (current.length >= 12) return;
-    const last = current[current.length - 1];
-    const lastMax = last ? Number(last.maxValue) : 0;
-    const lastRate = last ? Number(last.rate) : 25;
-    append({
-      level: current.length + 1,
-      minValue: String(lastMax + 0.01) as unknown as undefined,
-      maxValue: String(lastMax + 10) as unknown as undefined,
-      rate: String(lastRate + 1) as unknown as undefined,
-    });
+    if (current.length >= MAX_THRESHOLDS) return;
+    append(computeNextThresholdRow(current, (lastRate) => (lastRate ?? 25) + 1));
   }
 
   function removeThreshold(index: number) {
     remove(index);
-    setTimeout(() => {
-      const updated = form.getValues('thresholds');
-      updated.forEach((_, i) => {
-        form.setValue(`thresholds.${i}.level`, i + 1, { shouldValidate: false });
-      });
-    }, 0);
   }
 
   function addAkordThreshold() {
     const current = contractForm.getValues('akordThresholds');
-    if (current.length >= 12) return;
-    const last = current[current.length - 1];
-    const lastMax = last ? Number(last.maxValue) : 0;
-    appendAkord({
-      level: current.length + 1,
-      minValue: String(lastMax + 0.01) as unknown as undefined,
-      maxValue: String(lastMax + 10) as unknown as undefined,
-      rate: '0' as unknown as undefined,
-    });
+    if (current.length >= MAX_THRESHOLDS) return;
+    appendAkord(computeNextThresholdRow(current, () => 0));
   }
 
   function removeAkordThreshold(index: number) {
     removeAkordField(index);
-    setTimeout(() => {
-      const updated = contractForm.getValues('akordThresholds');
-      updated.forEach((_, i) => {
-        contractForm.setValue(`akordThresholds.${i}.level`, i + 1, { shouldValidate: false });
-      });
-    }, 0);
   }
 
-  async function onValid(raw: FormInput) {
-    const data = raw as unknown as FormOutput;
-
+  async function onValid(data: FormOutput) {
     const dto: UpdateSettingsDto = {
       productivityMeasure: data.productivityMeasure as ProductivityMeasure,
       paymentType: data.paymentType as PaymentType,
@@ -304,9 +203,7 @@ export function ProfileForm({ user }: Props) {
     }
   }
 
-  async function onValidContract(raw: ContractFormInput) {
-    const data = raw as unknown as ContractFormOutput;
-
+  async function onValidContract(data: ContractFormOutput) {
     const dto: UpdateContractSettingsDto = {
       monthlySalary: data.monthlySalary,
       minimumWage: data.minimumWage,
@@ -547,75 +444,12 @@ export function ProfileForm({ user }: Props) {
               <div className="space-y-3">
                 <Label>{t('thresholdsSection')}</Label>
                 <ThresholdsFieldArray
-                  rows={fields.map((field, index) => ({
-                    id: field.id,
-                    renderMin: () => (
-                      <FormField
-                        control={form.control}
-                        name={`thresholds.${index}.minValue`}
-                        render={({ field: f }) => (
-                          <FormItem className="min-w-0 space-y-0">
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.01"
-                                className="px-2"
-                                {...f}
-                                value={(f.value as string | undefined) ?? ''}
-                                onChange={(e) => f.onChange(e.target.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    ),
-                    renderMax: () => (
-                      <FormField
-                        control={form.control}
-                        name={`thresholds.${index}.maxValue`}
-                        render={({ field: f }) => (
-                          <FormItem className="min-w-0 space-y-0">
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.01"
-                                className="px-2"
-                                {...f}
-                                value={(f.value as string | undefined) ?? ''}
-                                onChange={(e) => f.onChange(e.target.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    ),
-                    renderRate: () => (
-                      <FormField
-                        control={form.control}
-                        name={`thresholds.${index}.rate`}
-                        render={({ field: f }) => (
-                          <FormItem className="min-w-0 space-y-0">
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.01"
-                                className="px-2"
-                                {...f}
-                                value={(f.value as string | undefined) ?? ''}
-                                onChange={(e) => f.onChange(e.target.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    ),
-                  }))}
+                  control={form.control}
+                  name="thresholds"
+                  fields={fields}
                   onRemove={removeThreshold}
                   onAdd={addThreshold}
-                  canAddMore={fields.length < 12}
+                  canAddMore={fields.length < MAX_THRESHOLDS}
                   levelLabel={tOnboarding('thresholdLevel')}
                   minLabel={tOnboarding('thresholdMin')}
                   maxLabel={tOnboarding('thresholdMax')}
@@ -701,75 +535,13 @@ export function ProfileForm({ user }: Props) {
                 <div className="space-y-2">
                   <Label>{tOnboarding('akordThresholdsTitle')}</Label>
                   <ThresholdsFieldArray
-                    rows={akordFields.map((field, index) => ({
-                      id: field.id,
-                      renderMin: () => (
-                        <FormField
-                          control={contractForm.control}
-                          name={`akordThresholds.${index}.minValue`}
-                          render={({ field: f }) => (
-                            <FormItem className="min-w-0 space-y-0">
-                              <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.01"
-                                  className="px-2"
-                                  {...f}
-                                  value={(f.value as string | undefined) ?? ''}
-                                  onChange={(e) => f.onChange(e.target.value)}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      ),
-                      renderMax: () => (
-                        <FormField
-                          control={contractForm.control}
-                          name={`akordThresholds.${index}.maxValue`}
-                          render={({ field: f }) => (
-                            <FormItem className="min-w-0 space-y-0">
-                              <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.01"
-                                  className="px-2"
-                                  {...f}
-                                  value={(f.value as string | undefined) ?? ''}
-                                  onChange={(e) => f.onChange(e.target.value)}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      ),
-                      renderRate: () => (
-                        <FormField
-                          control={contractForm.control}
-                          name={`akordThresholds.${index}.rate`}
-                          render={({ field: f }) => (
-                            <FormItem className="min-w-0 space-y-0">
-                              <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.0001"
-                                  className="px-2"
-                                  {...f}
-                                  value={(f.value as string | undefined) ?? ''}
-                                  onChange={(e) => f.onChange(e.target.value)}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      ),
-                    }))}
+                    control={contractForm.control}
+                    name="akordThresholds"
+                    fields={akordFields}
+                    rateStep="0.0001"
                     onRemove={removeAkordThreshold}
                     onAdd={addAkordThreshold}
-                    canAddMore={akordFields.length < 12}
+                    canAddMore={akordFields.length < MAX_THRESHOLDS}
                     levelLabel={tOnboarding('thresholdLevel')}
                     minLabel={tOnboarding('thresholdMin')}
                     maxLabel={tOnboarding('thresholdMax')}

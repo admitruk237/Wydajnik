@@ -1,20 +1,42 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useForm, useFieldArray, type FieldValues } from 'react-hook-form';
+import { Form } from '@/shared/ui/form';
 import { ThresholdsFieldArray } from './ThresholdsFieldArray';
 
-describe('ThresholdsFieldArray', () => {
-  function renderComponent(overrides: Partial<Parameters<typeof ThresholdsFieldArray>[0]> = {}) {
-    const onAdd = vi.fn();
-    const onRemove = vi.fn();
-    render(
+interface TestFormValues extends FieldValues {
+  thresholds: { minValue: string; maxValue: string; rate: string }[];
+}
+
+interface HarnessProps {
+  thresholdCount?: number;
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+  canAddMore?: boolean;
+}
+
+function Harness({ thresholdCount = 1, onAdd, onRemove, canAddMore = true }: HarnessProps) {
+  const form = useForm<TestFormValues>({
+    defaultValues: {
+      thresholds: Array.from({ length: thresholdCount }, (_, i) => ({
+        minValue: String(i * 10),
+        maxValue: String(i * 10 + 10),
+        rate: String(i + 1),
+      })),
+    },
+  });
+  const { fields } = useFieldArray({ control: form.control, name: 'thresholds' });
+
+  return (
+    <Form {...form}>
       <ThresholdsFieldArray
-        rows={[
-          { id: '1', renderMin: () => <span>0</span>, renderMax: () => <span>10</span>, renderRate: () => <span>5</span> },
-        ]}
+        control={form.control}
+        name="thresholds"
+        fields={fields}
         onRemove={onRemove}
         onAdd={onAdd}
-        canAddMore
+        canAddMore={canAddMore}
         levelLabel="Level"
         minLabel="Min"
         maxLabel="Max"
@@ -22,9 +44,16 @@ describe('ThresholdsFieldArray', () => {
         addLabel="Add level"
         maxReachedLabel="Max reached"
         deleteLabel="Delete"
-        {...overrides}
-      />,
-    );
+      />
+    </Form>
+  );
+}
+
+describe('ThresholdsFieldArray', () => {
+  function renderComponent(overrides: Partial<HarnessProps> = {}) {
+    const onAdd = vi.fn();
+    const onRemove = vi.fn();
+    render(<Harness onAdd={onAdd} onRemove={onRemove} {...overrides} />);
     return { onAdd, onRemove };
   }
 
@@ -43,5 +72,13 @@ describe('ThresholdsFieldArray', () => {
   it('disables delete when only one row remains', () => {
     renderComponent();
     expect(screen.getByLabelText('Delete')).toBeDisabled();
+  });
+
+  it('enables delete and calls onRemove with the row index once more than one row remains', async () => {
+    const { onRemove } = renderComponent({ thresholdCount: 2 });
+    const deleteButtons = screen.getAllByLabelText('Delete');
+    expect(deleteButtons[0]).toBeEnabled();
+    await userEvent.click(deleteButtons[1]);
+    expect(onRemove).toHaveBeenCalledWith(1);
   });
 });

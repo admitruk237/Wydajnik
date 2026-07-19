@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
@@ -18,8 +18,7 @@ import { ThresholdWidget } from '@/widgets/threshold-widget';
 import { BufferWidget } from '@/widgets/buffer-widget';
 import { EntryForm, defaultDate } from '@/features/entry-form';
 import { SummaryEntryForm } from '@/features/summary-entry';
-import { useMeQuery } from '@/entities/user';
-import { useRouter } from '@/i18n/navigation';
+import { useAuthGuard } from '@/features/auth-login';
 import {
   useMonthQuery,
   currentMonthString,
@@ -37,32 +36,19 @@ const EarningsChart = dynamic(
 export default function DashboardPage() {
   const t = useTranslations('dashboard');
   const tLog = useTranslations('log');
-  const { data: user, isPending: authLoading } = useMeQuery();
-  const router = useRouter();
+  const { isReady } = useAuthGuard('onboarded');
 
   const [month, setMonth] = useState(() => currentMonthString(new Date()));
   const [entryDialogDate, setEntryDialogDate] = useState<string | null>(null);
   const [summaryDialogOpen, setSummaryDialogOpen] = useState(false);
 
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user) {
-      router.replace('/');
-      return;
-    }
-    if (!user.onboardingCompleted) {
-      router.replace('/onboarding');
-    }
-  }, [authLoading, user, router]);
-
-  const canLoadData = !authLoading && !!user?.onboardingCompleted;
-  const entriesQuery = useMonthQuery(month, { enabled: canLoadData });
-  const settingsQuery = useSettingsQuery({ enabled: canLoadData });
-  const loading = !canLoadData || entriesQuery.isPending || settingsQuery.isPending;
+  const entriesQuery = useMonthQuery(month, { enabled: isReady });
+  const settingsQuery = useSettingsQuery({ enabled: isReady });
+  const loading = !isReady || entriesQuery.isPending || settingsQuery.isPending;
   const data = entriesQuery.data ?? null;
   const settings = settingsQuery.data ?? null;
 
-  if (authLoading || !user || !user.onboardingCompleted) {
+  if (!isReady) {
     return null;
   }
 
@@ -153,7 +139,7 @@ export default function DashboardPage() {
           variant="outline"
           size="icon"
           className="h-9 w-9 sm:h-10 sm:w-10"
-          aria-label="Previous month"
+          aria-label={t('prevMonth')}
           onClick={() => setMonth((m) => shiftMonth(m, -1))}
         >
           <ChevronLeft className="h-4 w-4" />
@@ -163,7 +149,7 @@ export default function DashboardPage() {
           variant="outline"
           size="icon"
           className="h-9 w-9 sm:h-10 sm:w-10"
-          aria-label="Next month"
+          aria-label={t('nextMonth')}
           disabled={isCurrentMonth}
           onClick={() => setMonth((m) => shiftMonth(m, 1))}
         >

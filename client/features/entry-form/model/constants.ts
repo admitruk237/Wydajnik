@@ -9,6 +9,6 @@ export const DATE_PICKER_LOCALES: Record<AppLocale, Locale> = {
   ro,
 };
 
-// Above this many points in a single day, ask the user to confirm the value
-// before saving — a likely typo (e.g. an extra digit) rather than a real shift.
-export const IMPLAUSIBLE_DAILY_POINTS = 3500;
+// Format examples shown in the empty time inputs, not translatable copy.
+export const START_TIME_PLACEHOLDER = '17:00';
+export const END_TIME_PLACEHOLDER = '03:00';

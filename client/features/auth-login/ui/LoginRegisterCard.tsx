@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
@@ -24,7 +23,17 @@ import {
 import { getMe, meQueryKey, useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 import { OAuthButtons } from './OAuthButtons';
-import { useLoginMutation, useRegisterMutation, getPostAuthRedirect } from '../index';
+import { useLoginMutation } from '../model/useLoginMutation';
+import { useRegisterMutation } from '../model/useRegisterMutation';
+import { getPostAuthRedirect } from '../model/getPostAuthRedirect';
+import {
+  createLoginSchema,
+  createRegisterSchema,
+  type LoginFormInput,
+  type LoginFormOutput,
+  type RegisterFormInput,
+  type RegisterFormOutput,
+} from '../model/schema';
 
 interface Props {
   defaultTab: 'login' | 'register';
@@ -72,20 +81,16 @@ export function LoginRegisterCard({ defaultTab }: Props) {
   }, [loading, user, router]);
 
   // ── Login form ──────────────────────────────────────────────────────────────
-  const loginSchema = z.object({
-    email: z.string().email(tv('email')),
-    password: z.string().min(1, tv('required')),
-  });
-  type LoginValues = z.infer<typeof loginSchema>;
+  const loginSchema = useMemo(() => createLoginSchema(tv), [tv]);
 
-  const loginForm = useForm<LoginValues>({
+  const loginForm = useForm<LoginFormInput, unknown, LoginFormOutput>({
     mode: 'onBlur',
     reValidateMode: 'onBlur',
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
 
-  async function handleLogin(data: LoginValues) {
+  async function handleLogin(data: LoginFormOutput) {
     try {
       await loginMutation.mutateAsync({ email: data.email, password: data.password });
       const me = await queryClient.fetchQuery({ queryKey: meQueryKey, queryFn: getMe });
@@ -98,21 +103,16 @@ export function LoginRegisterCard({ defaultTab }: Props) {
   }
 
   // ── Register form ───────────────────────────────────────────────────────────
-  const registerSchema = z.object({
-    email: z.string().email(tv('email')),
-    password: z.string().min(8, tv('passwordMin')),
-    displayName: z.string().optional(),
-  });
-  type RegisterValues = z.infer<typeof registerSchema>;
+  const registerSchema = useMemo(() => createRegisterSchema(tv), [tv]);
 
-  const registerForm = useForm<RegisterValues>({
+  const registerForm = useForm<RegisterFormInput, unknown, RegisterFormOutput>({
     mode: 'onBlur',
     reValidateMode: 'onBlur',
     resolver: zodResolver(registerSchema),
     defaultValues: { email: '', password: '', displayName: '' },
   });
 
-  async function handleRegister(data: RegisterValues) {
+  async function handleRegister(data: RegisterFormOutput) {
     try {
       await registerMutation.mutateAsync({
         email: data.email,

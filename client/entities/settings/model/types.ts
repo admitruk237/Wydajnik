@@ -22,4 +22,4 @@ export interface UserSettings {
   thresholds: ThresholdDef[];
 }
 
-export interface UpdateSettingsDto extends Partial<UserSettings> {}
+export type UpdateSettingsDto = Partial<UserSettings>;

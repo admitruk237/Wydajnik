@@ -20,7 +20,9 @@
     "packages": "packages",
     "hours": "h",
     "minutes": "min",
-    "level": "Threshold"
+    "level": "Threshold",
+    "toggleTheme": "Toggle theme",
+    "language": "Language"
   },
   "nav": {
     "dashboard": "Entries",
@@ -183,7 +185,9 @@
     "chartEarnings": "Earnings (PLN)",
     "chartHours": "Hours",
     "editEntry": "Edit",
-    "noThreshold": "—"
+    "noThreshold": "—",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "log": {
     "title": "Daily entry",

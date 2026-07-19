@@ -30,11 +30,10 @@ export function SummaryEntryForm({ productivityMeasure, onSaved }: Props) {
   type FormInput = SummaryEntryFormInput;
   type FormOutput = SummaryEntryFormOutput;
 
-  const form = useForm<FormInput>({
+  const form = useForm<FormInput, unknown, FormOutput>({
     mode: 'onBlur',
     reValidateMode: 'onBlur',
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(schema) as any,
+    resolver: zodResolver(schema),
     defaultValues: {
       totalValue: '' as unknown as undefined,
       hoursWorked: '' as unknown as undefined,
@@ -47,8 +46,7 @@ export function SummaryEntryForm({ productivityMeasure, onSaved }: Props) {
   const totalValueLabel =
     productivityMeasure === 'packages' ? tLog('totalValuePackages') : tLog('totalValuePoints');
 
-  async function onValid(raw: FormInput) {
-    const data = raw as unknown as FormOutput;
+  async function onValid(data: FormOutput) {
     try {
       await createSummaryEntryMutation.mutateAsync({
         totalValue: data.totalValue,

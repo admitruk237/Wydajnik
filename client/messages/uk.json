@@ -20,7 +20,9 @@
     "packages": "пачок",
     "hours": "год",
     "minutes": "хв",
-    "level": "Поріг"
+    "level": "Поріг",
+    "toggleTheme": "Перемкнути тему",
+    "language": "Мова"
   },
   "nav": {
     "dashboard": "Записи",
@@ -183,7 +185,9 @@
     "chartEarnings": "Заробіток (PLN)",
     "chartHours": "Години",
     "editEntry": "Редагувати",
-    "noThreshold": "—"
+    "noThreshold": "—",
+    "prevMonth": "Попередній місяць",
+    "nextMonth": "Наступний місяць"
   },
   "log": {
     "title": "Денний запис",

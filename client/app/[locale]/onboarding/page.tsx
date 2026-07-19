@@ -1,26 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
 import { OnboardingWizard } from '@/features/onboarding';
-import { useMeQuery } from '@/entities/user';
-import { useRouter } from '@/i18n/navigation';
+import { useAuthGuard } from '@/features/auth-login';
 
 export default function OnboardingPage() {
-  const { data: user, isPending: loading } = useMeQuery();
-  const router = useRouter();
+  const { isReady } = useAuthGuard('notOnboarded');
 
-  useEffect(() => {
-    if (loading) return;
-    if (!user) {
-      router.replace('/');
-      return;
-    }
-    if (user.onboardingCompleted) {
-      router.replace('/dashboard');
-    }
-  }, [loading, user, router]);
-
-  if (loading || !user || user.onboardingCompleted) {
+  if (!isReady) {
     return null;
   }
 

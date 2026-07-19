@@ -1,4 +1,14 @@
-import type { ThresholdDef, PaymentType } from '@/entities/settings';
+// Local mirrors of settings' ThresholdDef/PaymentType shapes — entities must
+// not import from other entities (see .claude/rules/entities.md), so these
+// stay duplicated here rather than reaching into `@/entities/settings`.
+export type PaymentType = 'per_hour' | 'per_package';
+
+export interface ThresholdDef {
+  level: number;
+  minValue: number;
+  maxValue: number;
+  rate: number;
+}
 
 export interface DailyResult {
   productivity: number | null;

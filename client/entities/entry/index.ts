@@ -37,5 +37,6 @@ export {
   PRODUCTIVITY_LOW_MAX,
   PRODUCTIVITY_HIGH_MIN,
   SUSPICIOUS_DAILY_POINTS,
+  IMPLAUSIBLE_DAILY_POINTS,
 } from './model/productivity-level';
 export type { ProductivityLevel } from './model/productivity-level';

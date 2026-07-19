@@ -1,28 +1,14 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { ProfileForm } from '@/features/profile-form';
-import { useMeQuery } from '@/entities/user';
-import { useRouter } from '@/i18n/navigation';
+import { useAuthGuard } from '@/features/auth-login';
 
 export default function ProfilePage() {
   const t = useTranslations('profile');
-  const { data: user, isPending: authLoading } = useMeQuery();
-  const router = useRouter();
+  const { user, isReady } = useAuthGuard('onboarded');
 
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user) {
-      router.replace('/');
-      return;
-    }
-    if (!user.onboardingCompleted) {
-      router.replace('/onboarding');
-    }
-  }, [authLoading, user, router]);
-
-  if (authLoading || !user || !user.onboardingCompleted) {
+  if (!isReady || !user) {
     return null;
   }
 

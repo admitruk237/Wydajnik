@@ -20,7 +20,9 @@
     "packages": "colete",
     "hours": "ore",
     "minutes": "min",
-    "level": "Prag"
+    "level": "Prag",
+    "toggleTheme": "Comută tema",
+    "language": "Limbă"
   },
   "nav": {
     "dashboard": "Înregistrări",
@@ -183,7 +185,9 @@
     "chartEarnings": "Venit (PLN)",
     "chartHours": "Ore",
     "editEntry": "Editează",
-    "noThreshold": "—"
+    "noThreshold": "—",
+    "prevMonth": "Luna anterioară",
+    "nextMonth": "Luna următoare"
   },
   "log": {
     "title": "Înregistrare zilnică",

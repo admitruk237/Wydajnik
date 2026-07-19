@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Select,
   SelectContent,
@@ -10,8 +10,9 @@ import {
 } from '@/shared/ui/select';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import type { AppLocale } from '@/i18n/routing';
 
-const LOCALE_LABELS: Record<string, string> = {
+const LOCALE_LABELS: Record<AppLocale, string> = {
   uk: 'Українська',
   pl: 'Polski',
   en: 'English',
@@ -20,6 +21,7 @@ const LOCALE_LABELS: Record<string, string> = {
 
 export function LanguageSwitcher() {
   const locale = useLocale();
+  const tCommon = useTranslations('common');
   const router = useRouter();
   const pathname = usePathname();
 
@@ -30,7 +32,7 @@ export function LanguageSwitcher() {
         router.replace(pathname, { locale: next });
       }}
     >
-      <SelectTrigger className="w-[140px]" aria-label="Language">
+      <SelectTrigger className="w-[140px]" aria-label={tCommon('language')}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

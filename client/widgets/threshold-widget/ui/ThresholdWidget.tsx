@@ -21,6 +21,7 @@ import {
   formatCurrency,
   formatHours,
   formatNumber,
+  formatNumberWithUnit,
   splitHoursMinutes,
 } from '@/shared/lib/format';
 import {
@@ -137,27 +138,27 @@ export function ThresholdWidget({
           <StatItem
             icon={Coins}
             label={t('currentRate')}
-            value={`${formatNumber(currentThreshold.rate)} PLN`}
+            value={formatNumberWithUnit(currentThreshold.rate, settings.currency)}
           />
           {settings.employmentType === 'umowa_o_prace' && monthly.netTotal !== null && (
             <StatItem
               icon={Wallet}
               label={t('netSalaryLabel')}
-              value={`${formatNumber(monthly.netTotal)} PLN`}
+              value={formatNumberWithUnit(monthly.netTotal, settings.currency)}
             />
           )}
           {settings.nightBonusEnabled && (
             <StatItem
               icon={Moon}
               label={t('nightBonusRate')}
-              value={`${formatNumber(settings.nightBonusRate)} PLN`}
+              value={formatNumberWithUnit(settings.nightBonusRate, settings.currency)}
             />
           )}
           {settings.housingBonusEnabled && (
             <StatItem
               icon={Home}
               label={t('housingBonusAmount')}
-              value={`${formatNumber(settings.housingBonusAmount)} PLN`}
+              value={formatNumberWithUnit(settings.housingBonusAmount, settings.currency)}
             />
           )}
           <StatItem
@@ -217,7 +218,7 @@ export function ThresholdWidget({
               {t('pushToNextBonus', {
                 level: nextThreshold?.level ?? 0,
                 value: formatNumber(nextThreshold?.minValue ?? null),
-                amount: formatCurrency(push.thresholdBonus ?? 0),
+                amount: formatCurrency(push.thresholdBonus ?? 0, settings.currency),
               })}
             </p>
           </div>

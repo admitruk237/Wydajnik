@@ -49,16 +49,19 @@ export function EarningsChart({ days }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  const chartConfig: ChartConfig = {
-    earnings: {
-      label: t('chartEarnings'),
-      color: 'var(--chart-1)',
-    },
-    hours: {
-      label: t('chartHours'),
-      color: 'var(--chart-2)',
-    },
-  };
+  const chartConfig = useMemo<ChartConfig>(
+    () => ({
+      earnings: {
+        label: t('chartEarnings'),
+        color: 'var(--chart-1)',
+      },
+      hours: {
+        label: t('chartHours'),
+        color: 'var(--chart-2)',
+      },
+    }),
+    [t],
+  );
 
   const data = useMemo(
     () =>
