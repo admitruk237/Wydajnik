@@ -1,7 +1,10 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+// Always same-origin: next.config.mjs proxies /api/* to the real backend
+// server-side, so the browser only ever talks to this app's own domain —
+// auth cookies stay first-party instead of cross-site (Safari/iOS blocks
+// cross-site cookies outright, breaking login there otherwise).
+export const API_URL = '/api';
 
 export const apiClient = axios.create({
   baseURL: API_URL,
