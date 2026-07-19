@@ -12,6 +12,9 @@ const apiProxyTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:4000';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Docker runtime ships only .next/standalone (server.js + the traced
+  // subset of node_modules) instead of the full node_modules tree.
+  output: 'standalone',
   async rewrites() {
     return [
       {
