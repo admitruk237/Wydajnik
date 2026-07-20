@@ -12,7 +12,7 @@ export default function AuthCallbackPage() {
   const t = useTranslations('auth');
   const queryClient = useQueryClient();
   const router = useRouter();
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<boolean>(false);
 
   useEffect(() => {
     let cancelled = false;

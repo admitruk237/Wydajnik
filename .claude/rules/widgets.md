@@ -30,4 +30,4 @@ widgets/
 
 ## Current widgets
 
-`header`, `footer`, `month-table`, `threshold-widget`, `buffer-widget`, `earnings-chart`, `landing`.
+`header`, `footer`, `month-table`, `threshold-widget`, `buffer-widget`, `earnings-chart`, `landing`, `dashboard`.
