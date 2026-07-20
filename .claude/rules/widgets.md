@@ -19,7 +19,7 @@ widgets/
 ## Rules
 
 - Widgets compose features and entities into a cohesive UI block; they contain no standalone business logic
-- A widget is justified when the same composed block appears on more than one page, or is too large to live inside a page component directly
+- A widget is justified when the same composed block appears on more than one page, is too large to live inside a page component directly, **or the route needs client-side state/hooks/an auth guard** (`page.tsx` must stay a thin Server Component — see `.claude/rules/app.md`)
 - MUST NOT import from `app/`
 - Pass data down via props or read from entity stores — do not create new stores inside widgets
 - Export only the top-level component through the slice's `index.ts`
@@ -30,4 +30,4 @@ widgets/
 
 ## Current widgets
 
-`header`, `footer`, `month-table`, `threshold-widget`, `buffer-widget`, `earnings-chart`, `landing`, `dashboard`.
+`header`, `footer`, `month-table`, `threshold-widget`, `buffer-widget`, `earnings-chart`, `landing`, `dashboard`, `profile`, `onboarding`, `auth-callback`.

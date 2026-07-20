@@ -1,14 +1,5 @@
-'use client';
-
-import { OnboardingWizard } from '@/features/onboarding';
-import { useAuthGuard } from '@/features/auth-login';
+import { Onboarding } from '@/widgets/onboarding';
 
 export default function OnboardingPage() {
-  const { isReady } = useAuthGuard('notOnboarded');
-
-  if (!isReady) {
-    return null;
-  }
-
-  return <OnboardingWizard />;
+  return <Onboarding />;
 }
