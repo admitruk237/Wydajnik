@@ -235,7 +235,12 @@ export class EntriesService {
     });
 
     const earliestReal = rows.find((r) => r.startTime !== null)?.date;
-    const referenceDate = earliestReal ?? new Date().toISOString().slice(0, 10);
+    // With no real entries yet (fresh account), anchor two days back instead
+    // of one: the "Add entry" button's own date picker defaults to
+    // yesterday (see `defaultDate()` in entry-form), so anchoring the
+    // summary there too means the very next entry the user adds collides
+    // with this row's date and silently overwrites it via upsert.
+    const referenceDate = earliestReal ?? this.dayBefore(new Date().toISOString().slice(0, 10));
 
     let candidate = this.dayBefore(referenceDate);
     // Walk backward past any REAL (non-summary) entry already sitting on the

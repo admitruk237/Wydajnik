@@ -341,7 +341,7 @@ describe('EntriesService.createSummary', () => {
     expect(saved.find((e) => e.date === '2026-05-31')).toBeUndefined();
   });
 
-  it('falls back to yesterday when the user has no entries at all', async () => {
+  it('falls back to two days ago when the user has no entries at all, leaving yesterday free for the next real entry', async () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-06-20T12:00:00Z'));
 
@@ -359,7 +359,10 @@ describe('EntriesService.createSummary', () => {
     try {
       const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
       await svc.createSummary('u1', { totalValue: 300, hoursWorked: 15, nightHours: 2 });
-      expect(saved[0].date).toBe('2026-06-19');
+      // Not 2026-06-19 (yesterday) — that's the date `defaultDate()` would
+      // suggest for the user's very next "Add entry" click, and colliding
+      // there means that entry's upsert would silently overwrite this row.
+      expect(saved[0].date).toBe('2026-06-18');
     } finally {
       jest.useRealTimers();
     }

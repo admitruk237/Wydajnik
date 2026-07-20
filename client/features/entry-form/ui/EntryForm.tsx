@@ -126,13 +126,25 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
       ? t('totalValuePackages')
       : t('totalValuePoints');
 
-  function handleCounterValueChange(raw: string) {
-    setCounterValue(raw);
-    const parsed = Number(raw);
-    if (raw === '' || Number.isNaN(parsed)) return;
-    const priorDaysTotal = sumPriorDaysTotal(monthQuery.data?.days ?? [], date);
+  // Recomputes whenever the raw counter value, the date, or the month's
+  // loaded days change — not just on keystroke. EntryDialog remounts
+  // EntryForm fresh on every open, so `monthQuery.data` is frequently still
+  // loading when the user starts typing; a one-shot calculation in the
+  // onChange handler would silently use an empty prior-days total (0) and
+  // save the raw scanner reading instead of the diff.
+  useEffect(() => {
+    if (!monthQuery.data) return;
+    if (counterValue === '') return;
+    const parsed = Number(counterValue);
+    if (Number.isNaN(parsed)) return;
+    const priorDaysTotal = sumPriorDaysTotal(monthQuery.data.days, date);
     const diff = computeCounterDiff(parsed, priorDaysTotal);
     form.setValue('totalValue', String(diff));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [counterValue, date, monthQuery.data]);
+
+  function handleCounterValueChange(raw: string) {
+    setCounterValue(raw);
   }
 
   const upsertEntryMutation = useUpsertEntryMutation();
