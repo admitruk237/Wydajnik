@@ -3,13 +3,13 @@ import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { getMe, meQueryKey, useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 import { useLoginMutation } from './useLoginMutation';
 import { useRegisterMutation } from './useRegisterMutation';
 import { getPostAuthRedirect } from './getPostAuthRedirect';
+import { debugDetail, isNetworkError } from './authRequestError';
 import {
   createLoginSchema,
   createRegisterSchema,
@@ -18,30 +18,6 @@ import {
   type RegisterFormInput,
   type RegisterFormOutput,
 } from './schema';
-
-// TEMPORARY diagnostic detail — no devtools access on the reporting device
-// (iOS Safari), so surface the real failure as the toast's description
-// instead of guessing. Remove once the iOS auth issue is confirmed fixed.
-function debugDetail(err: unknown): string {
-  if (isAxiosError(err)) {
-    if (err.response) {
-      return `HTTP ${err.response.status}: ${JSON.stringify(err.response.data)}`;
-    }
-    if (err.request) {
-      return `no response (network/CORS): ${err.message}`;
-    }
-    return `request setup error: ${err.message}`;
-  }
-  return err instanceof Error ? err.message : String(err);
-}
-
-// A request that never got a response at all (offline, CORS block, DNS
-// failure, timeout) is a distinct, more actionable case for the user than a
-// server-returned error (wrong password, duplicate email) — worth its own
-// message instead of collapsing both into one generic "couldn't log in".
-function isNetworkError(err: unknown): boolean {
-  return isAxiosError(err) && !err.response;
-}
 
 interface UseAuthTabsResult {
   tab: 'login' | 'register';
