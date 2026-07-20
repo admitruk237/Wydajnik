@@ -1,5 +1,5 @@
 export { AuthModalButton } from './ui/AuthModalButton';
-export { LoginRegisterCard } from './ui/LoginRegisterCard';
+export { AuthDialog } from './ui/AuthDialog';
 export { useLoginMutation } from './model/useLoginMutation';
 export { useRegisterMutation } from './model/useRegisterMutation';
 export { getPostAuthRedirect } from './model/getPostAuthRedirect';

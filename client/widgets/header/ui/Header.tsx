@@ -6,23 +6,15 @@ import { Menu } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Button } from '@/shared/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/shared/ui/dialog';
 import { ThemeToggle } from '@/features/theme-switch';
 import { LanguageSwitcher } from '@/features/language-switch';
-import { AuthModalButton, LoginRegisterCard } from '@/features/auth-login';
+import { AuthDialog, AuthModalButton } from '@/features/auth-login';
 import { useMeQuery, useLogoutMutation } from '@/entities/user';
 import { cn } from '@/shared/lib/cn';
 
 export function Header() {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
-  const tLanding = useTranslations('landing');
   const { data: user } = useMeQuery();
   const logoutMutation = useLogoutMutation();
   const pathname = usePathname();
@@ -164,18 +156,11 @@ export function Header() {
       </div>
 
       {!user && (
-        <Dialog
+        <AuthDialog
           open={mobileAuthTab !== null}
+          defaultTab={mobileAuthTab ?? 'login'}
           onOpenChange={(open) => !open && setMobileAuthTab(null)}
-        >
-          <DialogContent className="max-w-md">
-            <DialogHeader className="sr-only">
-              <DialogTitle>{tLanding('title')}</DialogTitle>
-              <DialogDescription>{tLanding('subtitle')}</DialogDescription>
-            </DialogHeader>
-            <LoginRegisterCard defaultTab={mobileAuthTab ?? 'login'} />
-          </DialogContent>
-        </Dialog>
+        />
       )}
     </header>
   );
