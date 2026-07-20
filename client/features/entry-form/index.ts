@@ -1,1 +1,2 @@
-export { EntryForm, defaultDate } from './ui/EntryForm';
+export { EntryForm } from './ui/EntryForm';
+export { defaultDate } from './model/defaultDate';

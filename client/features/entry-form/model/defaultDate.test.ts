@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { defaultDate } from './EntryForm';
+import { defaultDate } from './defaultDate';
 
 describe('defaultDate', () => {
   afterEach(() => {

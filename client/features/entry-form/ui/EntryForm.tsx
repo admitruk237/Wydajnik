@@ -31,7 +31,6 @@ import { dateStrToTs, formatFullDate, formatNumber } from '@/shared/lib/format';
 import {
   useMonthQuery,
   useUpsertEntryMutation,
-  currentMonthString,
   IMPLAUSIBLE_DAILY_POINTS,
 } from '@/entities/entry';
 import type { ProductivityMeasure } from '@/entities/settings';
@@ -43,17 +42,12 @@ import {
   END_TIME_PLACEHOLDER,
 } from '../model/constants';
 import { sumPriorDaysTotal, computeCounterDiff } from '../model/counterDiff';
+import { formatTimeInput } from '../model/formatTimeInput';
 
 interface Props {
   initialDate: string;
   productivityMeasure: ProductivityMeasure;
   onSaved: () => void;
-}
-
-function formatTimeInput(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 4);
-  if (digits.length <= 2) return digits;
-  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
 }
 
 function isFutureDate(day: Date): boolean {
@@ -331,10 +325,4 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
       </Dialog>
     </Form>
   );
-}
-
-export function defaultDate(): string {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  return `${currentMonthString(yesterday)}-${String(yesterday.getDate()).padStart(2, '0')}`;
 }
