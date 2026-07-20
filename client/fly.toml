@@ -7,6 +7,11 @@ app = 'client-dawn-tree-4641'
 primary_region = 'fra'
 
 [build]
+  # Baked into the Next build (see next.config.mjs rewrites) — with this here
+  # a plain `fly deploy` works; no --build-arg needed.
+  [build.args]
+    API_PROXY_TARGET = 'https://server-cool-valley-6474.fly.dev'
+
 [http_service]
   internal_port = 3000
   force_https = true
