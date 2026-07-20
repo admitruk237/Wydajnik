@@ -1,20 +1,8 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { CalendarIcon } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
+import { useTranslations } from 'next-intl';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import { Calendar } from '@/shared/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/shared/ui/dialog';
 import {
   Form,
   FormControl,
@@ -23,16 +11,13 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form';
-import { dateStrToTs, formatFullDate, formatNumber } from '@/shared/lib/format';
+import { Button } from '@/shared/ui/button';
 import type { ProductivityMeasure } from '@/entities/settings';
-import type { AppLocale } from '@/i18n/routing';
-import {
-  DATE_PICKER_LOCALES,
-  START_TIME_PLACEHOLDER,
-  END_TIME_PLACEHOLDER,
-} from '../model/constants';
+import { START_TIME_PLACEHOLDER, END_TIME_PLACEHOLDER } from '../model/constants';
 import { formatTimeInput } from '../model/formatTimeInput';
 import { useEntryForm } from '../model/useEntryForm';
+import { EntryDateField } from './EntryDateField';
+import { SuspiciousValueDialog } from './SuspiciousValueDialog';
 
 interface Props {
   initialDate: string;
@@ -40,16 +25,8 @@ interface Props {
   onSaved: () => void;
 }
 
-function isFutureDate(day: Date): boolean {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return day.getTime() > today.getTime();
-}
-
 export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) {
   const t = useTranslations('log');
-  const tCommon = useTranslations('common');
-  const locale = useLocale();
 
   const {
     date,
@@ -74,31 +51,13 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   return (
     <Form {...form}>
       <form className="flex flex-col gap-3 sm:gap-4" onSubmit={form.handleSubmit(onValid)}>
-        <div className="space-y-1">
-          <Label htmlFor="date">{t('date')}</Label>
-          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                id="date"
-                type="button"
-                variant="outline"
-                className="w-full justify-start text-left font-normal"
-              >
-                <CalendarIcon className="h-4 w-4" />
-                {formatFullDate(date, locale)}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                selected={new Date(dateStrToTs(date))}
-                onSelect={handleDateSelect}
-                locale={DATE_PICKER_LOCALES[locale as AppLocale]}
-                disabled={isFutureDate}
-                onDisabledSelect={handleFutureDateClick}
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
+        <EntryDateField
+          date={date}
+          open={calendarOpen}
+          onOpenChange={setCalendarOpen}
+          onDateSelect={handleDateSelect}
+          onDisabledSelect={handleFutureDateClick}
+        />
 
         {productivityMeasure === 'points' && (
           <div className="space-y-1">
@@ -188,28 +147,11 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
         </Button>
       </form>
 
-      <Dialog
-        open={pendingConfirmValue !== null}
-        onOpenChange={(open) => !open && handleCancelSuspiciousValue()}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('suspiciousPointsConfirmTitle')}</DialogTitle>
-            <DialogDescription>
-              {pendingConfirmValue &&
-                t('suspiciousPointsConfirmDescription', {
-                  value: formatNumber(pendingConfirmValue.totalValue),
-                })}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={handleCancelSuspiciousValue}>
-              {tCommon('no')}
-            </Button>
-            <Button onClick={handleConfirmSuspiciousValue}>{tCommon('yes')}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SuspiciousValueDialog
+        value={pendingConfirmValue}
+        onCancel={handleCancelSuspiciousValue}
+        onConfirm={handleConfirmSuspiciousValue}
+      />
     </Form>
   );
 }
