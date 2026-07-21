@@ -23,7 +23,5 @@ export function createEntryFormSchema(tv: Translator) {
 }
 
 export type EntryFormSchema = ReturnType<typeof createEntryFormSchema>;
-// Use the INPUT type (strings for number fields) so RHF fields hold raw input values
 export type EntryFormInput = z.input<EntryFormSchema>;
-// The OUTPUT type (numbers) is what the submit handler receives after zod parsing
 export type EntryFormOutput = z.output<EntryFormSchema>;
