@@ -135,15 +135,29 @@ describe('useProfileForm', () => {
       await result.current.onValid({
         productivityMeasure: 'points',
         paymentType: 'per_hour',
-        nightBonusEnabled: false,
-        nightBonusRate: undefined,
+        nightBonusEnabled: true,
+        nightBonusRate: 5,
         housingBonusEnabled: false,
-        housingBonusAmount: undefined,
-        thresholds: [{ minValue: 0, maxValue: 145.99, rate: 28 }],
+        housingBonusAmount: 10,
+        thresholds: [
+          { minValue: 0, maxValue: 145.99, rate: 28 },
+          { minValue: 146, maxValue: 200, rate: 30 },
+        ],
       });
     });
 
-    expect(mutateAsync).toHaveBeenCalled();
+    expect(mutateAsync).toHaveBeenCalledWith({
+      productivityMeasure: 'points',
+      paymentType: 'per_hour',
+      nightBonusEnabled: true,
+      nightBonusRate: 5,
+      housingBonusEnabled: false,
+      housingBonusAmount: 0,
+      thresholds: [
+        { level: 1, minValue: 0, maxValue: 145.99, rate: 28 },
+        { level: 2, minValue: 146, maxValue: 200, rate: 30 },
+      ],
+    });
     expect(toast.success).toHaveBeenCalledWith('saveSuccess');
   });
 
@@ -160,11 +174,23 @@ describe('useProfileForm', () => {
         minimumWage: 4666,
         isUnder26: false,
         ppkEnabled: false,
-        akordThresholds: [{ minValue: 0, maxValue: 99.99, rate: 0 }],
+        akordThresholds: [
+          { minValue: 0, maxValue: 99.99, rate: 0 },
+          { minValue: 100, maxValue: 150, rate: 5 },
+        ],
       });
     });
 
-    expect(mutateAsync).toHaveBeenCalled();
+    expect(mutateAsync).toHaveBeenCalledWith({
+      monthlySalary: 5000,
+      minimumWage: 4666,
+      isUnder26: false,
+      ppkEnabled: false,
+      akordThresholds: [
+        { level: 1, minValue: 0, maxValue: 99.99, rate: 0 },
+        { level: 2, minValue: 100, maxValue: 150, rate: 5 },
+      ],
+    });
     expect(toast.success).toHaveBeenCalledWith('saveSuccess');
   });
 });
