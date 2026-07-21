@@ -1,4 +1,5 @@
 import { apiClient } from '@/shared/api/client';
+import { AUTH_ROUTES } from '@/shared/config/apiRoutes';
 
 export interface RegisterPayload {
   email: string;
@@ -12,9 +13,9 @@ export interface LoginPayload {
 }
 
 export async function register(payload: RegisterPayload): Promise<void> {
-  await apiClient.post('/auth/register', payload);
+  await apiClient.post(AUTH_ROUTES.REGISTER, payload);
 }
 
 export async function login(payload: LoginPayload): Promise<void> {
-  await apiClient.post('/auth/login', payload);
+  await apiClient.post(AUTH_ROUTES.LOGIN, payload);
 }

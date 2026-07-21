@@ -1,4 +1,5 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { AUTH_ROUTES } from '@/shared/config/apiRoutes';
 
 // Always same-origin: next.config.mjs proxies /api/* to the real backend
 // server-side, so the browser only ever talks to this app's own domain —
@@ -20,7 +21,7 @@ let refreshPromise: Promise<boolean> | null = null;
 async function refreshAccessToken(): Promise<boolean> {
   try {
     await axios.post(
-      `${API_URL}/auth/refresh`,
+      `${API_URL}${AUTH_ROUTES.REFRESH}`,
       {},
       { withCredentials: true },
     );
@@ -39,9 +40,9 @@ apiClient.interceptors.response.use(
       error.response?.status === 401 &&
       original &&
       !original._retry &&
-      !original.url?.includes('/auth/refresh') &&
-      !original.url?.includes('/auth/login') &&
-      !original.url?.includes('/auth/register')
+      !original.url?.includes(AUTH_ROUTES.REFRESH) &&
+      !original.url?.includes(AUTH_ROUTES.LOGIN) &&
+      !original.url?.includes(AUTH_ROUTES.REGISTER)
     ) {
       original._retry = true;
 

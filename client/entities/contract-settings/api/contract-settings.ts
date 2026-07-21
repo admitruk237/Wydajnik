@@ -1,4 +1,5 @@
 import { apiClient } from '@/shared/api/client';
+import { CONTRACT_SETTINGS_ROUTES } from '../model/constants';
 import type {
   ContractSettings,
   CreateCustomBonusDto,
@@ -7,7 +8,7 @@ import type {
 } from '../model/types';
 
 export async function getContractSettings(): Promise<ContractSettings> {
-  const { data } = await apiClient.get<ContractSettings>('/contract-settings');
+  const { data } = await apiClient.get<ContractSettings>(CONTRACT_SETTINGS_ROUTES.ROOT);
   return data;
 }
 
@@ -15,7 +16,7 @@ export async function updateContractSettings(
   dto: UpdateContractSettingsDto,
 ): Promise<ContractSettings> {
   const { data } = await apiClient.put<ContractSettings>(
-    '/contract-settings',
+    CONTRACT_SETTINGS_ROUTES.ROOT,
     dto,
   );
   return data;
@@ -25,12 +26,12 @@ export async function createCustomBonus(
   dto: CreateCustomBonusDto,
 ): Promise<CustomBonus> {
   const { data } = await apiClient.post<CustomBonus>(
-    '/contract-settings/bonuses',
+    CONTRACT_SETTINGS_ROUTES.BONUSES,
     dto,
   );
   return data;
 }
 
 export async function deleteCustomBonus(id: string): Promise<void> {
-  await apiClient.delete(`/contract-settings/bonuses/${id}`);
+  await apiClient.delete(CONTRACT_SETTINGS_ROUTES.BONUS_BY_ID(id));
 }
