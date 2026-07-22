@@ -8,6 +8,7 @@ import * as userApi from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 import { useLoginMutation } from './useLoginMutation';
 import { useRegisterMutation } from './useRegisterMutation';
+import { useForgotPasswordMutation } from './useForgotPasswordMutation';
 
 vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
@@ -38,6 +39,10 @@ vi.mock('./useRegisterMutation', () => ({
   useRegisterMutation: vi.fn(),
 }));
 
+vi.mock('./useForgotPasswordMutation', () => ({
+  useForgotPasswordMutation: vi.fn(),
+}));
+
 function wrapper({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient();
   return createElement(QueryClientProvider, { client: queryClient }, children);
@@ -62,6 +67,7 @@ describe('useAuthTabs', () => {
     vi.mocked(useRouter).mockReturnValue({ replace } as any);
     vi.mocked(userApi.useMeQuery).mockReturnValue({ data: undefined, isPending: false } as any);
     vi.mocked(useRegisterMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
+    vi.mocked(useForgotPasswordMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
     vi.mocked(useLoginMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
   });
 
@@ -196,5 +202,35 @@ describe('useAuthTabs', () => {
     renderHook(() => useAuthTabs('login'), { wrapper });
 
     expect(replace).toHaveBeenCalledWith('/dashboard');
+  });
+
+  it('requests a reset link, shows a success toast, and returns to the login tab', async () => {
+    const mutateAsync = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useForgotPasswordMutation).mockReturnValue({ mutateAsync } as any);
+
+    const { result } = renderHook(() => useAuthTabs('login'), { wrapper });
+    act(() => {
+      result.current.setTab('forgot-password');
+    });
+    await act(async () => {
+      await result.current.handleForgotPassword({ email: 'a@b.com' });
+    });
+
+    expect(mutateAsync).toHaveBeenCalledWith({ email: 'a@b.com' });
+    expect(toast.success).toHaveBeenCalledWith('forgotPasswordSuccess');
+    expect(result.current.tab).toBe('login');
+  });
+
+  it('shows the same success toast even if the request fails (anti-enumeration)', async () => {
+    const mutateAsync = vi.fn().mockRejectedValue(networkError);
+    vi.mocked(useForgotPasswordMutation).mockReturnValue({ mutateAsync } as any);
+
+    const { result } = renderHook(() => useAuthTabs('login'), { wrapper });
+    await act(async () => {
+      await result.current.handleForgotPassword({ email: 'a@b.com' });
+    });
+
+    expect(toast.success).toHaveBeenCalledWith('forgotPasswordSuccess');
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });

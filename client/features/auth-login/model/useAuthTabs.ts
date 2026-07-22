@@ -8,24 +8,32 @@ import { getMe, meQueryKey, useMeQuery } from '@/entities/user';
 import { useRouter } from '@/i18n/navigation';
 import { useLoginMutation } from './useLoginMutation';
 import { useRegisterMutation } from './useRegisterMutation';
+import { useForgotPasswordMutation } from './useForgotPasswordMutation';
 import { getPostAuthRedirect } from './getPostAuthRedirect';
 import { debugDetail, isNetworkError } from './authRequestError';
 import {
   createLoginSchema,
   createRegisterSchema,
+  createForgotPasswordSchema,
   type LoginFormInput,
   type LoginFormOutput,
   type RegisterFormInput,
   type RegisterFormOutput,
+  type ForgotPasswordFormInput,
+  type ForgotPasswordFormOutput,
 } from './schema';
 
+export type AuthTab = 'login' | 'register' | 'forgot-password';
+
 interface UseAuthTabsResult {
-  tab: 'login' | 'register';
-  setTab: (tab: 'login' | 'register') => void;
+  tab: AuthTab;
+  setTab: (tab: AuthTab) => void;
   loginForm: UseFormReturn<LoginFormInput, unknown, LoginFormOutput>;
   handleLogin: (data: LoginFormOutput) => Promise<void>;
   registerForm: UseFormReturn<RegisterFormInput, unknown, RegisterFormOutput>;
   handleRegister: (data: RegisterFormOutput) => Promise<void>;
+  forgotPasswordForm: UseFormReturn<ForgotPasswordFormInput, unknown, ForgotPasswordFormOutput>;
+  handleForgotPassword: (data: ForgotPasswordFormOutput) => Promise<void>;
 }
 
 export function useAuthTabs(defaultTab: 'login' | 'register'): UseAuthTabsResult {
@@ -36,8 +44,9 @@ export function useAuthTabs(defaultTab: 'login' | 'register'): UseAuthTabsResult
   const queryClient = useQueryClient();
   const loginMutation = useLoginMutation();
   const registerMutation = useRegisterMutation();
+  const forgotPasswordMutation = useForgotPasswordMutation();
 
-  const [tab, setTab] = useState<'login' | 'register'>(defaultTab);
+  const [tab, setTab] = useState<AuthTab>(defaultTab);
 
   useEffect(() => {
     if (!loading && user) {
@@ -95,5 +104,35 @@ export function useAuthTabs(defaultTab: 'login' | 'register'): UseAuthTabsResult
     [registerMutation, queryClient, router, t],
   );
 
-  return { tab, setTab, loginForm, handleLogin, registerForm, handleRegister };
+  const forgotPasswordSchema = useMemo(() => createForgotPasswordSchema(tv), [tv]);
+  const forgotPasswordForm = useForm<ForgotPasswordFormInput, unknown, ForgotPasswordFormOutput>({
+    mode: 'onBlur',
+    reValidateMode: 'onBlur',
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: { email: '' },
+  });
+
+  const handleForgotPassword = useCallback(
+    async (data: ForgotPasswordFormOutput) => {
+      // The server always resolves 200 (anti-enumeration), so the only way
+      // this mutation rejects is a network-level failure. The success toast
+      // fires either way — the user isn't told whether their email exists.
+      await forgotPasswordMutation.mutateAsync({ email: data.email }).catch(() => undefined);
+      toast.success(t('forgotPasswordSuccess'));
+      forgotPasswordForm.reset();
+      setTab('login');
+    },
+    [forgotPasswordMutation, forgotPasswordForm, t],
+  );
+
+  return {
+    tab,
+    setTab,
+    loginForm,
+    handleLogin,
+    registerForm,
+    handleRegister,
+    forgotPasswordForm,
+    handleForgotPassword,
+  };
 }
