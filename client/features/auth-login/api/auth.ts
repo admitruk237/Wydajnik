@@ -19,3 +19,21 @@ export async function register(payload: RegisterPayload): Promise<void> {
 export async function login(payload: LoginPayload): Promise<void> {
   await apiClient.post(AUTH_ROUTES.LOGIN, payload);
 }
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  uid: string;
+  token: string;
+  newPassword: string;
+}
+
+export async function forgotPassword(payload: ForgotPasswordPayload): Promise<void> {
+  await apiClient.post(AUTH_ROUTES.FORGOT_PASSWORD, payload);
+}
+
+export async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
+  await apiClient.post(AUTH_ROUTES.RESET_PASSWORD, payload);
+}
