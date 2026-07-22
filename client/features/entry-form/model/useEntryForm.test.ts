@@ -128,6 +128,25 @@ describe('useEntryForm', () => {
     expect(result.current.form.getValues('totalValue')).toBe('1500');
   });
 
+  it('rejects a counter reading at or below the prior days total instead of overwriting totalValue', () => {
+    const priorDay = makeDay({ date: '2026-07-14', totalValue: 13000 });
+    vi.mocked(entryApi.useMonthQuery).mockReturnValue({
+      data: makeMonthResponse([priorDay]),
+    } as any);
+    vi.mocked(entryApi.useUpsertEntryMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
+
+    const { result } = renderHook(() => useEntryForm('2026-07-15', onSaved), { wrapper });
+
+    act(() => {
+      result.current.handleCounterValueChange('13000');
+    });
+
+    expect(result.current.form.getValues('totalValue')).toBe('');
+    expect(result.current.form.getFieldState('totalValue').error?.message).toBe(
+      'counterValueTooLow',
+    );
+  });
+
   it('saves directly when the value is not implausible', async () => {
     const mutateAsync = vi.fn().mockResolvedValue(undefined);
     vi.mocked(entryApi.useMonthQuery).mockReturnValue({ data: makeMonthResponse([]) } as any);
