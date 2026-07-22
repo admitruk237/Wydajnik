@@ -187,6 +187,36 @@ describe('useAuthTabs', () => {
     );
   });
 
+  it('fetches fresh user data on login even when the cache holds a stale null from a prior logout', async () => {
+    const mutateAsync = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useLoginMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(userApi.getMe).mockResolvedValue({
+      id: 'u1',
+      email: 'a@b.com',
+      displayName: 'A',
+      provider: 'local',
+      onboardingCompleted: true,
+    });
+
+    // Mirrors production's Providers config (staleTime: Infinity) and the
+    // state useLogoutMutation leaves behind (setQueryData(meQueryKey, null)).
+    const staleQueryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity } },
+    });
+    staleQueryClient.setQueryData(userApi.meQueryKey, null);
+    function staleWrapper({ children }: { children: ReactNode }) {
+      return createElement(QueryClientProvider, { client: staleQueryClient }, children);
+    }
+
+    const { result } = renderHook(() => useAuthTabs('login'), { wrapper: staleWrapper });
+    await act(async () => {
+      await result.current.handleLogin({ email: 'a@b.com', password: 'secret1' });
+    });
+
+    expect(userApi.getMe).toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledWith('/dashboard');
+  });
+
   it('redirects immediately if the user is already authenticated', () => {
     vi.mocked(userApi.useMeQuery).mockReturnValue({
       data: {
