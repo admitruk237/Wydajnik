@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sumPriorDaysTotal, computeCounterDiff } from './counterDiff';
+import { sumPriorDaysTotal, computeCounterDiff, isCounterValueValid } from './counterDiff';
 import type { DailyEntryRow } from '@/entities/entry';
 
 function makeDay(date: string, totalValue: number): DailyEntryRow {
@@ -58,15 +58,21 @@ describe('computeCounterDiff', () => {
     expect(computeCounterDiff(48350, 48200)).toBe(150);
   });
 
-  it('returns the counter value as-is when it equals the prior total', () => {
-    expect(computeCounterDiff(48200, 48200)).toBe(48200);
-  });
-
-  it('returns the counter value as-is when it is less than the prior total (reset)', () => {
-    expect(computeCounterDiff(120, 48200)).toBe(120);
-  });
-
   it('returns the full counter value when there is no prior total', () => {
     expect(computeCounterDiff(150, 0)).toBe(150);
+  });
+});
+
+describe('isCounterValueValid', () => {
+  it('returns true when the counter is greater than the prior total', () => {
+    expect(isCounterValueValid(48350, 48200)).toBe(true);
+  });
+
+  it('returns false when the counter equals the prior total', () => {
+    expect(isCounterValueValid(48200, 48200)).toBe(false);
+  });
+
+  it('returns false when the counter is less than the prior total', () => {
+    expect(isCounterValueValid(120, 48200)).toBe(false);
   });
 });

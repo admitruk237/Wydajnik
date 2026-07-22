@@ -30,4 +30,4 @@ widgets/
 
 ## Current widgets
 
-`header`, `footer`, `month-table`, `threshold-widget`, `buffer-widget`, `earnings-chart`, `landing`, `dashboard`, `profile`, `onboarding`, `auth-callback`.
+`header`, `footer`, `month-table`, `threshold-widget`, `buffer-widget`, `earnings-chart`, `landing`, `dashboard`, `profile`, `onboarding`, `auth-callback`, `contact`, `reset-password`.

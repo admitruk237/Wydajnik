@@ -9,7 +9,7 @@ import {
   IMPLAUSIBLE_DAILY_POINTS,
 } from '@/entities/entry';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from './schema';
-import { sumPriorDaysTotal, computeCounterDiff } from './counterDiff';
+import { sumPriorDaysTotal, computeCounterDiff, isCounterValueValid } from './counterDiff';
 
 interface UseEntryFormResult {
   date: string;
@@ -88,12 +88,20 @@ export function useEntryForm(initialDate: string, onSaved: () => void): UseEntry
   // save the raw scanner reading instead of the diff.
   useEffect(() => {
     if (!monthQuery.data) return;
-    if (counterValue === '') return;
+    if (counterValue === '') {
+      form.clearErrors('totalValue');
+      return;
+    }
     const parsed = Number(counterValue);
     if (Number.isNaN(parsed)) return;
     const priorDaysTotal = sumPriorDaysTotal(monthQuery.data.days, date);
-    const diff = computeCounterDiff(parsed, priorDaysTotal);
-    form.setValue('totalValue', String(diff));
+    if (!isCounterValueValid(parsed, priorDaysTotal)) {
+      form.setValue('totalValue', '' as unknown as undefined);
+      form.setError('totalValue', { type: 'manual', message: t('counterValueTooLow') });
+      return;
+    }
+    form.clearErrors('totalValue');
+    form.setValue('totalValue', String(computeCounterDiff(parsed, priorDaysTotal)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [counterValue, date, monthQuery.data]);
 

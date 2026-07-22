@@ -18,9 +18,13 @@ export function useAuthCallback(): UseAuthCallbackResult {
 
     (async () => {
       try {
+        // staleTime: 0 overrides the app-wide staleTime: Infinity default —
+        // useLogoutMutation caches `null` here on logout, which would
+        // otherwise be served as "fresh" forever and crash the redirect below.
         const me = await queryClient.fetchQuery({
           queryKey: meQueryKey,
           queryFn: getMe,
+          staleTime: 0,
         });
         if (cancelled) return;
         router.replace(getPostAuthRedirect(me));

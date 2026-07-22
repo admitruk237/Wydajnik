@@ -8,7 +8,10 @@ export function sumPriorDaysTotal(days: DailyEntryRow[], date: string): number {
 }
 
 
+export function isCounterValueValid(counterValue: number, priorDaysTotal: number): boolean {
+  return counterValue > priorDaysTotal;
+}
+
 export function computeCounterDiff(counterValue: number, priorDaysTotal: number): number {
-  if (counterValue <= priorDaysTotal) return counterValue;
   return counterValue - priorDaysTotal;
 }

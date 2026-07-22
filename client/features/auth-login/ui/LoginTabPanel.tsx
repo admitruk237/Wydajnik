@@ -20,9 +20,10 @@ import type { LoginFormInput, LoginFormOutput } from '../model/schema';
 interface Props {
   form: UseFormReturn<LoginFormInput, unknown, LoginFormOutput>;
   onSubmit: (data: LoginFormOutput) => void;
+  onForgotPasswordClick: () => void;
 }
 
-export function LoginTabPanel({ form, onSubmit }: Props) {
+export function LoginTabPanel({ form, onSubmit, onForgotPasswordClick }: Props) {
   const t = useTranslations('landing');
 
   return (
@@ -47,7 +48,16 @@ export function LoginTabPanel({ form, onSubmit }: Props) {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('password')}</FormLabel>
+                <div className="flex items-center justify-between">
+                  <FormLabel>{t('password')}</FormLabel>
+                  <button
+                    type="button"
+                    onClick={onForgotPasswordClick}
+                    className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+                  >
+                    {t('forgotPasswordLink')}
+                  </button>
+                </div>
                 <FormControl>
                   <PasswordInput {...field} />
                 </FormControl>

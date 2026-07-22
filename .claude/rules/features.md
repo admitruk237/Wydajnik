@@ -32,4 +32,4 @@ features/
 
 ## Current features
 
-`auth-login`, `onboarding`, `entry-form`, `profile-form`, `delete-account`, `theme-switch`, `language-switch`.
+`auth-login`, `onboarding`, `entry-form`, `profile-form`, `delete-account`, `theme-switch`, `language-switch`, `contact-form`.

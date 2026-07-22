@@ -1,21 +1,32 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
 import { UsersService } from '../users/users.service';
 import { AuthProvider, User } from '../users/entities/user.entity';
+import { MailerService } from '../common/mailer/mailer.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { jwtConfig, type JwtConfig } from '../common/config/jwt.config';
+import {
+  buildResetPasswordEmailHtml,
+  buildResetPasswordEmailText,
+} from './reset-password-mail.template';
 
 export interface TokenPair {
   accessToken: string;
   refreshToken: string;
 }
+
+const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
@@ -24,7 +35,8 @@ export class AuthService {
   constructor(
     private readonly users: UsersService,
     private readonly jwt: JwtService,
-    config: ConfigService,
+    private readonly mailer: MailerService,
+    private readonly config: ConfigService,
   ) {
     // Resolved eagerly so a missing JWT secret fails app startup instead of
     // the first login/register request.
@@ -109,5 +121,47 @@ export class AuthService {
 
   async logout(userId: string): Promise<void> {
     await this.users.setRefreshTokenHash(userId, null);
+  }
+
+  async forgotPassword(email: string): Promise<void> {
+    const user = await this.users.findByEmail(email);
+    if (!user || user.provider !== 'local') return;
+
+    const rawToken = randomBytes(32).toString('hex');
+    const tokenHash = await bcrypt.hash(rawToken, 10);
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+    await this.users.setPasswordResetToken(user.id, tokenHash, expiresAt);
+
+    const clientUrl = this.config.get<string>('CLIENT_URL', 'http://localhost:3000');
+    const resetLink = `${clientUrl}/reset-password?uid=${user.id}&token=${rawToken}`;
+
+    try {
+      await this.mailer.sendMail({
+        to: user.email,
+        subject: 'Wydajnik — скидання пароля',
+        text: buildResetPasswordEmailText(resetLink),
+        html: buildResetPasswordEmailHtml(resetLink),
+      });
+    } catch {
+      throw new InternalServerErrorException('Failed to send reset email');
+    }
+  }
+
+  async resetPassword(dto: ResetPasswordDto): Promise<void> {
+    const user = await this.users.findById(dto.uid);
+    if (
+      !user ||
+      !user.passwordResetTokenHash ||
+      !user.passwordResetTokenExpiresAt ||
+      user.passwordResetTokenExpiresAt.getTime() < Date.now()
+    ) {
+      throw new BadRequestException('Reset link is invalid or has expired');
+    }
+
+    const ok = await bcrypt.compare(dto.token, user.passwordResetTokenHash);
+    if (!ok) throw new BadRequestException('Reset link is invalid or has expired');
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    await this.users.resetPassword(user.id, passwordHash);
   }
 }

@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { UsersModule } from '../users/users.module';
+import { MailerModule } from '../common/mailer/mailer.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { GoogleStrategy } from './strategies/google.strategy';
@@ -17,7 +18,7 @@ const oauthProviders = [
 ];
 
 @Module({
-  imports: [PassportModule, JwtModule.register({}), ConfigModule, UsersModule],
+  imports: [PassportModule, JwtModule.register({}), ConfigModule, UsersModule, MailerModule],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, JwtRefreshStrategy, ...oauthProviders],
   exports: [AuthService],

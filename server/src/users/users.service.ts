@@ -43,6 +43,25 @@ export class UsersService {
     await this.users.update({ id }, { refreshTokenHash: hash });
   }
 
+  async setPasswordResetToken(id: string, hash: string, expiresAt: Date): Promise<void> {
+    await this.users.update(
+      { id },
+      { passwordResetTokenHash: hash, passwordResetTokenExpiresAt: expiresAt },
+    );
+  }
+
+  async resetPassword(id: string, passwordHash: string): Promise<void> {
+    await this.users.update(
+      { id },
+      {
+        passwordHash,
+        passwordResetTokenHash: null,
+        passwordResetTokenExpiresAt: null,
+        refreshTokenHash: null,
+      },
+    );
+  }
+
   async markOnboarded(id: string): Promise<void> {
     await this.users.update({ id }, { onboardingCompleted: true });
   }

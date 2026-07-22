@@ -10,6 +10,7 @@ import { SettingsModule } from './settings/settings.module';
 import { ContractSettingsModule } from './contract-settings/contract-settings.module';
 import { EntriesModule } from './entries/entries.module';
 import { AuthModule } from './auth/auth.module';
+import { ContactModule } from './contact/contact.module';
 import { JwtAuthGuard } from './auth/guard/jwt-auth.guard';
 import { DbExceptionFilter } from './common/filters/db-exception.filter';
 import { TypeOrmNotFoundFilter } from './common/filters/typeorm-not-found.filter';
@@ -28,6 +29,7 @@ import { TypeOrmNotFoundFilter } from './common/filters/typeorm-not-found.filter
     ContractSettingsModule,
     EntriesModule,
     AuthModule,
+    ContactModule,
   ],
   providers: [
     // Order matters: rate-limit before auth, so brute-force attempts get
