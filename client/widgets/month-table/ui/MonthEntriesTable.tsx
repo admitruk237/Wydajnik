@@ -26,7 +26,7 @@ interface Props {
   onDelete: (id: string) => void;
 }
 
-export const MonthTableDesktop = memo(function MonthTableDesktop({
+export const MonthEntriesTable = memo(function MonthEntriesTable({
   days,
   monthly,
   settings,

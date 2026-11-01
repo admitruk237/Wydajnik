@@ -7,8 +7,7 @@ import type { UserSettings } from '@/entities/settings';
 import { useMonthTable } from '../model/useMonthTable';
 import { ProductivityLegend } from './productivity-legend';
 import { DeleteEntryDialog } from './DeleteEntryDialog';
-import { MonthTableDesktop } from './MonthTableDesktop';
-import { MonthDayList } from './MonthDayList';
+import { MonthEntriesTable } from './MonthEntriesTable';
 
 interface Props {
   days: DailyEntryRow[];
@@ -38,24 +37,13 @@ export const MonthTable = memo(function MonthTable({ days, monthly, settings, on
   return (
     <div className="space-y-3">
       <ProductivityLegend />
-      <div className="hidden sm:block">
-        <MonthTableDesktop
-          days={days}
-          monthly={monthly}
-          settings={settings}
-          onEdit={onEdit}
-          onDelete={handleDeleteRequest}
-        />
-      </div>
-      <div className="sm:hidden">
-        <MonthDayList
-          days={days}
-          monthly={monthly}
-          settings={settings}
-          onEdit={onEdit}
-          onDelete={handleDeleteRequest}
-        />
-      </div>
+      <MonthEntriesTable
+        days={days}
+        monthly={monthly}
+        settings={settings}
+        onEdit={onEdit}
+        onDelete={handleDeleteRequest}
+      />
       <DeleteEntryDialog
         open={pendingDeleteId !== null}
         onOpenChange={handleDeleteDialogChange}
