@@ -6,6 +6,7 @@ import type { MonthResponse } from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
 
 interface Props {
+  month: string;
   loading: boolean;
   data: MonthResponse | null;
   settings: UserSettings | null;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export const DashboardWidgets = memo(function DashboardWidgets({
+  month,
   loading,
   data,
   settings,
@@ -32,6 +34,7 @@ export const DashboardWidgets = memo(function DashboardWidgets({
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
       <ThresholdWidget
+        month={month}
         widgets={data.widgets}
         settings={settings}
         monthly={data.monthly}

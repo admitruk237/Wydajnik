@@ -2,18 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { Input } from '@/shared/ui/input';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/shared/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
 import { Button } from '@/shared/ui/button';
 import type { ProductivityMeasure } from '@/entities/settings';
 import { START_TIME_PLACEHOLDER, END_TIME_PLACEHOLDER } from '../model/constants';
-import { formatTimeInput } from '../model/formatTimeInput';
+import { completeTimeInput, formatTimeInput } from '../model/formatTimeInput';
 import { useEntryForm } from '../model/useEntryForm';
 import { EntryDateField } from './EntryDateField';
 import { CounterValueField } from './CounterValueField';
@@ -44,9 +37,7 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   } = useEntryForm(initialDate, onSaved);
 
   const totalValueLabel =
-    productivityMeasure === 'packages'
-      ? t('totalValuePackages')
-      : t('totalValuePoints');
+    productivityMeasure === 'packages' ? t('totalValuePackages') : t('totalValuePoints');
 
   return (
     <Form {...form}>
@@ -99,6 +90,10 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
                   maxLength={5}
                   {...field}
                   onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
+                  onBlur={(e) => {
+                    field.onChange(completeTimeInput(e.target.value));
+                    field.onBlur();
+                  }}
                 />
               </FormControl>
               <FormMessage />
@@ -120,6 +115,10 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
                   maxLength={5}
                   {...field}
                   onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
+                  onBlur={(e) => {
+                    field.onChange(completeTimeInput(e.target.value));
+                    field.onBlur();
+                  }}
                 />
               </FormControl>
               <FormMessage />

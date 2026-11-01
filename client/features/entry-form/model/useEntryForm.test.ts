@@ -92,6 +92,8 @@ function makeMonthResponse(days: DailyEntryRow[]): MonthResponse {
       leaveSupplement: 0,
       sickDeduction: 0,
       sickPay: 0,
+      dayOffPayoutTotal: 0,
+      pendingDayOffPayouts: [],
     },
     widgets: {
       currentThreshold: null,

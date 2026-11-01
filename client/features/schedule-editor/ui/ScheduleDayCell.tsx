@@ -1,32 +1,27 @@
 import { memo, type MouseEvent, type PointerEvent } from 'react';
 import { cva } from 'class-variance-authority';
-import type { ScheduleDayType } from '@/entities/schedule';
+import { wrapShiftLabel } from '@/entities/schedule';
+import type { ScheduleDayCellKind } from '../model/dayCellView';
 
 const dayCellVariants = cva(
-  'flex aspect-square touch-none select-none items-center justify-center rounded-md border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+  'flex min-h-12 min-w-0 touch-none select-none flex-col items-center justify-start gap-0.5 rounded-md border px-0.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
   {
     variants: {
-      dayType: {
+      kind: {
         empty: 'border-border bg-card text-foreground hover:bg-muted',
         work: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
         off: 'border-transparent bg-secondary text-muted-foreground hover:bg-secondary/70',
-        vacation: 'border-transparent bg-rest text-rest-foreground hover:bg-rest/90',
-        childcare: 'border-transparent bg-night text-night-foreground hover:bg-night/90',
-        sick: 'border-destructive bg-card text-destructive hover:bg-destructive/10',
-      },
-      isSelected: {
-        true: 'ring-2 ring-ring ring-offset-2 ring-offset-background',
-        false: '',
+        leave: 'cursor-not-allowed border-dashed border-border bg-card text-muted-foreground',
       },
     },
-    defaultVariants: { dayType: 'empty', isSelected: false },
-  }
+    defaultVariants: { kind: 'empty' },
+  },
 );
 
 interface Props {
   date: string;
-  dayType: ScheduleDayType | null;
-  isSelected: boolean;
+  kind: ScheduleDayCellKind;
+  label: string | null;
   onStrokeStart: (date: string) => void;
   onStrokeEnter: (date: string) => void;
   onKeyboardActivate: (date: string) => void;
@@ -34,8 +29,8 @@ interface Props {
 
 export const ScheduleDayCell = memo(function ScheduleDayCell({
   date,
-  dayType,
-  isSelected,
+  kind,
+  label,
   onStrokeStart,
   onStrokeEnter,
   onKeyboardActivate,
@@ -54,13 +49,18 @@ export const ScheduleDayCell = memo(function ScheduleDayCell({
   return (
     <button
       type="button"
-      aria-pressed={isSelected}
-      className={dayCellVariants({ dayType: dayType ?? 'empty', isSelected })}
+      aria-disabled={kind === 'leave'}
+      className={dayCellVariants({ kind })}
       onPointerDown={handlePointerDown}
       onPointerEnter={() => onStrokeEnter(date)}
       onClick={handleClick}
     >
-      {Number(date.slice(-2))}
+      <span className="text-xs font-semibold leading-none">{Number(date.slice(-2))}</span>
+      {label && (
+        <span className="w-full break-words text-[0.625rem] leading-tight tabular-nums">
+          {wrapShiftLabel(label)}
+        </span>
+      )}
     </button>
   );
 });

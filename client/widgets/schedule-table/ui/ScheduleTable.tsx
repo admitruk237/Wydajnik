@@ -7,30 +7,27 @@ import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Skeleton } from '@/shared/ui/skeleton';
 import type { DailyEntryRow, MonthResponse } from '@/entities/entry';
-import type { UserSettings } from '@/entities/settings';
 import { useScheduleTable } from '../model/useScheduleTable';
-import { ScheduleMonthGrid } from './ScheduleMonthGrid';
-import { SettlementPeriodBlock } from './SettlementPeriodBlock';
+import { ScheduleCalendarView } from './ScheduleCalendarView';
 
 const NO_ENTRIES: DailyEntryRow[] = [];
 
 interface Props {
   month: string;
   data: MonthResponse | null;
-  settings: UserSettings | null;
   onSetupSchedule: () => void;
 }
 
 export const ScheduleTable = memo(function ScheduleTable({
   month,
   data,
-  settings,
   onSetupSchedule,
 }: Props) {
   const t = useTranslations('schedule');
-  const { columns, hasSchedule, hasLeave, isFetchingSchedule } = useScheduleTable(month, data?.days ?? NO_ENTRIES);
-  const settlementPeriod =
-    settings?.employmentType === 'umowa_o_prace' ? (data?.monthly.settlementPeriod ?? null) : null;
+  const { calendar, hasSchedule, isFetchingSchedule } = useScheduleTable(
+    month,
+    data?.days ?? NO_ENTRIES,
+  );
 
   return (
     <Card>
@@ -47,12 +44,10 @@ export const ScheduleTable = memo(function ScheduleTable({
         ) : (
           <>
             {!hasSchedule && <p className="text-sm text-muted-foreground">{t('emptyState')}</p>}
-            <ScheduleMonthGrid columns={columns} />
+            <ScheduleCalendarView calendar={calendar} />
             <p className="text-xs text-muted-foreground">{t('gridLegend')}</p>
-            {hasLeave && <p className="text-xs text-muted-foreground">{t('gridLeaveLegend')}</p>}
           </>
         )}
-        {settlementPeriod && <SettlementPeriodBlock period={settlementPeriod} />}
       </CardContent>
     </Card>
   );

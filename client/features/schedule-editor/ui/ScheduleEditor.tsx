@@ -12,14 +12,14 @@ import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 
 interface Props {
   month: string;
-  canUseLeave: boolean;
+  isShiftTimeRequired: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function ScheduleEditor({
   month,
-  canUseLeave,
+  isShiftTimeRequired,
   open,
   onOpenChange,
 }: Props) {
@@ -44,7 +44,7 @@ export function ScheduleEditor({
         </DialogHeader>
         <ScheduleEditorBody
           month={month}
-          canUseLeave={canUseLeave}
+          isShiftTimeRequired={isShiftTimeRequired}
           onSaved={handleSaved}
           onDirtyChange={handleDirtyChange}
         />

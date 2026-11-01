@@ -3,21 +3,14 @@ import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  shiftKey,
   useDeleteScheduleDayMutation,
   useSaveScheduleMutation,
   useScheduleQuery,
-  type ScheduleDay,
 } from '@/entities/schedule';
 import { entriesQueryKeyPrefix } from '@/entities/entry';
 import { formatTimeInput } from '@/features/entry-form';
-import {
-  DEFAULT_SCHEDULE_MODE,
-  DEFAULT_SHIFT_END,
-  DEFAULT_SHIFT_START,
-  LEAVE_MODE_OPTIONS,
-  SCHEDULE_MODE_OPTIONS,
-  UNDO_SHORTCUT_KEY,
-} from './constants';
+import { UNDO_SHORTCUT_KEY } from './constants';
 import {
   beginStroke,
   canUndo,
@@ -29,73 +22,94 @@ import {
   type DraftHistory,
 } from './draftHistory';
 import {
+  applyBrush,
   buildMonthGrid,
   clearMonth,
-  applyMode,
+  collectShiftStamps,
   diffDrafts,
   draftFromDays,
   fillWeekdays,
   isDraftEqual,
-  hasLeaveHours,
   isDraftValid,
-  setLeaveHours,
-  setShiftTime,
+  isValidShiftTimes,
+  type ScheduleBrush,
   type ScheduleDraft,
-  type ScheduleMode,
+  type ShiftTimes,
 } from './scheduleDraft';
+import { getShiftDuration, type ShiftDuration } from './shiftDuration';
 
-type ShiftField = 'shiftStart' | 'shiftEnd';
-
-type ScheduleModeOption = (typeof SCHEDULE_MODE_OPTIONS | typeof LEAVE_MODE_OPTIONS)[number];
+const EMPTY_SHIFT: ShiftTimes = { start: '', end: '' };
 
 interface UseScheduleEditorResult {
-  modeOptions: ScheduleModeOption[];
-  selectedLeaveDay: ScheduleDay | null;
   grid: (string | null)[];
   draft: ScheduleDraft;
+  stamps: ShiftTimes[];
+  brush: ScheduleBrush | null;
+  isShiftTimeRequired: boolean;
+  isCustomFormOpen: boolean;
+  customShift: ShiftTimes;
+  customShiftDuration: ShiftDuration | null;
+  canAddCustomShift: boolean;
+  canFillWeekdays: boolean;
   isLoading: boolean;
   isSaving: boolean;
   canSave: boolean;
-  selectedDay: ScheduleDay | null;
-  defaultShiftStart: string;
-  defaultShiftEnd: string;
-  mode: ScheduleMode;
   isUndoAvailable: boolean;
   canReset: boolean;
-  handleModeChange: (mode: ScheduleMode) => void;
+  handleBrushSelect: (brush: ScheduleBrush) => void;
+  handleCustomFormToggle: () => void;
+  handleCustomStartChange: (value: string) => void;
+  handleCustomEndChange: (value: string) => void;
+  handleCustomShiftAdd: () => void;
   handleStrokeStart: (date: string) => void;
   handleStrokeEnter: (date: string) => void;
   handleDayActivate: (date: string) => void;
   handleUndo: () => void;
   handleReset: () => void;
-  handleDefaultShiftStartChange: (value: string) => void;
-  handleDefaultShiftEndChange: (value: string) => void;
-  handleSelectedShiftChange: (field: ShiftField, value: string) => void;
-  handleSelectedLeaveHoursChange: (value: string) => void;
   handleFillWeekdays: () => void;
   handleClearMonth: () => void;
   handleSave: () => Promise<void>;
 }
 
+function previousMonthOf(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+  const date = new Date(year, monthNumber - 2, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function uniqueStamps(stamps: ShiftTimes[]): ShiftTimes[] {
+  const seen = new Set<string>();
+  return stamps.filter((stamp) => {
+    const key = shiftKey(stamp.start, stamp.end);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function defaultBrush(stamps: ShiftTimes[], isShiftTimeRequired: boolean): ScheduleBrush | null {
+  if (stamps.length > 0) return { kind: 'shift', ...stamps[0] };
+  return isShiftTimeRequired ? null : { kind: 'work' };
+}
+
 export function useScheduleEditor(
   month: string,
-  canUseLeave: boolean,
+  isShiftTimeRequired: boolean,
   onSaved: () => void
 ): UseScheduleEditorResult {
   const t = useTranslations('schedule');
   const queryClient = useQueryClient();
   const scheduleQuery = useScheduleQuery(month);
+  const previousMonthQuery = useScheduleQuery(previousMonthOf(month));
   const saveScheduleMutation = useSaveScheduleMutation();
   const deleteScheduleDayMutation = useDeleteScheduleDayMutation();
 
   const [history, setHistory] = useState<DraftHistory | null>(null);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [mode, setMode] = useState<ScheduleMode>(DEFAULT_SCHEDULE_MODE);
+  const [selectedBrush, setSelectedBrush] = useState<ScheduleBrush | null>(null);
+  const [customStamps, setCustomStamps] = useState<ShiftTimes[]>([]);
+  const [customShift, setCustomShift] = useState<ShiftTimes>(EMPTY_SHIFT);
+  const [customFormChoice, setCustomFormChoice] = useState<boolean | null>(null);
   const isPainting = useRef(false);
-  const lastPaintedDate = useRef<string | null>(null);
-  const [defaultShiftStart, setDefaultShiftStart] = useState<string>(DEFAULT_SHIFT_START);
-  const [defaultShiftEnd, setDefaultShiftEnd] = useState<string>(DEFAULT_SHIFT_END);
-  const lastTimeEditKey = useRef<string | null>(null);
 
   const initialDraft = useMemo(
     () => draftFromDays(scheduleQuery.data?.days ?? []),
@@ -103,25 +117,30 @@ export function useScheduleEditor(
   );
   const draft = history?.present ?? initialDraft;
   const grid = useMemo(() => buildMonthGrid(month), [month]);
-  const defaultShift = useMemo(
-    () => ({ start: defaultShiftStart, end: defaultShiftEnd }),
-    [defaultShiftStart, defaultShiftEnd]
+  const stamps = useMemo(
+    () =>
+      uniqueStamps([
+        ...collectShiftStamps([
+          ...Object.values(initialDraft),
+          ...(previousMonthQuery.data?.days ?? []),
+        ]),
+        ...customStamps,
+      ]),
+    [initialDraft, previousMonthQuery.data, customStamps]
   );
-  const selectedDay =
-    selectedDate && draft[selectedDate]?.dayType === 'work' ? draft[selectedDate] : null;
-  const selectedLeaveDay =
-    selectedDate && hasLeaveHours(draft[selectedDate]) ? draft[selectedDate] : null;
-  const modeOptions: ScheduleModeOption[] = canUseLeave
-    ? [...SCHEDULE_MODE_OPTIONS.slice(0, 2), ...LEAVE_MODE_OPTIONS, SCHEDULE_MODE_OPTIONS[2]]
-    : [...SCHEDULE_MODE_OPTIONS];
+  const brush = selectedBrush ?? defaultBrush(stamps, isShiftTimeRequired);
+  const isCustomFormOpen = customFormChoice ?? (stamps.length === 0 && isShiftTimeRequired);
+  const customShiftDuration = getShiftDuration(customShift.start, customShift.end);
+  const canAddCustomShift = isValidShiftTimes(customShift);
+  const canFillWeekdays = brush?.kind === 'shift' || brush?.kind === 'work';
   const isSaving = saveScheduleMutation.isPending || deleteScheduleDayMutation.isPending;
-  const canSave = !scheduleQuery.isPending && !isSaving && isDraftValid(draft);
+  const canSave =
+    !scheduleQuery.isPending && !isSaving && isDraftValid(draft, isShiftTimeRequired);
   const isUndoAvailable = history !== null && canUndo(history);
   const canReset = !isDraftEqual(draft, initialDraft);
 
   const updateHistory = useCallback(
     (transform: (current: DraftHistory) => DraftHistory) => {
-      lastTimeEditKey.current = null;
       setHistory((previous) => transform(previous ?? createHistory(initialDraft)));
     },
     [initialDraft]
@@ -129,75 +148,51 @@ export function useScheduleEditor(
 
   const paintDate = useCallback(
     (date: string) => {
+      if (!brush) return;
       setHistory((previous) => {
         const current = previous ?? createHistory(initialDraft);
-        return replacePresent(current, applyMode(current.present, [date], mode, defaultShift));
+        return replacePresent(current, applyBrush(current.present, [date], brush));
       });
     },
-    [initialDraft, mode, defaultShift]
+    [initialDraft, brush]
   );
-
-  const selectIfEditableMode = useCallback(
-    (date: string) => {
-      if (mode === 'work' || mode === 'vacation' || mode === 'childcare') setSelectedDate(date);
-    },
-    [mode]
-  );
-
-  const handleStrokeEnd = useCallback(() => {
-    isPainting.current = false;
-    setHistory((previous) => (previous ? endStroke(previous) : previous));
-    if (lastPaintedDate.current) selectIfEditableMode(lastPaintedDate.current);
-  }, [selectIfEditableMode]);
 
   const handleStrokeStart = useCallback(
     (date: string) => {
+      if (!brush) return;
       function finishStroke() {
         window.removeEventListener('pointerup', finishStroke);
         window.removeEventListener('pointercancel', finishStroke);
-        handleStrokeEnd();
+        isPainting.current = false;
+        setHistory((previous) => (previous ? endStroke(previous) : previous));
       }
       updateHistory(beginStroke);
       isPainting.current = true;
-      lastPaintedDate.current = date;
       paintDate(date);
       window.addEventListener('pointerup', finishStroke);
       window.addEventListener('pointercancel', finishStroke);
     },
-    [updateHistory, paintDate, handleStrokeEnd]
+    [brush, updateHistory, paintDate]
   );
 
   const handleStrokeEnter = useCallback(
     (date: string) => {
-      if (!isPainting.current) return;
-      lastPaintedDate.current = date;
-      paintDate(date);
+      if (isPainting.current) paintDate(date);
     },
     [paintDate]
   );
 
   const handleDayActivate = useCallback(
     (date: string) => {
-      updateHistory((current) =>
-        recordChange(current, applyMode(current.present, [date], mode, defaultShift))
-      );
-      selectIfEditableMode(date);
+      if (!brush) return;
+      updateHistory((current) => recordChange(current, applyBrush(current.present, [date], brush)));
     },
-    [updateHistory, mode, defaultShift, selectIfEditableMode]
+    [updateHistory, brush]
   );
 
   const handleUndo = useCallback(() => {
-    lastTimeEditKey.current = null;
     setHistory((previous) => (previous ? undo(previous) : previous));
   }, []);
-
-  function handleReset() {
-    updateHistory((current) => recordChange(current, initialDraft));
-  }
-
-  function handleModeChange(nextMode: ScheduleMode) {
-    setMode(nextMode);
-  }
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -213,49 +208,41 @@ export function useScheduleEditor(
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleUndo]);
 
-  function handleDefaultShiftStartChange(value: string) {
-    setDefaultShiftStart(formatTimeInput(value));
+  function handleBrushSelect(nextBrush: ScheduleBrush) {
+    setSelectedBrush(nextBrush);
   }
 
-  function handleDefaultShiftEndChange(value: string) {
-    setDefaultShiftEnd(formatTimeInput(value));
+  function handleCustomFormToggle() {
+    setCustomFormChoice(!isCustomFormOpen);
   }
 
-  function handleSelectedShiftChange(field: ShiftField, value: string) {
-    if (!selectedDate) return;
-    const next = setShiftTime(draft, selectedDate, field, formatTimeInput(value));
-    const editKey = `${selectedDate}:${field}`;
-    const isContinuingEdit = lastTimeEditKey.current === editKey;
-    setHistory((previous) => {
-      const current = previous ?? createHistory(initialDraft);
-      return isContinuingEdit ? replacePresent(current, next) : recordChange(current, next);
-    });
-    lastTimeEditKey.current = editKey;
+  function handleCustomStartChange(value: string) {
+    setCustomShift((current) => ({ ...current, start: formatTimeInput(value) }));
   }
 
-  function handleSelectedLeaveHoursChange(value: string) {
-    if (!selectedDate) return;
-    const parsed = value.trim() === '' ? null : Number(value.replace(',', '.'));
-    const leaveHours = parsed !== null && Number.isFinite(parsed) ? parsed : null;
-    const next = setLeaveHours(draft, selectedDate, leaveHours);
-    const editKey = `${selectedDate}:leaveHours`;
-    const isContinuingEdit = lastTimeEditKey.current === editKey;
-    setHistory((previous) => {
-      const current = previous ?? createHistory(initialDraft);
-      return isContinuingEdit ? replacePresent(current, next) : recordChange(current, next);
-    });
-    lastTimeEditKey.current = editKey;
+  function handleCustomEndChange(value: string) {
+    setCustomShift((current) => ({ ...current, end: formatTimeInput(value) }));
+  }
+
+  function handleCustomShiftAdd() {
+    if (!canAddCustomShift) return;
+    setCustomStamps((current) => [...current, customShift]);
+    setSelectedBrush({ kind: 'shift', ...customShift });
+    setCustomShift(EMPTY_SHIFT);
+    setCustomFormChoice(false);
+  }
+
+  function handleReset() {
+    updateHistory((current) => recordChange(current, initialDraft));
   }
 
   function handleFillWeekdays() {
-    updateHistory((current) =>
-      recordChange(current, fillWeekdays(current.present, month, defaultShift))
-    );
+    if (!brush) return;
+    updateHistory((current) => recordChange(current, fillWeekdays(current.present, month, brush)));
   }
 
   function handleClearMonth() {
     updateHistory((current) => recordChange(current, clearMonth(current.present, month)));
-    setSelectedDate(null);
   }
 
   async function handleSave() {
@@ -274,29 +261,31 @@ export function useScheduleEditor(
   }
 
   return {
-    modeOptions,
-    selectedLeaveDay,
     grid,
     draft,
+    stamps,
+    brush,
+    isShiftTimeRequired,
+    isCustomFormOpen,
+    customShift,
+    customShiftDuration,
+    canAddCustomShift,
+    canFillWeekdays,
     isLoading: scheduleQuery.isPending,
     isSaving,
     canSave,
-    selectedDay,
-    defaultShiftStart,
-    defaultShiftEnd,
-    mode,
     isUndoAvailable,
     canReset,
-    handleModeChange,
+    handleBrushSelect,
+    handleCustomFormToggle,
+    handleCustomStartChange,
+    handleCustomEndChange,
+    handleCustomShiftAdd,
     handleStrokeStart,
     handleStrokeEnter,
     handleDayActivate,
     handleUndo,
     handleReset,
-    handleDefaultShiftStartChange,
-    handleDefaultShiftEndChange,
-    handleSelectedShiftChange,
-    handleSelectedLeaveHoursChange,
     handleFillWeekdays,
     handleClearMonth,
     handleSave,

@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
 import { useScheduleQuery } from '@/entities/schedule';
 import type { DailyEntryRow } from '@/entities/entry';
-import { buildScheduleColumns, isLeaveDayType, type ScheduleColumn } from './buildScheduleRows';
+import { buildScheduleCalendar, type ScheduleCalendar } from './buildScheduleCalendar';
 
 interface UseScheduleTableResult {
-  columns: ScheduleColumn[];
+  calendar: ScheduleCalendar;
   hasSchedule: boolean;
-  hasLeave: boolean;
   isFetchingSchedule: boolean;
 }
 
@@ -14,15 +13,16 @@ export function useScheduleTable(month: string, entries: DailyEntryRow[]): UseSc
   const scheduleQuery = useScheduleQuery(month);
   const scheduleDays = scheduleQuery.data?.days;
 
-  const columns = useMemo(
-    () => buildScheduleColumns(month, scheduleDays ?? [], entries),
+  const calendar = useMemo(
+    () => buildScheduleCalendar(month, scheduleDays ?? [], entries),
     [month, scheduleDays, entries],
   );
 
   return {
-    columns,
-    hasSchedule: (scheduleDays?.length ?? 0) > 0,
-    hasLeave: columns.some((column) => isLeaveDayType(column.dayType)),
+    calendar,
+    hasSchedule: (scheduleDays ?? []).some(
+      (day) => day.dayType === 'work' || day.dayType === 'off',
+    ),
     isFetchingSchedule: scheduleQuery.isPending,
   };
 }

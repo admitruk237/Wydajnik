@@ -1,24 +1,28 @@
-import type { ScheduleDay, ScheduleDayType } from '@/entities/schedule';
-import {
-  DAYS_IN_WEEK,
-  DEFAULT_LEAVE_HOURS,
-  LAST_WORKING_WEEKDAY_INDEX,
-  MAX_LEAVE_HOURS,
-  SHIFT_TIME_PATTERN,
-} from './constants';
+import { shiftKey, type ScheduleDay, type ScheduleDayType } from '@/entities/schedule';
+import { DAYS_IN_WEEK, LAST_WORKING_WEEKDAY_INDEX, SHIFT_TIME_PATTERN } from './constants';
 
 export type ScheduleDraft = Record<string, ScheduleDay>;
-
-export type ScheduleMode = ScheduleDayType | 'clear';
 
 export interface ShiftTimes {
   start: string;
   end: string;
 }
 
+export type ScheduleBrush =
+  | ({ kind: 'shift' } & ShiftTimes)
+  | { kind: 'work' }
+  | { kind: 'off' }
+  | { kind: 'clear' };
+
 export interface DraftChanges {
   upserts: ScheduleDay[];
   deletes: string[];
+}
+
+const LEAVE_DAY_TYPES: readonly ScheduleDayType[] = ['vacation', 'childcare', 'sick'];
+
+export function isLeaveDay(day: ScheduleDay | undefined): boolean {
+  return day !== undefined && LEAVE_DAY_TYPES.includes(day.dayType);
 }
 
 export function draftFromDays(days: ScheduleDay[]): ScheduleDraft {
@@ -46,46 +50,27 @@ export function buildMonthGrid(month: string): (string | null)[] {
   return [...leadingBlanks, ...dates];
 }
 
-function workDay(date: string, shift: ShiftTimes): ScheduleDay {
-  return {
-    date,
-    dayType: 'work',
-    shiftStart: shift.start,
-    shiftEnd: shift.end,
-    leaveHours: null,
-  };
-}
-
-function dayWithoutShift(
+function dayFromBrush(
   date: string,
-  dayType: Exclude<ScheduleDayType, 'work'>
+  brush: Exclude<ScheduleBrush, { kind: 'clear' }>
 ): ScheduleDay {
-  const hasLeaveHours = dayType === 'vacation' || dayType === 'childcare';
-  return {
-    date,
-    dayType,
-    shiftStart: null,
-    shiftEnd: null,
-    leaveHours: hasLeaveHours ? DEFAULT_LEAVE_HOURS : null,
-  };
+  const base = { date, shiftStart: null, shiftEnd: null, leaveHours: null };
+  if (brush.kind === 'shift') {
+    return { ...base, dayType: 'work', shiftStart: brush.start, shiftEnd: brush.end };
+  }
+  return { ...base, dayType: brush.kind };
 }
 
-function createDay(date: string, dayType: ScheduleDayType, shift: ShiftTimes): ScheduleDay {
-  return dayType === 'work' ? workDay(date, shift) : dayWithoutShift(date, dayType);
-}
-
-export function applyMode(
+export function applyBrush(
   draft: ScheduleDraft,
   dates: string[],
-  mode: ScheduleMode,
-  defaultShift: ShiftTimes
+  brush: ScheduleBrush
 ): ScheduleDraft {
   const next = { ...draft };
   for (const date of dates) {
-    if (mode === 'clear') delete next[date];
-    else if (next[date]?.dayType !== mode) {
-      next[date] = createDay(date, mode, defaultShift);
-    }
+    if (isLeaveDay(next[date])) continue;
+    if (brush.kind === 'clear') delete next[date];
+    else next[date] = dayFromBrush(date, brush);
   }
   return next;
 }
@@ -93,63 +78,53 @@ export function applyMode(
 export function fillWeekdays(
   draft: ScheduleDraft,
   month: string,
-  defaultShift: ShiftTimes
+  brush: ScheduleBrush
 ): ScheduleDraft {
-  const next = { ...draft };
-  for (const date of monthDates(month)) {
-    if (mondayFirstWeekday(date) > LAST_WORKING_WEEKDAY_INDEX) continue;
-    if (next[date]?.dayType === 'work') continue;
-    next[date] = workDay(date, defaultShift);
-  }
-  return next;
+  const weekdays = monthDates(month).filter(
+    (date) => mondayFirstWeekday(date) <= LAST_WORKING_WEEKDAY_INDEX
+  );
+  return applyBrush(draft, weekdays, brush);
 }
 
 export function clearMonth(draft: ScheduleDraft, month: string): ScheduleDraft {
   return Object.fromEntries(
-    Object.entries(draft).filter(([date]) => !date.startsWith(`${month}-`))
+    Object.entries(draft).filter(([date, day]) => !date.startsWith(`${month}-`) || isLeaveDay(day))
   );
 }
 
-export function setShiftTime(
-  draft: ScheduleDraft,
-  date: string,
-  field: 'shiftStart' | 'shiftEnd',
-  value: string
-): ScheduleDraft {
-  const current = draft[date];
-  if (!current || current.dayType !== 'work') return draft;
-  return { ...draft, [date]: { ...current, [field]: value } };
-}
-
-export function setLeaveHours(
-  draft: ScheduleDraft,
-  date: string,
-  leaveHours: number | null
-): ScheduleDraft {
-  const current = draft[date];
-  if (!hasLeaveHours(current)) return draft;
-  return { ...draft, [date]: { ...current, leaveHours } };
-}
-
-export function hasLeaveHours(day: ScheduleDay | undefined): day is ScheduleDay {
-  return day?.dayType === 'vacation' || day?.dayType === 'childcare';
-}
-
-export function isValidShift(day: ScheduleDay): boolean {
-  if (day.dayType === 'off' || day.dayType === 'sick') return true;
-  if (day.dayType === 'vacation' || day.dayType === 'childcare') {
-    return day.leaveHours !== null && day.leaveHours > 0 && day.leaveHours <= MAX_LEAVE_HOURS;
+export function collectShiftStamps(days: ScheduleDay[]): ShiftTimes[] {
+  const counts = new Map<string, { shift: ShiftTimes; count: number }>();
+  for (const day of days) {
+    if (day.dayType !== 'work' || !day.shiftStart || !day.shiftEnd) continue;
+    const key = shiftKey(day.shiftStart, day.shiftEnd);
+    const current = counts.get(key);
+    counts.set(key, {
+      shift: { start: day.shiftStart, end: day.shiftEnd },
+      count: (current?.count ?? 0) + 1,
+    });
   }
-  if (day.shiftStart === null || day.shiftEnd === null) return false;
+  return [...counts.values()]
+    .sort((a, b) => b.count - a.count || a.shift.start.localeCompare(b.shift.start))
+    .map(({ shift }) => shift);
+}
+
+export function isValidShiftTimes(shift: ShiftTimes): boolean {
   return (
-    SHIFT_TIME_PATTERN.test(day.shiftStart) &&
-    SHIFT_TIME_PATTERN.test(day.shiftEnd) &&
-    day.shiftStart !== day.shiftEnd
+    SHIFT_TIME_PATTERN.test(shift.start) &&
+    SHIFT_TIME_PATTERN.test(shift.end) &&
+    shift.start !== shift.end
   );
 }
 
-export function isDraftValid(draft: ScheduleDraft): boolean {
-  return Object.values(draft).every(isValidShift);
+export function isValidShift(day: ScheduleDay, isShiftTimeRequired = true): boolean {
+  if (day.dayType !== 'work') return true;
+  if (day.shiftStart === null && day.shiftEnd === null) return !isShiftTimeRequired;
+  if (day.shiftStart === null || day.shiftEnd === null) return false;
+  return isValidShiftTimes({ start: day.shiftStart, end: day.shiftEnd });
+}
+
+export function isDraftValid(draft: ScheduleDraft, isShiftTimeRequired = true): boolean {
+  return Object.values(draft).every((day) => isValidShift(day, isShiftTimeRequired));
 }
 
 function isSameDay(a: ScheduleDay, b: ScheduleDay): boolean {

@@ -74,6 +74,7 @@ export function Dashboard() {
         />
       ) : (
         <DashboardWidgets
+          month={month}
           loading={loading}
           data={data}
           settings={settings}
@@ -85,7 +86,6 @@ export function Dashboard() {
       <ScheduleTable
         month={month}
         data={data}
-        settings={settings}
         onSetupSchedule={handleOpenSchedule}
       />
 
@@ -106,7 +106,7 @@ export function Dashboard() {
 
       <ScheduleEditor
         month={month}
-        canUseLeave={settings?.employmentType === 'umowa_o_prace'}
+        isShiftTimeRequired={settings?.employmentType === 'umowa_o_prace'}
         open={scheduleDialogOpen}
         onOpenChange={handleScheduleDialogOpenChange}
       />
