@@ -278,6 +278,8 @@ describe('useOnboardingWizard', () => {
         nightBonusRate: undefined,
         housingBonusEnabled: false,
         housingBonusAmount: undefined,
+        vacationHourlyRate: undefined,
+        sickLeavePercent: undefined,
         thresholds: [{ minValue: 0, maxValue: 145.99, rate: 28 }],
       });
     });

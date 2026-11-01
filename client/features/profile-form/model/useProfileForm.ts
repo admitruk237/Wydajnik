@@ -43,6 +43,8 @@ interface UseProfileFormResult {
   paymentType: PaymentType;
   nightBonusEnabled: boolean;
   housingBonusEnabled: boolean;
+  agencyPaysVacation: boolean;
+  agencyPaysSickLeave: boolean;
   onValid: (data: SettingsFormOutput) => Promise<void>;
   onValidContract: (data: ContractFormOutput) => Promise<void>;
 }
@@ -65,6 +67,10 @@ export function useProfileForm(): UseProfileFormResult {
       nightBonusRate: '' as unknown as undefined,
       housingBonusEnabled: false,
       housingBonusAmount: '' as unknown as undefined,
+      agencyPaysVacation: false,
+      vacationHourlyRate: '' as unknown as undefined,
+      agencyPaysSickLeave: false,
+      sickLeavePercent: '' as unknown as undefined,
       thresholds: [],
     },
   });
@@ -106,6 +112,10 @@ export function useProfileForm(): UseProfileFormResult {
   const paymentType = useWatch({ control: form.control, name: 'paymentType' });
   const nightBonusEnabled = useWatch({ control: form.control, name: 'nightBonusEnabled' });
   const housingBonusEnabled = useWatch({ control: form.control, name: 'housingBonusEnabled' });
+  const agencyPaysVacation =
+    useWatch({ control: form.control, name: 'agencyPaysVacation' }) ?? false;
+  const agencyPaysSickLeave =
+    useWatch({ control: form.control, name: 'agencyPaysSickLeave' }) ?? false;
 
   const settingsQuery = useSettingsQuery();
   const employmentType: EmploymentType | undefined = settingsQuery.data?.employmentType;
@@ -124,6 +134,10 @@ export function useProfileForm(): UseProfileFormResult {
       nightBonusRate: String(settings.nightBonusRate) as unknown as undefined,
       housingBonusEnabled: settings.housingBonusEnabled,
       housingBonusAmount: String(settings.housingBonusAmount) as unknown as undefined,
+      agencyPaysVacation: settings.agencyPaysVacation,
+      vacationHourlyRate: String(settings.vacationHourlyRate) as unknown as undefined,
+      agencyPaysSickLeave: settings.agencyPaysSickLeave,
+      sickLeavePercent: String(settings.sickLeavePercent) as unknown as undefined,
       thresholds: settings.thresholds.map((th) => ({
         minValue: String(th.minValue) as unknown as undefined,
         maxValue: String(th.maxValue) as unknown as undefined,
@@ -184,6 +198,10 @@ export function useProfileForm(): UseProfileFormResult {
       nightBonusRate: data.nightBonusEnabled ? (data.nightBonusRate ?? 0) : 0,
       housingBonusEnabled: data.housingBonusEnabled,
       housingBonusAmount: data.housingBonusEnabled ? (data.housingBonusAmount ?? 0) : 0,
+      agencyPaysVacation: data.agencyPaysVacation ?? false,
+      vacationHourlyRate: data.agencyPaysVacation ? (data.vacationHourlyRate ?? 0) : 0,
+      agencyPaysSickLeave: data.agencyPaysSickLeave ?? false,
+      ...(data.agencyPaysSickLeave ? { sickLeavePercent: data.sickLeavePercent ?? 0 } : {}),
       thresholds: data.thresholds.map((th, i) => ({
         level: i + 1,
         minValue: th.minValue,
@@ -240,6 +258,8 @@ export function useProfileForm(): UseProfileFormResult {
     paymentType,
     nightBonusEnabled,
     housingBonusEnabled,
+    agencyPaysVacation,
+    agencyPaysSickLeave,
     onValid,
     onValidContract,
   };

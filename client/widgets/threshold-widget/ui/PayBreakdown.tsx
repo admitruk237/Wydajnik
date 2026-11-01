@@ -29,8 +29,8 @@ export function PayBreakdown({ monthly, currency }: Props) {
       <dl>
         {rows.map((row) => (
           <div key={row.key} className={rowVariants({ isTotal: row.isTotal })}>
-            <dt>{t(row.key)}</dt>
-            <dd className="tabular-nums">
+            <dt>{t(row.key, { days: monthly.sickDays })}</dt>
+            <dd className="shrink-0 whitespace-nowrap tabular-nums">
               {formatAmount(row.amount)} {currency}
             </dd>
           </div>

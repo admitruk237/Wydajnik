@@ -29,6 +29,27 @@ export type ThresholdSchema = ReturnType<typeof createThresholdSchema>;
 export type ThresholdFormInput = z.input<ThresholdSchema>;
 export type ThresholdFormOutput = z.output<ThresholdSchema>;
 
+const MAX_PERCENT = 100;
+
+type OptionalAmountField =
+  | 'nightBonusRate'
+  | 'housingBonusAmount'
+  | 'vacationHourlyRate'
+  | 'sickLeavePercent';
+
+function requireNonNegative(
+  ctx: z.RefinementCtx,
+  tv: Translator,
+  value: unknown,
+  path: OptionalAmountField
+) {
+  if (value === undefined || value === null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: tv('required'), path: [path] });
+  } else if ((value as number) < 0) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: tv('nonNegative'), path: [path] });
+  }
+}
+
 export function createSettingsSchema(tv: Translator) {
   return z
     .object({
@@ -38,36 +59,27 @@ export function createSettingsSchema(tv: Translator) {
       nightBonusRate: optionalNumber({ number: tv('number') }),
       housingBonusEnabled: z.boolean(),
       housingBonusAmount: optionalNumber({ number: tv('number') }),
+      agencyPaysVacation: z.boolean().optional(),
+      vacationHourlyRate: optionalNumber({ number: tv('number') }),
+      agencyPaysSickLeave: z.boolean().optional(),
+      sickLeavePercent: optionalNumber({ number: tv('number') }),
       thresholds: z.array(createThresholdSchema(tv)).min(1),
     })
     .superRefine((data, ctx) => {
-      if (data.nightBonusEnabled) {
-        if (data.nightBonusRate === undefined || data.nightBonusRate === null) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: tv('required'),
-            path: ['nightBonusRate'],
-          });
-        } else if ((data.nightBonusRate as number) < 0) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: tv('nonNegative'),
-            path: ['nightBonusRate'],
-          });
-        }
-      }
+      if (data.nightBonusEnabled) requireNonNegative(ctx, tv, data.nightBonusRate, 'nightBonusRate');
       if (data.housingBonusEnabled) {
-        if (data.housingBonusAmount === undefined || data.housingBonusAmount === null) {
+        requireNonNegative(ctx, tv, data.housingBonusAmount, 'housingBonusAmount');
+      }
+      if (data.agencyPaysVacation) {
+        requireNonNegative(ctx, tv, data.vacationHourlyRate, 'vacationHourlyRate');
+      }
+      if (data.agencyPaysSickLeave) {
+        requireNonNegative(ctx, tv, data.sickLeavePercent, 'sickLeavePercent');
+        if ((data.sickLeavePercent as number) > MAX_PERCENT) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: tv('required'),
-            path: ['housingBonusAmount'],
-          });
-        } else if ((data.housingBonusAmount as number) < 0) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: tv('nonNegative'),
-            path: ['housingBonusAmount'],
+            message: tv('maxPercent'),
+            path: ['sickLeavePercent'],
           });
         }
       }

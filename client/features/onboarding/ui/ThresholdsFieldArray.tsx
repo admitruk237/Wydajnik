@@ -71,16 +71,16 @@ export function ThresholdsFieldArray<T extends FieldValues>({
 }: Props<T>) {
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2rem] items-center gap-1.5 text-xs font-medium text-muted-foreground sm:gap-2">
-        <span className="truncate">{levelLabel}</span>
-        <span className="truncate">{minLabel}</span>
-        <span className="truncate">{maxLabel}</span>
-        <span className="truncate">{rateLabel}</span>
+      <div className="grid grid-cols-[3rem_1fr_1fr_1fr_2rem] items-end gap-1.5 text-xs leading-tight font-medium text-muted-foreground sm:gap-2">
+        <span className="break-words">{levelLabel}</span>
+        <span className="break-words">{minLabel}</span>
+        <span className="break-words">{maxLabel}</span>
+        <span className="break-words">{rateLabel}</span>
         <span />
       </div>
       {fields.map((field, index) => (
         <div key={field.id} className="space-y-1">
-          <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2rem] items-start gap-1.5 sm:gap-2">
+          <div className="grid grid-cols-[3rem_1fr_1fr_1fr_2rem] items-start gap-1.5 sm:gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-sm font-medium">
               {index + 1}
             </span>

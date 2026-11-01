@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { Card, CardContent } from '@/shared/ui/card';
+import { PendingDayOffPayouts } from '@/features/day-off-payout';
+import { LeaveDays } from '@/features/leave-days';
 import type { MonthlySummary, WidgetData } from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
 import { isAkordThresholdsMissing } from '../model/thresholdState';
@@ -15,13 +17,14 @@ import { ThresholdPush } from './ThresholdPush';
 import { ThresholdStats } from './ThresholdStats';
 
 interface Props {
+  month: string;
   widgets: WidgetData;
   settings: UserSettings;
   monthly: MonthlySummary;
   remainingWorkingDays: number;
 }
 
-export function ThresholdWidget({ widgets, settings, monthly, remainingWorkingDays }: Props) {
+export function ThresholdWidget({ month, widgets, settings, monthly, remainingWorkingDays }: Props) {
   const t = useTranslations('dashboard');
   const ladder = useThresholdLadder(settings, widgets.productivity);
   const isThresholdsMissing = isAkordThresholdsMissing(
@@ -78,6 +81,23 @@ export function ThresholdWidget({ widgets, settings, monthly, remainingWorkingDa
         </div>
 
         {hasNet && <PayBreakdown monthly={monthly} currency={settings.currency} />}
+
+        <PendingDayOffPayouts
+          payouts={monthly.pendingDayOffPayouts}
+          currency={settings.currency}
+        />
+
+        <LeaveDays
+          month={month}
+          availability={{
+            isContractEmployment: settings.employmentType === 'umowa_o_prace',
+            agencyPaysVacation: settings.agencyPaysVacation,
+            agencyPaysSickLeave: settings.agencyPaysSickLeave,
+          }}
+          vacationPay={monthly.leaveSupplement}
+          sickPay={monthly.sickPay}
+          currency={settings.currency}
+        />
 
         <ThresholdPush
           widgets={widgets}

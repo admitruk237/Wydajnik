@@ -30,6 +30,18 @@ export interface SettlementPeriod {
   payoutAfter: string;
 }
 
+export interface PendingDayOffPayout {
+  entryId: string;
+  date: string;
+  hours: number;
+  amount: number;
+}
+
+export interface DayOffPayoutResult {
+  paidMonth: string;
+  amount: number;
+}
+
 export interface MonthlySummary {
   totalValue: number;
   totalHours: number;
@@ -56,6 +68,8 @@ export interface MonthlySummary {
   leaveSupplement: number;
   sickDeduction: number;
   sickPay: number;
+  dayOffPayoutTotal: number;
+  pendingDayOffPayouts: PendingDayOffPayout[];
 }
 
 export interface WidgetData {

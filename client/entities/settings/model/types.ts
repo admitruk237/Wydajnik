@@ -18,6 +18,10 @@ export interface UserSettings {
   nightBonusRate: number;
   housingBonusEnabled: boolean;
   housingBonusAmount: number;
+  agencyPaysVacation: boolean;
+  vacationHourlyRate: number;
+  agencyPaysSickLeave: boolean;
+  sickLeavePercent: number;
   language: string;
   thresholds: ThresholdDef[];
 }

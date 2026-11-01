@@ -5,6 +5,7 @@ import type {
   UpsertEntryDto,
   CreateSummaryEntryDto,
   CreateSummaryEntryResult,
+  DayOffPayoutResult,
 } from '../model/types';
 
 export async function getMonth(month: string): Promise<MonthResponse> {
@@ -27,5 +28,10 @@ export async function createSummaryEntry(
   dto: CreateSummaryEntryDto
 ): Promise<CreateSummaryEntryResult> {
   const { data } = await apiClient.post<CreateSummaryEntryResult>(ENTRY_ROUTES.SUMMARY, dto);
+  return data;
+}
+
+export async function markDayOffPaid(entryId: string): Promise<DayOffPayoutResult> {
+  const { data } = await apiClient.post<DayOffPayoutResult>(ENTRY_ROUTES.DAY_OFF_PAYOUT(entryId));
   return data;
 }

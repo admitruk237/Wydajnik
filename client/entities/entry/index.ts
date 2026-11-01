@@ -2,6 +2,7 @@ export { useMonthQuery, entriesQueryKey, entriesQueryKeyPrefix } from './api/use
 export { useUpsertEntryMutation } from './api/useUpsertEntryMutation';
 export { useCreateSummaryEntryMutation } from './api/useCreateSummaryEntryMutation';
 export { useDeleteEntryMutation } from './api/useDeleteEntryMutation';
+export { useMarkDayOffPaidMutation } from './api/useMarkDayOffPaidMutation';
 export {
   daysInMonth,
   isInLastSevenDaysOfMonth,
@@ -24,6 +25,7 @@ export type {
 export type {
   DailyResult,
   MonthlySummary,
+  PendingDayOffPayout,
   SettlementPeriod,
   WidgetData,
   DailyEntryRow,

@@ -2,13 +2,14 @@ import type { MonthlySummary } from '@/entities/entry';
 
 export type PayBreakdownKey =
   | 'salary'
+  | 'salaryWithoutSickDays'
   | 'akord'
   | 'night'
   | 'overtime'
   | 'customBonuses'
   | 'leaveSupplement'
   | 'sickPay'
-  | 'sickDeduction'
+  | 'dayOffPayout'
   | 'gross'
   | 'net';
 
@@ -20,14 +21,14 @@ export interface PayBreakdownRow {
 
 export function buildPayBreakdown(monthly: MonthlySummary): PayBreakdownRow[] {
   const lines: [PayBreakdownKey, number][] = [
-    ['salary', monthly.basePay],
+    [monthly.sickDays > 0 ? 'salaryWithoutSickDays' : 'salary', monthly.basePay],
     ['akord', monthly.akordBonus],
     ['night', monthly.nightBonus],
     ['overtime', monthly.overtimeBonus],
     ['customBonuses', monthly.customBonusesTotal],
     ['leaveSupplement', monthly.leaveSupplement],
     ['sickPay', monthly.sickPay],
-    ['sickDeduction', -monthly.sickDeduction],
+    ['dayOffPayout', monthly.dayOffPayoutTotal],
   ];
   const rows: PayBreakdownRow[] = lines
     .filter(([, amount]) => amount !== 0)

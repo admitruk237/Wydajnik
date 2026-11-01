@@ -13,9 +13,9 @@ import { MeasureField } from './MeasureField';
 import { PaymentField } from './PaymentField';
 import { NightBonusField } from './NightBonusField';
 import { HousingBonusField } from './HousingBonusField';
+import { AgencyLeaveField } from './AgencyLeaveField';
 import { ThresholdsField } from './ThresholdsField';
 import { SalaryFields } from './SalaryFields';
-import { SettlementPeriodField } from './SettlementPeriodField';
 import { PersonalInfoField } from './PersonalInfoField';
 import { AkordThresholdsField } from './AkordThresholdsField';
 import { DangerZoneSection } from './DangerZoneSection';
@@ -45,6 +45,8 @@ export function ProfileForm({ user }: Props) {
     paymentType,
     nightBonusEnabled,
     housingBonusEnabled,
+    agencyPaysVacation,
+    agencyPaysSickLeave,
     onValid,
     onValidContract,
   } = useProfileForm();
@@ -118,6 +120,17 @@ export function ProfileForm({ user }: Props) {
                   }
                   control={form.control}
                 />
+                <AgencyLeaveField
+                  agencyPaysVacation={agencyPaysVacation}
+                  agencyPaysSickLeave={agencyPaysSickLeave}
+                  onAgencyPaysVacationChange={(v) =>
+                    form.setValue('agencyPaysVacation', v, { shouldValidate: false })
+                  }
+                  onAgencyPaysSickLeaveChange={(v) =>
+                    form.setValue('agencyPaysSickLeave', v, { shouldValidate: false })
+                  }
+                  control={form.control}
+                />
                 <ThresholdsField
                   control={form.control}
                   fields={thresholdFields}
@@ -129,7 +142,6 @@ export function ProfileForm({ user }: Props) {
               <Form {...contractForm}>
                 <CardContent className="space-y-4 sm:space-y-6">
                   <SalaryFields control={contractForm.control} />
-                  <SettlementPeriodField control={contractForm.control} />
                   <PersonalInfoField contractForm={contractForm} />
                   <AkordThresholdsField
                     control={contractForm.control}
