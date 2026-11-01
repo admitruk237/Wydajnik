@@ -19,6 +19,7 @@ describe('AuthService', () => {
     findById: jest.fn(),
     setPasswordResetToken: jest.fn(),
     resetPassword: jest.fn(),
+    linkGoogleAccount: jest.fn(),
   } as any;
 
   const jwtService = {
@@ -140,6 +141,71 @@ describe('AuthService', () => {
       await expect(
         svc.resetPassword({ uid: 'u1', token: 'anything', newPassword: 'newpassword123' }),
       ).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
+
+  describe('refresh', () => {
+    const sharedPrefix = 'h'.repeat(80);
+    const issuedToken = `${sharedPrefix}.issued-signature`;
+    const otherToken = `${sharedPrefix}.other-signature`;
+
+    async function storedHashFor(token: string): Promise<string> {
+      jwtService.signAsync.mockResolvedValueOnce('access').mockResolvedValueOnce(token);
+      await svc.issueFor(user);
+      return usersService.setRefreshTokenHash.mock.calls.at(-1)[1];
+    }
+
+    it('accepts the refresh token that was issued last', async () => {
+      const refreshTokenHash = await storedHashFor(issuedToken);
+      usersService.findById.mockResolvedValue({ ...user, refreshTokenHash });
+      await expect(svc.refresh('u1', issuedToken)).resolves.toBeDefined();
+    });
+
+    it('rejects an older token that shares the first 72 bytes with the issued one', async () => {
+      const refreshTokenHash = await storedHashFor(issuedToken);
+      usersService.findById.mockResolvedValue({ ...user, refreshTokenHash });
+      await expect(svc.refresh('u1', otherToken)).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+  });
+
+  describe('validateOAuthUser', () => {
+    const googleLogin = {
+      email: 'a@b.com',
+      displayName: 'A',
+      provider: 'google' as const,
+      googleId: 'g-1',
+      emailVerified: true,
+    };
+
+    it('rejects an email the provider has not verified', async () => {
+      await expect(
+        svc.validateOAuthUser({ ...googleLogin, emailVerified: false }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(usersService.findByEmail).not.toHaveBeenCalled();
+    });
+
+    it('returns the account already linked to the same Google id', async () => {
+      const linked = { ...user, provider: 'google', googleId: 'g-1' };
+      usersService.findByEmail.mockResolvedValue(linked);
+      await expect(svc.validateOAuthUser(googleLogin)).resolves.toBe(linked);
+      expect(usersService.linkGoogleAccount).not.toHaveBeenCalled();
+    });
+
+    it('links a pre-registered local account and drops its password', async () => {
+      usersService.findByEmail.mockResolvedValue({ ...user, googleId: null, passwordHash: 'attacker' });
+      usersService.linkGoogleAccount.mockResolvedValue({ ...user, provider: 'google', googleId: 'g-1' });
+      const result = await svc.validateOAuthUser(googleLogin);
+      expect(usersService.linkGoogleAccount).toHaveBeenCalledWith('u1', 'g-1');
+      expect(result.googleId).toBe('g-1');
+    });
+
+    it('creates a new account when the email is unknown', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      usersService.createWithDefaults.mockResolvedValue({ ...user, provider: 'google', googleId: 'g-1' });
+      await svc.validateOAuthUser(googleLogin);
+      expect(usersService.createWithDefaults).toHaveBeenCalledWith(
+        expect.objectContaining({ email: 'a@b.com', googleId: 'g-1', provider: 'google' }),
+      );
     });
   });
 });

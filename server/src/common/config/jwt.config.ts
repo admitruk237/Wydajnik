@@ -1,10 +1,11 @@
 import { ConfigService } from '@nestjs/config';
+import type { StringValue } from 'ms';
 
 export interface JwtConfig {
   accessSecret: string;
-  accessTtl: string;
+  accessTtl: StringValue;
   refreshSecret: string;
-  refreshTtl: string;
+  refreshTtl: StringValue;
 }
 
 function required(config: ConfigService, key: string): string {
@@ -18,8 +19,8 @@ function required(config: ConfigService, key: string): string {
 export function jwtConfig(config: ConfigService): JwtConfig {
   return {
     accessSecret: required(config, 'JWT_ACCESS_SECRET'),
-    accessTtl: config.get<string>('JWT_ACCESS_TTL', '900s'),
+    accessTtl: config.get<StringValue>('JWT_ACCESS_TTL', '900s'),
     refreshSecret: required(config, 'JWT_REFRESH_SECRET'),
-    refreshTtl: config.get<string>('JWT_REFRESH_TTL', '7d'),
+    refreshTtl: config.get<StringValue>('JWT_REFRESH_TTL', '7d'),
   };
 }

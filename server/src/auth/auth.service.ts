@@ -8,7 +8,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import { UsersService } from '../users/users.service';
 import { AuthProvider, User } from '../users/entities/user.entity';
 import { MailerService } from '../common/mailer/mailer.service';
@@ -27,6 +27,17 @@ export interface TokenPair {
 }
 
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
+const REFRESH_TOKEN_HASH_ALGORITHM = 'sha256';
+
+function hashRefreshToken(refreshToken: string): string {
+  return createHash(REFRESH_TOKEN_HASH_ALGORITHM).update(refreshToken).digest('hex');
+}
+
+function isSameRefreshTokenHash(storedHash: string, refreshToken: string): boolean {
+  const expected = Buffer.from(storedHash, 'hex');
+  const actual = Buffer.from(hashRefreshToken(refreshToken), 'hex');
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
 
 @Injectable()
 export class AuthService {
@@ -60,8 +71,7 @@ export class AuthService {
   }
 
   private async persistRefresh(userId: string, refreshToken: string) {
-    const hash = await bcrypt.hash(refreshToken, 10);
-    await this.users.setRefreshTokenHash(userId, hash);
+    await this.users.setRefreshTokenHash(userId, hashRefreshToken(refreshToken));
   }
 
   async issueFor(user: { id: string; email: string }): Promise<TokenPair> {
@@ -98,8 +108,16 @@ export class AuthService {
     displayName: string;
     provider: AuthProvider;
     googleId?: string;
+    emailVerified: boolean;
   }): Promise<User> {
+    if (!data.emailVerified || !data.email) {
+      throw new UnauthorizedException('Email is not verified by the provider');
+    }
     const existing = await this.users.findByEmail(data.email);
+    if (existing && data.googleId && existing.googleId === data.googleId) return existing;
+    if (existing && data.googleId) {
+      return this.users.linkGoogleAccount(existing.id, data.googleId);
+    }
     if (existing) return existing;
     return this.users.createWithDefaults({
       email: data.email,
@@ -114,8 +132,9 @@ export class AuthService {
     if (!user || !user.refreshTokenHash) {
       throw new UnauthorizedException('Access denied');
     }
-    const ok = await bcrypt.compare(refreshToken, user.refreshTokenHash);
-    if (!ok) throw new UnauthorizedException('Access denied');
+    if (!isSameRefreshTokenHash(user.refreshTokenHash, refreshToken)) {
+      throw new UnauthorizedException('Access denied');
+    }
     return this.issueFor(user);
   }
 

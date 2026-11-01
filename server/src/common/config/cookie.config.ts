@@ -8,20 +8,19 @@ export interface AuthCookieConfig {
   refresh: { name: string } & CookieOptions;
 }
 
-// SameSite=None requires Secure, which requires HTTPS — only production
-// (which is always served over HTTPS) uses it. Dev stays on plain
-// http://localhost, so it uses Lax + non-secure instead.
+const REFRESH_COOKIE_PATH = '/api/auth';
+
 export function cookieConfig(configService: ConfigService): AuthCookieConfig {
   const isProd = configService.get('NODE_ENV') === 'production';
   const { accessTtl, refreshTtl } = jwtConfig(configService);
   const shared: CookieOptions = {
     httpOnly: true,
     secure: isProd,
-    sameSite: isProd ? 'none' : 'lax',
+    sameSite: 'lax',
   };
 
   return {
-    access: { name: 'accessToken', path: '/', maxAge: ms(accessTtl as ms.StringValue), ...shared },
-    refresh: { name: 'refreshToken', path: '/auth', maxAge: ms(refreshTtl as ms.StringValue), ...shared },
+    access: { name: 'accessToken', path: '/', maxAge: ms(accessTtl), ...shared },
+    refresh: { name: 'refreshToken', path: REFRESH_COOKIE_PATH, maxAge: ms(refreshTtl), ...shared },
   };
 }

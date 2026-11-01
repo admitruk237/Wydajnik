@@ -22,14 +22,15 @@ describe('cookieConfig', () => {
     expect(result.refresh.sameSite).toBe('lax');
   });
 
-  it('uses SameSite=None and secure cookies in production', () => {
+  it('uses SameSite=Lax and secure cookies in production', () => {
     const config = makeConfig({ ...requiredSecrets, NODE_ENV: 'production' });
     const result = cookieConfig(config);
     expect(result.access.secure).toBe(true);
-    expect(result.access.sameSite).toBe('none');
+    expect(result.access.sameSite).toBe('lax');
     expect(result.refresh.secure).toBe(true);
-    expect(result.refresh.sameSite).toBe('none');
+    expect(result.refresh.sameSite).toBe('lax');
   });
+
 
   it('derives maxAge in milliseconds from the JWT TTL env vars', () => {
     const config = makeConfig({
@@ -42,11 +43,11 @@ describe('cookieConfig', () => {
     expect(result.refresh.maxAge).toBe(24 * 60 * 60 * 1000);
   });
 
-  it('scopes the access cookie to / and the refresh cookie to /auth', () => {
+  it('scopes the access cookie to / and the refresh cookie to /api/auth', () => {
     const config = makeConfig({ ...requiredSecrets });
     const result = cookieConfig(config);
     expect(result.access.path).toBe('/');
-    expect(result.refresh.path).toBe('/auth');
+    expect(result.refresh.path).toBe('/api/auth');
   });
 
   it('names the cookies accessToken and refreshToken, both httpOnly', () => {

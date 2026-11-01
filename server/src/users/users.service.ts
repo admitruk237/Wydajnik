@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, AuthProvider } from './entities/user.entity';
+import { DailyEntry } from '../entries/entities/daily-entry.entity';
 import { buildDefaultSettings } from '../settings/default-settings';
 import { buildDefaultContractSettings } from '../contract-settings/default-contract-settings';
 
@@ -13,6 +14,10 @@ export class UsersService {
 
   findById(id: string): Promise<User | null> {
     return this.users.findOne({ where: { id }, relations: ['settings'] });
+  }
+
+  hasEntries(id: string): Promise<boolean> {
+    return this.users.manager.exists(DailyEntry, { where: { user: { id } } });
   }
 
   findByEmail(email: string): Promise<User | null> {
@@ -37,6 +42,21 @@ export class UsersService {
       contractSettings: buildDefaultContractSettings(),
     });
     return this.users.save(user);
+  }
+
+  async linkGoogleAccount(id: string, googleId: string): Promise<User> {
+    await this.users.update(
+      { id },
+      {
+        googleId,
+        provider: 'google',
+        passwordHash: null,
+        passwordResetTokenHash: null,
+        passwordResetTokenExpiresAt: null,
+        refreshTokenHash: null,
+      },
+    );
+    return this.users.findOneOrFail({ where: { id } });
   }
 
   async setRefreshTokenHash(id: string, hash: string | null): Promise<void> {

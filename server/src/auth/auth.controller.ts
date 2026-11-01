@@ -7,12 +7,15 @@ import {
   Req,
   Res,
   UseGuards,
+  UseFilters,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
 import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
 import { AuthService } from './auth.service';
+import { GoogleAuthFailureFilter } from './google-auth-failure.filter';
+import { DEFAULT_CLIENT_URL } from './constants/auth.constants';
 import type { TokenPair } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -118,6 +121,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseFilters(GoogleAuthFailureFilter)
   @UseGuards(AuthGuard('google'))
   @Get(AUTH_ROUTES.GOOGLE_CALLBACK)
   async googleCallback(@Req() req: any, @Res() res: Response) {
@@ -127,10 +131,7 @@ export class AuthController {
 
   private redirectAfterAuth(res: Response, tokens: TokenPair): void {
     this.setAuthCookies(res, tokens);
-    const clientUrl = this.config.get<string>(
-      'CLIENT_URL',
-      'http://localhost:3000',
-    );
+    const clientUrl = this.config.get<string>('CLIENT_URL', DEFAULT_CLIENT_URL);
     res.redirect(`${clientUrl}/auth/callback`);
   }
 }
