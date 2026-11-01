@@ -17,7 +17,7 @@ const EVENING: ScheduleBrush = { kind: 'shift', start: '18:00', end: '02:00' };
 const NIGHT: ScheduleBrush = { kind: 'shift', start: '22:00', end: '06:00' };
 
 function work(date: string, shiftStart: string | null, shiftEnd: string | null): ScheduleDay {
-  return { date, dayType: 'work', shiftStart, shiftEnd, leaveHours: null };
+  return { date, dayType: 'work', shiftStart, shiftEnd, leaveHours: null, partialLeaveType: null, partialLeaveStart: null, partialLeaveEnd: null };
 }
 
 const VACATION: ScheduleDay = {
@@ -26,6 +26,9 @@ const VACATION: ScheduleDay = {
   shiftStart: null,
   shiftEnd: null,
   leaveHours: 8,
+  partialLeaveType: null,
+  partialLeaveStart: null,
+  partialLeaveEnd: null,
 };
 
 describe('scheduleDraft', () => {

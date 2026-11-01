@@ -1,10 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/ui/dialog";
+import { FormDialog } from "@/shared/ui/form-dialog";
 import { formatMonthLabel } from "@/shared/lib/format";
 import { useUnsavedChangesGuard } from "../model/useUnsavedChangesGuard";
 import { ScheduleEditorBody } from "./ScheduleEditorBody";
@@ -35,25 +30,23 @@ export function ScheduleEditor({
   } = useUnsavedChangesGuard(onOpenChange);
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent placement="top">
-        <DialogHeader>
-          <DialogTitle>
-            {t("editorTitle", { month: formatMonthLabel(month, locale) })}
-          </DialogTitle>
-        </DialogHeader>
-        <ScheduleEditorBody
-          month={month}
-          isShiftTimeRequired={isShiftTimeRequired}
-          onSaved={handleSaved}
-          onDirtyChange={handleDirtyChange}
-        />
-        <UnsavedChangesDialog
-          open={isConfirmOpen}
-          onKeepEditing={handleKeepEditing}
-          onDiscard={handleDiscard}
-        />
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      placement="top"
+      title={t("editorTitle", { month: formatMonthLabel(month, locale) })}
+    >
+      <ScheduleEditorBody
+        month={month}
+        isShiftTimeRequired={isShiftTimeRequired}
+        onSaved={handleSaved}
+        onDirtyChange={handleDirtyChange}
+      />
+      <UnsavedChangesDialog
+        open={isConfirmOpen}
+        onKeepEditing={handleKeepEditing}
+        onDiscard={handleDiscard}
+      />
+    </FormDialog>
   );
 }

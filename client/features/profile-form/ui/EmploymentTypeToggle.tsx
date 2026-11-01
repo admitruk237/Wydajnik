@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Button } from '@/shared/ui/button';
 import { Label } from '@/shared/ui/label';
+import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { CardContent } from '@/shared/ui/card';
 import type { EmploymentType } from '@/entities/settings';
 
@@ -18,22 +18,15 @@ export function EmploymentTypeToggle({ employmentType, onEmploymentTypeChange }:
   return (
     <CardContent className="space-y-2 border-b pb-4">
       <Label>{t('employmentTypeLabel')}</Label>
-      <div className="flex gap-3">
-        <Button
-          type="button"
-          variant={employmentType !== 'umowa_o_prace' ? 'default' : 'outline'}
-          onClick={() => onEmploymentTypeChange('zlecenie')}
-        >
-          {tOnboarding('employmentTypeZlecenie')}
-        </Button>
-        <Button
-          type="button"
-          variant={employmentType === 'umowa_o_prace' ? 'default' : 'outline'}
-          onClick={() => onEmploymentTypeChange('umowa_o_prace')}
-        >
-          {tOnboarding('employmentTypeUmowaOPrace')}
-        </Button>
-      </div>
+      <SegmentedControl
+        label={t('employmentTypeLabel')}
+        options={[
+          { value: 'zlecenie', label: tOnboarding('employmentTypeZlecenie') },
+          { value: 'umowa_o_prace', label: tOnboarding('employmentTypeUmowaOPrace') },
+        ]}
+        value={employmentType ?? 'zlecenie'}
+        onChange={onEmploymentTypeChange}
+      />
     </CardContent>
   );
 }

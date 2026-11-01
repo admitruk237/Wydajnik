@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Button } from '@/shared/ui/button';
 import { Label } from '@/shared/ui/label';
+import { SegmentedControl } from '@/shared/ui/segmented-control';
 import type { PaymentType } from '@/entities/settings';
 
 interface Props {
@@ -17,22 +17,15 @@ export function PaymentField({ paymentType, onPaymentTypeChange }: Props) {
   return (
     <div className="space-y-2">
       <Label>{t('paymentLabel')}</Label>
-      <div className="flex gap-3">
-        <Button
-          type="button"
-          variant={paymentType === 'per_hour' ? 'default' : 'outline'}
-          onClick={() => onPaymentTypeChange('per_hour')}
-        >
-          {tOnboarding('paymentPerHour')}
-        </Button>
-        <Button
-          type="button"
-          variant={paymentType === 'per_package' ? 'default' : 'outline'}
-          onClick={() => onPaymentTypeChange('per_package')}
-        >
-          {tOnboarding('paymentPerPackage')}
-        </Button>
-      </div>
+      <SegmentedControl
+        label={t('paymentLabel')}
+        options={[
+          { value: 'per_hour', label: tOnboarding('paymentPerHour') },
+          { value: 'per_package', label: tOnboarding('paymentPerPackage') },
+        ]}
+        value={paymentType}
+        onChange={onPaymentTypeChange}
+      />
     </div>
   );
 }

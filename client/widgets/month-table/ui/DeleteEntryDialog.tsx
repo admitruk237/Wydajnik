@@ -1,15 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/shared/ui/dialog';
-import { Button } from '@/shared/ui/button';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 
 interface Props {
   open: boolean;
@@ -23,21 +15,16 @@ export function DeleteEntryDialog({ open, onOpenChange, onConfirm, isDeleting }:
   const tCommon = useTranslations('common');
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('deleteButton')}</DialogTitle>
-          <DialogDescription>{t('deleteConfirm')}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {tCommon('cancel')}
-          </Button>
-          <Button variant="destructive" onClick={onConfirm} disabled={isDeleting}>
-            {tCommon('delete')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('deleteButton')}
+      description={t('deleteConfirm')}
+      cancelLabel={tCommon('cancel')}
+      confirmLabel={tCommon('delete')}
+      confirmVariant="destructive"
+      isConfirming={isDeleting}
+      onConfirm={onConfirm}
+    />
   );
 }

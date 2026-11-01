@@ -16,6 +16,9 @@ const WORK_DAY: ScheduleDay = {
   shiftStart: '08:00',
   shiftEnd: '16:00',
   leaveHours: null,
+  partialLeaveType: null,
+  partialLeaveStart: null,
+  partialLeaveEnd: null,
 };
 
 const OTHER_DAY: ScheduleDay = { ...WORK_DAY, date: '2026-07-07' };

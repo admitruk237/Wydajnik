@@ -9,7 +9,7 @@ import {
   useScheduleQuery,
 } from '@/entities/schedule';
 import { entriesQueryKeyPrefix } from '@/entities/entry';
-import { formatTimeInput } from '@/features/entry-form';
+import { formatTimeInput } from '@/shared/lib/timeInput';
 import { UNDO_SHORTCUT_KEY } from './constants';
 import {
   beginStroke,
@@ -36,7 +36,7 @@ import {
   type ScheduleDraft,
   type ShiftTimes,
 } from './scheduleDraft';
-import { getShiftDuration, type ShiftDuration } from './shiftDuration';
+import { getShiftDuration, type ShiftDuration } from '@/shared/lib/shiftDuration';
 
 const EMPTY_SHIFT: ShiftTimes = { start: '', end: '' };
 

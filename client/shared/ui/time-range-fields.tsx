@@ -1,12 +1,12 @@
 import { useId } from 'react';
-import { completeTimeInput } from '@/features/entry-form';
+import { completeTimeInput } from '@/shared/lib/timeInput';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import {
-  SHIFT_TIME_PLACEHOLDER_END,
-  SHIFT_TIME_PLACEHOLDER_START,
-  SHIFT_TIME_MAX_LENGTH,
-} from '../model/constants';
+  TIME_INPUT_MAX_LENGTH,
+  TIME_PLACEHOLDER_END,
+  TIME_PLACEHOLDER_START,
+} from '@/shared/config/time';
 
 interface Props {
   startLabel: string;
@@ -18,7 +18,7 @@ interface Props {
   onEndChange: (value: string) => void;
 }
 
-export function ShiftTimeFields({
+export function TimeRangeFields({
   startLabel,
   endLabel,
   start,
@@ -39,8 +39,8 @@ export function ShiftTimeFields({
             id={startId}
             type="text"
             inputMode="numeric"
-            placeholder={SHIFT_TIME_PLACEHOLDER_START}
-            maxLength={SHIFT_TIME_MAX_LENGTH}
+            placeholder={TIME_PLACEHOLDER_START}
+            maxLength={TIME_INPUT_MAX_LENGTH}
             value={start}
             onChange={(e) => onStartChange(e.target.value)}
             onBlur={(e) => onStartChange(completeTimeInput(e.target.value))}
@@ -52,8 +52,8 @@ export function ShiftTimeFields({
             id={endId}
             type="text"
             inputMode="numeric"
-            placeholder={SHIFT_TIME_PLACEHOLDER_END}
-            maxLength={SHIFT_TIME_MAX_LENGTH}
+            placeholder={TIME_PLACEHOLDER_END}
+            maxLength={TIME_INPUT_MAX_LENGTH}
             value={end}
             onChange={(e) => onEndChange(e.target.value)}
             onBlur={(e) => onEndChange(completeTimeInput(e.target.value))}

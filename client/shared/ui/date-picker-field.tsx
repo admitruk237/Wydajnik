@@ -1,55 +1,63 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
 import { CalendarIcon } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import { Button } from '@/shared/ui/button';
-import { Label } from '@/shared/ui/label';
 import { Calendar } from '@/shared/ui/calendar';
+import { Label } from '@/shared/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { DATE_PICKER_LOCALES } from '@/shared/config/datePickerLocales';
 import { dateStrToTs, formatFullDate } from '@/shared/lib/format';
 import type { AppLocale } from '@/i18n/routing';
-import { DATE_PICKER_LOCALES } from '../model/constants';
 
 interface Props {
-  date: string;
+  id: string;
+  label: string;
+  value: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDateSelect: (selected: Date) => void;
-  onDisabledSelect: () => void;
+  onSelect: (date: Date) => void;
+  disabled?: (date: Date) => boolean;
+  onDisabledSelect?: () => void;
+  maxDate?: Date;
 }
 
-function isFutureDate(day: Date): boolean {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return day.getTime() > today.getTime();
-}
-
-export function EntryDateField({ date, open, onOpenChange, onDateSelect, onDisabledSelect }: Props) {
-  const t = useTranslations('log');
+export function DatePickerField({
+  id,
+  label,
+  value,
+  open,
+  onOpenChange,
+  onSelect,
+  disabled,
+  onDisabledSelect,
+  maxDate,
+}: Props) {
   const locale = useLocale();
 
   return (
-    <div className="space-y-1">
-      <Label htmlFor="date">{t('date')}</Label>
+    <div className="min-w-0 space-y-1">
+      <Label htmlFor={id}>{label}</Label>
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
           <Button
-            id="date"
+            id={id}
             type="button"
             variant="outline"
-            className="w-full justify-start text-left font-normal"
+            className="w-full justify-start px-3 text-left font-normal"
           >
-            <CalendarIcon className="h-4 w-4" />
-            {formatFullDate(date, locale)}
+            <CalendarIcon aria-hidden />
+            <span className="truncate">{formatFullDate(value, locale)}</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
           <Calendar
-            selected={new Date(dateStrToTs(date))}
-            onSelect={onDateSelect}
+            selected={new Date(dateStrToTs(value))}
+            onSelect={onSelect}
             locale={DATE_PICKER_LOCALES[locale as AppLocale]}
-            disabled={isFutureDate}
+            disabled={disabled}
             onDisabledSelect={onDisabledSelect}
+            maxDate={maxDate}
           />
         </PopoverContent>
       </Popover>

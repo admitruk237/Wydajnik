@@ -14,6 +14,9 @@ function scheduleDay(overrides: Partial<ScheduleDay> = {}): ScheduleDay {
     shiftStart: '06:00',
     shiftEnd: '14:00',
     leaveHours: null,
+    partialLeaveType: null,
+    partialLeaveStart: null,
+    partialLeaveEnd: null,
     ...overrides,
   };
 }

@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { formatWeekdayShort } from '@/shared/lib/format';
 import type { ScheduleDraft } from '../model/scheduleDraft';
 import { dayCellView } from '../model/dayCellView';
-import { WEEKDAY_INDEXES } from '../model/constants';
+import { WEEKDAY_INDEXES } from '@/shared/lib/calendar';
 import { ScheduleDayCell } from './ScheduleDayCell';
 
 interface Props {

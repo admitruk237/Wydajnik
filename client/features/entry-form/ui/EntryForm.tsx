@@ -4,11 +4,11 @@ import { useTranslations } from 'next-intl';
 import { Input } from '@/shared/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
 import { Button } from '@/shared/ui/button';
+import { DatePickerField } from '@/shared/ui/date-picker-field';
 import type { ProductivityMeasure } from '@/entities/settings';
 import { START_TIME_PLACEHOLDER, END_TIME_PLACEHOLDER } from '../model/constants';
-import { completeTimeInput, formatTimeInput } from '../model/formatTimeInput';
+import { completeTimeInput, formatTimeInput } from '@/shared/lib/timeInput';
 import { useEntryForm } from '../model/useEntryForm';
-import { EntryDateField } from './EntryDateField';
 import { CounterValueField } from './CounterValueField';
 import { SuspiciousValueDialog } from './SuspiciousValueDialog';
 
@@ -27,6 +27,8 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     setCalendarOpen,
     handleDateSelect,
     handleFutureDateClick,
+    today,
+    isFutureDate,
     counterValue,
     handleCounterValueChange,
     form,
@@ -42,12 +44,16 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
   return (
     <Form {...form}>
       <form className="flex flex-col gap-3 sm:gap-4" onSubmit={form.handleSubmit(onValid)}>
-        <EntryDateField
-          date={date}
+        <DatePickerField
+          id="entry-date"
+          label={t('date')}
+          value={date}
           open={calendarOpen}
           onOpenChange={setCalendarOpen}
-          onDateSelect={handleDateSelect}
+          onSelect={handleDateSelect}
+          disabled={isFutureDate}
           onDisabledSelect={handleFutureDateClick}
+          maxDate={today}
         />
 
         <FormField

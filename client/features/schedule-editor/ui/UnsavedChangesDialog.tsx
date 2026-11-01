@@ -1,13 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { Button } from '@/shared/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/shared/ui/dialog';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 
 interface Props {
   open: boolean;
@@ -19,21 +11,16 @@ export function UnsavedChangesDialog({ open, onKeepEditing, onDiscard }: Props) 
   const t = useTranslations('schedule');
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onKeepEditing()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('unsavedChangesTitle')}</DialogTitle>
-          <DialogDescription>{t('unsavedChangesDescription')}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button type="button" onClick={onKeepEditing}>
-            {t('keepEditing')}
-          </Button>
-          <Button type="button" variant="outline" onClick={onDiscard}>
-            {t('closeWithoutSaving')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={(nextOpen) => !nextOpen && onKeepEditing()}
+      title={t('unsavedChangesTitle')}
+      description={t('unsavedChangesDescription')}
+      cancelLabel={t('keepEditing')}
+      cancelVariant="default"
+      confirmLabel={t('closeWithoutSaving')}
+      confirmVariant="outline"
+      onConfirm={onDiscard}
+    />
   );
 }

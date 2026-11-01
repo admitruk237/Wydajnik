@@ -2,13 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Share, SquarePlus, Check, type LucideIcon } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/shared/ui/dialog';
+import { FormDialog } from '@/shared/ui/form-dialog';
 import { Button } from '@/shared/ui/button';
 
 interface Step {
@@ -32,12 +26,13 @@ export function IosInstallDialog({ open, isNonSafariIos, onOpenChange }: Props) 
   const t = useTranslations('installApp');
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t('iosTitle')}</DialogTitle>
-          <DialogDescription>{t('iosDescription')}</DialogDescription>
-        </DialogHeader>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      size="narrow"
+      title={t('iosTitle')}
+      description={t('iosDescription')}
+    >
 
         <ol className="flex flex-col gap-3">
           {STEPS.map(({ icon: Icon, messageKey }) => (
@@ -57,7 +52,6 @@ export function IosInstallDialog({ open, isNonSafariIos, onOpenChange }: Props) 
         )}
 
         <Button onClick={() => onOpenChange(false)}>{t('iosClose')}</Button>
-      </DialogContent>
-    </Dialog>
+    </FormDialog>
   );
 }

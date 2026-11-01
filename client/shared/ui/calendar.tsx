@@ -25,9 +25,10 @@ interface Props {
   locale: Locale;
   disabled?: (date: Date) => boolean;
   onDisabledSelect?: (date: Date) => void;
+  maxDate?: Date;
 }
 
-export function Calendar({ selected, onSelect, locale, disabled, onDisabledSelect }: Props) {
+export function Calendar({ selected, onSelect, locale, disabled, onDisabledSelect, maxDate }: Props) {
   const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(selected));
 
   const weekStartsOn = locale.options?.weekStartsOn ?? 1;
@@ -39,7 +40,8 @@ export function Calendar({ selected, onSelect, locale, disabled, onDisabledSelec
     end: endOfWeek(gridStart, { weekStartsOn }),
   }).map((day) => format(day, 'EEEEEE', { locale }));
 
-  const isNextMonthDisabled = startOfMonth(visibleMonth) >= startOfMonth(new Date());
+  const isNextMonthDisabled =
+    maxDate !== undefined && startOfMonth(visibleMonth) >= startOfMonth(maxDate);
 
   return (
     <div className="w-fit space-y-3 p-3">

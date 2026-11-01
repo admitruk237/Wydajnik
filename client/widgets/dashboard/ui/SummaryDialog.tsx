@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
+import { FormDialog } from '@/shared/ui/form-dialog';
 import { SummaryEntryForm } from '@/features/summary-entry';
 import type { ProductivityMeasure } from '@/entities/settings';
 
@@ -14,15 +14,10 @@ export function SummaryDialog({ open, productivityMeasure, onOpenChange, onSaved
   const t = useTranslations('dashboard');
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('summaryButton')}</DialogTitle>
-        </DialogHeader>
-        {productivityMeasure && (
-          <SummaryEntryForm productivityMeasure={productivityMeasure} onSaved={onSaved} />
-        )}
-      </DialogContent>
-    </Dialog>
+    <FormDialog open={open} onOpenChange={onOpenChange} title={t('summaryButton')}>
+      {productivityMeasure && (
+        <SummaryEntryForm productivityMeasure={productivityMeasure} onSaved={onSaved} />
+      )}
+    </FormDialog>
   );
 }

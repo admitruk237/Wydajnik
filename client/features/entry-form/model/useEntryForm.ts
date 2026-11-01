@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { toDateStr } from '@/shared/lib/format';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useForm, type UseFormReturn } from 'react-hook-form';
@@ -22,6 +23,8 @@ interface UseEntryFormResult {
   setCalendarOpen: (open: boolean) => void;
   handleDateSelect: (selected: Date) => void;
   handleFutureDateClick: () => void;
+  today: Date;
+  isFutureDate: (day: Date) => boolean;
   counterValue: string;
   handleCounterValueChange: (raw: string) => void;
   form: UseFormReturn<EntryFormInput, unknown, EntryFormOutput>;
@@ -29,6 +32,12 @@ interface UseEntryFormResult {
   pendingConfirmValue: EntryFormOutput | null;
   handleCancelSuspiciousValue: () => void;
   handleConfirmSuspiciousValue: () => Promise<void>;
+}
+
+function isFutureDate(day: Date): boolean {
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+  return day.getTime() > endOfToday.getTime();
 }
 
 function hasUserInput(values: EntryFormInput): boolean {
@@ -44,6 +53,7 @@ export function useEntryForm(
   const tv = useTranslations('validation');
   const [date, setDate] = useState(initialDate);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [today] = useState(() => new Date());
   const [counterValue, setCounterValue] = useState('');
   const [pendingConfirmValue, setPendingConfirmValue] = useState<EntryFormOutput | null>(null);
 
@@ -169,10 +179,7 @@ export function useEntryForm(
   }
 
   function handleDateSelect(selected: Date) {
-    const year = selected.getFullYear();
-    const month = String(selected.getMonth() + 1).padStart(2, '0');
-    const day = String(selected.getDate()).padStart(2, '0');
-    setDate(`${year}-${month}-${day}`);
+    setDate(toDateStr(selected));
     setCalendarOpen(false);
   }
 
@@ -227,6 +234,8 @@ export function useEntryForm(
     calendarOpen,
     setCalendarOpen,
     handleDateSelect,
+    today,
+    isFutureDate,
     handleFutureDateClick,
     counterValue,
     handleCounterValueChange,

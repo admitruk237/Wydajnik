@@ -1,5 +1,6 @@
-import { shiftKey, type ScheduleDay, type ScheduleDayType } from '@/entities/schedule';
-import { DAYS_IN_WEEK, LAST_WORKING_WEEKDAY_INDEX, SHIFT_TIME_PATTERN } from './constants';
+import { NO_PARTIAL_LEAVE, shiftKey, type ScheduleDay, type ScheduleDayType } from '@/entities/schedule';
+import { TIME_PATTERN } from '@/shared/config/time';
+import { isWorkingWeekday, mondayFirstWeekday, monthDates } from '@/shared/lib/calendar';
 
 export type ScheduleDraft = Record<string, ScheduleDay>;
 
@@ -19,7 +20,7 @@ export interface DraftChanges {
   deletes: string[];
 }
 
-const LEAVE_DAY_TYPES: readonly ScheduleDayType[] = ['vacation', 'childcare', 'sick'];
+const LEAVE_DAY_TYPES: readonly ScheduleDayType[] = ['vacation', 'childcare', 'sick', 'force_majeure'];
 
 export function isLeaveDay(day: ScheduleDay | undefined): boolean {
   return day !== undefined && LEAVE_DAY_TYPES.includes(day.dayType);
@@ -29,32 +30,34 @@ export function draftFromDays(days: ScheduleDay[]): ScheduleDraft {
   return Object.fromEntries(days.map((day) => [day.date, day]));
 }
 
-export function monthDates(month: string): string[] {
-  const [year, monthNumber] = month.split('-').map(Number);
-  const lastDay = new Date(year, monthNumber, 0).getDate();
-  return Array.from(
-    { length: lastDay },
-    (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`
-  );
-}
-
-export function mondayFirstWeekday(date: string): number {
-  const [year, monthNumber, day] = date.split('-').map(Number);
-  const sundayFirst = new Date(year, monthNumber - 1, day).getDay();
-  return (sundayFirst + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
-}
-
 export function buildMonthGrid(month: string): (string | null)[] {
   const dates = monthDates(month);
   const leadingBlanks = Array.from({ length: mondayFirstWeekday(dates[0]) }, () => null);
   return [...leadingBlanks, ...dates];
 }
 
+function keptPartialLeave(
+  existing: ScheduleDay | undefined,
+  brush: Exclude<ScheduleBrush, { kind: 'clear' }>
+): Pick<ScheduleDay, 'leaveHours' | 'partialLeaveType' | 'partialLeaveStart' | 'partialLeaveEnd'> {
+  const keepsWorkDay = brush.kind === 'shift' || brush.kind === 'work';
+  if (keepsWorkDay && existing?.dayType === 'work' && existing.partialLeaveType) {
+    return {
+      leaveHours: existing.leaveHours,
+      partialLeaveType: existing.partialLeaveType,
+      partialLeaveStart: existing.partialLeaveStart,
+      partialLeaveEnd: existing.partialLeaveEnd,
+    };
+  }
+  return { leaveHours: null, ...NO_PARTIAL_LEAVE };
+}
+
 function dayFromBrush(
   date: string,
-  brush: Exclude<ScheduleBrush, { kind: 'clear' }>
+  brush: Exclude<ScheduleBrush, { kind: 'clear' }>,
+  existing: ScheduleDay | undefined
 ): ScheduleDay {
-  const base = { date, shiftStart: null, shiftEnd: null, leaveHours: null };
+  const base = { date, shiftStart: null, shiftEnd: null, ...keptPartialLeave(existing, brush) };
   if (brush.kind === 'shift') {
     return { ...base, dayType: 'work', shiftStart: brush.start, shiftEnd: brush.end };
   }
@@ -70,7 +73,7 @@ export function applyBrush(
   for (const date of dates) {
     if (isLeaveDay(next[date])) continue;
     if (brush.kind === 'clear') delete next[date];
-    else next[date] = dayFromBrush(date, brush);
+    else next[date] = dayFromBrush(date, brush, next[date]);
   }
   return next;
 }
@@ -80,9 +83,7 @@ export function fillWeekdays(
   month: string,
   brush: ScheduleBrush
 ): ScheduleDraft {
-  const weekdays = monthDates(month).filter(
-    (date) => mondayFirstWeekday(date) <= LAST_WORKING_WEEKDAY_INDEX
-  );
+  const weekdays = monthDates(month).filter(isWorkingWeekday);
   return applyBrush(draft, weekdays, brush);
 }
 
@@ -110,8 +111,8 @@ export function collectShiftStamps(days: ScheduleDay[]): ShiftTimes[] {
 
 export function isValidShiftTimes(shift: ShiftTimes): boolean {
   return (
-    SHIFT_TIME_PATTERN.test(shift.start) &&
-    SHIFT_TIME_PATTERN.test(shift.end) &&
+    TIME_PATTERN.test(shift.start) &&
+    TIME_PATTERN.test(shift.end) &&
     shift.start !== shift.end
   );
 }
@@ -132,7 +133,10 @@ function isSameDay(a: ScheduleDay, b: ScheduleDay): boolean {
     a.dayType === b.dayType &&
     a.shiftStart === b.shiftStart &&
     a.shiftEnd === b.shiftEnd &&
-    a.leaveHours === b.leaveHours
+    a.leaveHours === b.leaveHours &&
+    a.partialLeaveType === b.partialLeaveType &&
+    a.partialLeaveStart === b.partialLeaveStart &&
+    a.partialLeaveEnd === b.partialLeaveEnd
   );
 }
 

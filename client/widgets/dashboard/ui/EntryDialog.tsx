@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
+import { FormDialog } from '@/shared/ui/form-dialog';
 import { EntryForm } from '@/features/entry-form';
 import type { ProductivityMeasure } from '@/entities/settings';
 
@@ -14,15 +14,10 @@ export function EntryDialog({ date, productivityMeasure, onOpenChange, onSaved }
   const tLog = useTranslations('log');
 
   return (
-    <Dialog open={date !== null} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{tLog('title')}</DialogTitle>
-        </DialogHeader>
-        {date && productivityMeasure && (
-          <EntryForm initialDate={date} productivityMeasure={productivityMeasure} onSaved={onSaved} />
-        )}
-      </DialogContent>
-    </Dialog>
+    <FormDialog open={date !== null} onOpenChange={onOpenChange} title={tLog('title')}>
+      {date && productivityMeasure && (
+        <EntryForm initialDate={date} productivityMeasure={productivityMeasure} onSaved={onSaved} />
+      )}
+    </FormDialog>
   );
 }

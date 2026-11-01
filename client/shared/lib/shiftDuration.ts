@@ -1,4 +1,4 @@
-import { SHIFT_TIME_PATTERN } from './constants';
+import { TIME_PATTERN } from '@/shared/config/time';
 
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
@@ -26,7 +26,7 @@ function nightOverlapMinutes(startMinute: number, endMinute: number): number {
 }
 
 export function getShiftDuration(start: string | null, end: string | null): ShiftDuration | null {
-  if (!start || !end || !SHIFT_TIME_PATTERN.test(start) || !SHIFT_TIME_PATTERN.test(end)) {
+  if (!start || !end || !TIME_PATTERN.test(start) || !TIME_PATTERN.test(end)) {
     return null;
   }
   const startMinute = toMinutes(start);

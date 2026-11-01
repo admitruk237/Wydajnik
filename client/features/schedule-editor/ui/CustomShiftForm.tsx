@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl';
 import { formatNumber } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import type { ShiftTimes } from '../model/scheduleDraft';
-import type { ShiftDuration } from '../model/shiftDuration';
-import { ShiftTimeFields } from './ShiftTimeFields';
+import type { ShiftDuration } from '@/shared/lib/shiftDuration';
+import { TimeRangeFields } from '@/shared/ui/time-range-fields';
 
 interface Props {
   shift: ShiftTimes;
@@ -32,7 +32,7 @@ export function CustomShiftForm({
 
   return (
     <div className="space-y-3 rounded-md border p-3">
-      <ShiftTimeFields
+      <TimeRangeFields
         startLabel={t('shiftStart')}
         endLabel={t('shiftEnd')}
         start={shift.start}

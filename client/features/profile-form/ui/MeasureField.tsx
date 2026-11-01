@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Button } from '@/shared/ui/button';
 import { Label } from '@/shared/ui/label';
+import { SegmentedControl } from '@/shared/ui/segmented-control';
 import type { ProductivityMeasure } from '@/entities/settings';
 
 interface Props {
@@ -17,22 +17,15 @@ export function MeasureField({ productivityMeasure, onProductivityMeasureChange 
   return (
     <div className="space-y-2">
       <Label>{t('measureLabel')}</Label>
-      <div className="flex gap-3">
-        <Button
-          type="button"
-          variant={productivityMeasure === 'points' ? 'default' : 'outline'}
-          onClick={() => onProductivityMeasureChange('points')}
-        >
-          {tOnboarding('measurePoints')}
-        </Button>
-        <Button
-          type="button"
-          variant={productivityMeasure === 'packages' ? 'default' : 'outline'}
-          onClick={() => onProductivityMeasureChange('packages')}
-        >
-          {tOnboarding('measurePackages')}
-        </Button>
-      </div>
+      <SegmentedControl
+        label={t('measureLabel')}
+        options={[
+          { value: 'points', label: tOnboarding('measurePoints') },
+          { value: 'packages', label: tOnboarding('measurePackages') },
+        ]}
+        value={productivityMeasure}
+        onChange={onProductivityMeasureChange}
+      />
     </div>
   );
 }

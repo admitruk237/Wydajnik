@@ -1,9 +1,2 @@
-export const SHIFT_TIME_PLACEHOLDER_START = '18:00';
-export const SHIFT_TIME_PLACEHOLDER_END = '02:00';
-export const DAYS_IN_WEEK = 7;
-export const WEEKDAY_INDEXES = [0, 1, 2, 3, 4, 5, 6] as const;
-export const LAST_WORKING_WEEKDAY_INDEX = 4;
-export const SHIFT_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
-export const SHIFT_TIME_MAX_LENGTH = 5;
 export const MAX_HISTORY_STEPS = 100;
 export const UNDO_SHORTCUT_KEY = 'z';

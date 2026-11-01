@@ -41,8 +41,13 @@ const dialogContentVariants = cva(
           "top-[50%] translate-y-[-50%] data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-top-[48%]",
         top: "top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto sm:top-8 sm:max-h-[calc(100dvh-4rem)]",
       },
+      size: {
+        default: "",
+        narrow: "max-w-sm",
+        medium: "max-w-md",
+      },
     },
-    defaultVariants: { placement: "center" },
+    defaultVariants: { placement: "center", size: "default" },
   }
 )
 
@@ -50,14 +55,14 @@ const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> &
     VariantProps<typeof dialogContentVariants>
->(({ className, children, placement, ...props }, ref) => (
+>(({ className, children, placement, size, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
         cardVariants({ surface: "modal" }),
-        dialogContentVariants({ placement }),
+        dialogContentVariants({ placement, size }),
         className
       )}
       {...props}

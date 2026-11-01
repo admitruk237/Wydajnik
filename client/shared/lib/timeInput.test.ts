@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { completeTimeInput, formatTimeInput } from './formatTimeInput';
+import { completeTimeInput, formatTimeInput } from './timeInput';
 
 describe('formatTimeInput', () => {
   it('passes through digits when there are 2 or fewer', () => {
