@@ -2,6 +2,13 @@ import { BadRequestException } from '@nestjs/common';
 import { EntriesService } from './entries.service';
 import { CalculationService } from '../calculation/calculation.service';
 
+function noScheduleService() {
+  return {
+    findRange: jest.fn().mockResolvedValue([]),
+    findByDate: jest.fn().mockResolvedValue(null),
+  } as any;
+}
+
 describe('EntriesService.getMonth', () => {
   const calc = new CalculationService();
 
@@ -29,9 +36,10 @@ describe('EntriesService.getMonth', () => {
     getForUser: jest.fn().mockResolvedValue({ ...settings, employmentType: 'zlecenie' }),
   } as any;
   const contractSettingsService = {} as any;
+  const scheduleService = noScheduleService();
 
   it('returns per-day results + monthly summary + widgets', async () => {
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
     const result = await svc.getMonth('u1', '2026-06');
     expect(result.days).toHaveLength(2);
     expect(result.days[0].result.threshold?.level).toBe(2);
@@ -42,7 +50,7 @@ describe('EntriesService.getMonth', () => {
   });
 
   it('strips seconds from Postgres time columns (HH:MM:SS -> HH:mm)', async () => {
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
     const result = await svc.getMonth('u1', '2026-06');
     expect(result.days[0].startTime).toBe('20:00');
     expect(result.days[0].endTime).toBe('05:00');
@@ -59,6 +67,8 @@ describe('EntriesService.getMonth (umowa_o_prace)', () => {
     minimumWage: 4806,
     isUnder26: false,
     ppkEnabled: false,
+    elevatedTaxCosts: false,
+    settlementPeriodMonths: 3,
     akordThresholds: [
       { level: 1, minValue: 0, maxValue: 99.99, rate: 0 },
       { level: 2, minValue: 100, maxValue: 149.99, rate: 0.05 },
@@ -77,8 +87,8 @@ describe('EntriesService.getMonth (umowa_o_prace)', () => {
         nightHours: 2,
         overtimeDayHours: 1,
         overtimeNightHours: 1,
-        startTime: '20:00:00',
-        endTime: '06:00:00',
+        startTime: '13:00:00',
+        endTime: '23:00:00',
       },
       {
         id: 'e2',
@@ -100,9 +110,10 @@ describe('EntriesService.getMonth (umowa_o_prace)', () => {
   const contractSettingsService = {
     getForUser: jest.fn().mockResolvedValue(contractSettings),
   } as any;
+  const scheduleService = noScheduleService();
 
   it('dispatches to the contract calculation path and returns days + monthly + widgets', async () => {
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
     const result = await svc.getMonth('u1', '2026-06');
 
     expect(settingsService.getForUser).toHaveBeenCalledWith('u1');
@@ -128,19 +139,19 @@ describe('EntriesService.getMonth (umowa_o_prace)', () => {
     expect(result.days[0].overtimeNightHours).toBe(1);
     expect(result.days[0].result.overtimeBonus).toBe(104.17); // 5000/168 * 1.5 + 5000/168 * 2.0
     expect(result.days[0].result.basePay).toBe(0); // base salary is monthly-only, never per day
-    expect(result.days[0].result.nightBonus).toBe(11.44); // (0.2*4806)/168 * 2
+    expect(result.days[0].result.nightBonus).toBe(5.72); // (0.2*4806)/168 * 1
 
     // monthly totals aggregate across both entries
     expect(result.monthly.totalHours).toBe(18); // 10 + 8
     expect(result.monthly.totalOvertimeDayHours).toBe(1);
     expect(result.monthly.totalOvertimeNightHours).toBe(1);
     expect(result.monthly.basePay).toBe(5000); // monthlySalary attached once at the monthly level
-    expect(result.monthly.total).toBe(5415.61); // 5000 + 11.44(ish) + 104.17(ish) + 0 akord + 300 custom bonuses
+    expect(result.monthly.total).toBe(5409.89); // 5000 + 11.44(ish) + 104.17(ish) + 0 akord + 300 custom bonuses
 
     // net salary computed from the monthly gross total, using raw ContractSettings flags
     expect(result.monthly.netTotal).not.toBeNull();
     expect(typeof result.monthly.netTotal).toBe('number');
-    expect(result.monthly.netTotal).toBe(4021.77);
+    expect(result.monthly.netTotal).toBe(4018.06);
 
     // widgets computed from the contract akord thresholds
     expect(result.widgets.currentThreshold?.level).toBeDefined();
@@ -151,6 +162,7 @@ describe('EntriesService.upsert', () => {
   const calc = new CalculationService();
   const settingsService = {} as any;
   const contractSettingsService = {} as any;
+  const scheduleService = noScheduleService();
 
   it('derives and saves hoursWorked/nightHours from start/end time', async () => {
     const saved: any[] = [];
@@ -163,7 +175,7 @@ describe('EntriesService.upsert', () => {
       }),
     } as any;
 
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
     await svc.upsert('u1', {
       date: '2026-06-01',
       totalValue: 1400,
@@ -183,7 +195,7 @@ describe('EntriesService.upsert', () => {
       create: jest.fn((data: any) => data),
       save: jest.fn(),
     } as any;
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
 
     await expect(
       svc.upsert('u1', {
@@ -228,9 +240,10 @@ describe('EntriesService.getMonth (summary rows)', () => {
     getForUser: jest.fn().mockResolvedValue({ ...settings, employmentType: 'zlecenie' }),
   } as any;
   const contractSettingsService = {} as any;
+  const scheduleService = noScheduleService();
 
   it('passes through null startTime/endTime without throwing', async () => {
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
     const result = await svc.getMonth('u1', '2026-06');
     expect(result.days).toHaveLength(1);
     expect(result.days[0].startTime).toBeNull();
@@ -243,6 +256,7 @@ describe('EntriesService.createSummary', () => {
   const calc = new CalculationService();
   const settingsService = {} as any;
   const contractSettingsService = {} as any;
+  const scheduleService = noScheduleService();
 
   it('creates a new summary row the day before the earliest real entry', async () => {
     const saved: any[] = [];
@@ -258,7 +272,7 @@ describe('EntriesService.createSummary', () => {
       }),
     } as any;
 
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
     await svc.createSummary('u1', { totalValue: 1200, hoursWorked: 40, nightHours: 8 });
 
     expect(saved[0].date).toBe('2026-06-14');
@@ -295,7 +309,7 @@ describe('EntriesService.createSummary', () => {
       }),
     } as any;
 
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
     await svc.createSummary('u1', { totalValue: 1500, hoursWorked: 45, nightHours: 10 });
 
     expect(saved).toHaveLength(1);
@@ -329,7 +343,7 @@ describe('EntriesService.createSummary', () => {
       }),
     } as any;
 
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
     await svc.createSummary('u1', { totalValue: 500, hoursWorked: 20, nightHours: 0 });
 
     // earliest real entry is 2026-06-01 -> first candidate 2026-05-31 is
@@ -357,7 +371,7 @@ describe('EntriesService.createSummary', () => {
     } as any;
 
     try {
-      const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+      const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
       await svc.createSummary('u1', { totalValue: 300, hoursWorked: 15, nightHours: 2 });
       // Not 2026-06-19 (yesterday) — that's the date `defaultDate()` would
       // suggest for the user's very next "Add entry" click, and colliding
@@ -375,10 +389,208 @@ describe('EntriesService.createSummary', () => {
       create: jest.fn((data: any) => data),
       save: jest.fn(),
     } as any;
-    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService);
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
 
     await expect(
       svc.createSummary('u1', { totalValue: 100, hoursWorked: 5, nightHours: 6 }),
     ).rejects.toThrow(BadRequestException);
+  });
+});
+
+describe('EntriesService schedule integration (umowa_o_prace)', () => {
+  const calc = new CalculationService();
+  const contractSettings = {
+    monthlySalary: 5040,
+    minimumWage: 4806,
+    isUnder26: false,
+    ppkEnabled: false,
+    elevatedTaxCosts: false,
+    settlementPeriodMonths: 3,
+    akordThresholds: [{ level: 1, minValue: 0, maxValue: 999999, rate: 0 }],
+    customBonuses: [],
+  };
+  const settingsService = {
+    getForUser: jest.fn().mockResolvedValue({ employmentType: 'umowa_o_prace' }),
+  } as any;
+  const contractSettingsService = {
+    getForUser: jest.fn().mockResolvedValue(contractSettings),
+  } as any;
+
+  const entryRows = [
+    { id: 'e1', date: '2026-11-03', totalValue: 0, hoursWorked: 8, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0, startTime: '08:00:00', endTime: '16:00:00' },
+    { id: 'e2', date: '2026-11-04', totalValue: 0, hoursWorked: 10, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0, startTime: '08:00:00', endTime: '18:00:00' },
+    { id: 'e3', date: '2026-10-10', totalValue: 0, hoursWorked: 4, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0, startTime: '08:00:00', endTime: '12:00:00' },
+  ];
+  const repo = {
+    find: jest.fn().mockImplementation(({ where }) => {
+      const [from, to] = where.date.value;
+      return Promise.resolve(entryRows.filter((r) => r.date >= from && r.date <= to));
+    }),
+  } as any;
+  const planRows = [
+    { date: '2026-10-10', dayType: 'off', shiftStart: null, shiftEnd: null },
+    { date: '2026-11-03', dayType: 'off', shiftStart: null, shiftEnd: null },
+    { date: '2026-11-04', dayType: 'work', shiftStart: '08:00', shiftEnd: '16:00' },
+  ];
+  const scheduleService = {
+    findRange: jest.fn().mockImplementation((_user: string, from: string, to: string) =>
+      Promise.resolve(planRows.filter((p) => p.date >= from && p.date <= to)),
+    ),
+    findByDate: jest.fn().mockResolvedValue(null),
+  } as any;
+
+  it('flags day-off work, zeroes its overtime and derives overtime on planned days', async () => {
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    expect(result.days[0].isDayOffWork).toBe(true);
+    expect(result.days[0].dayOffHours).toBe(8);
+    expect(result.days[0].overtimeDayHours).toBe(0);
+    expect(result.days[1].isDayOffWork).toBe(false);
+    expect(result.days[1].overtimeDayHours).toBe(2);
+    expect(result.days[1].scheduledShiftStart).toBe('08:00');
+    expect(result.days[1].scheduledShiftEnd).toBe('16:00');
+    expect(result.monthly.totalDayOffHours).toBe(8);
+  });
+
+  it('prices day-off work at hourlyRate x2 and keeps it out of the monthly total', async () => {
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    const hourlyRate = 5040 / 160;
+    expect(result.days[0].result.dayOffWorkPay).toBe(hourlyRate * 2 * 8);
+    expect(result.monthly.dayOffWorkPay).toBe(hourlyRate * 2 * 8);
+    expect(result.monthly.total).toBe(5040 + hourlyRate * 1.5 * 2);
+  });
+
+  it('sums the whole settlement period using each month own hourly rate', async () => {
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    const novemberPay = (5040 / 160) * 2 * 8;
+    const octoberPay = (5040 / 176) * 2 * 4;
+    expect(result.monthly.settlementPeriod).toEqual({
+      startMonth: '2026-10',
+      endMonth: '2026-12',
+      dayOffHours: 12,
+      dayOffWorkPay: Math.round((novemberPay + octoberPay) * 100) / 100,
+      payoutAfter: '2027-01-01',
+    });
+  });
+
+  it('keeps stored values for summary rows without start time', async () => {
+    const summaryRepo = {
+      find: jest.fn().mockResolvedValue([
+        { id: 's1', date: '2026-11-03', totalValue: 100, hoursWorked: 40, nightHours: 8, overtimeDayHours: 3, overtimeNightHours: 1, startTime: null, endTime: null },
+      ]),
+    } as any;
+    const svc = new EntriesService(summaryRepo, calc, settingsService, contractSettingsService, scheduleService);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    expect(result.days[0].hoursWorked).toBe(40);
+    expect(result.days[0].overtimeDayHours).toBe(3);
+    expect(result.days[0].isDayOffWork).toBe(false);
+    expect(result.days[0].dayOffHours).toBe(0);
+  });
+
+  it('applies the schedule when an entry is upserted', async () => {
+    const saved: any[] = [];
+    const upsertRepo = {
+      findOne: jest.fn().mockResolvedValue(null),
+      create: jest.fn((data: any) => data),
+      save: jest.fn((entity: any) => {
+        saved.push(entity);
+        return Promise.resolve(entity);
+      }),
+    } as any;
+    const planned = {
+      findRange: jest.fn(),
+      findByDate: jest.fn().mockResolvedValue({ date: '2026-11-04', dayType: 'work', shiftStart: '18:00', shiftEnd: '02:00' }),
+    } as any;
+    const svc = new EntriesService(upsertRepo, calc, settingsService, contractSettingsService, planned);
+    await svc.upsert('u1', { date: '2026-11-04', totalValue: 0, startTime: '18:00', endTime: '04:00' } as any);
+
+    expect(saved[0].overtimeNightHours).toBe(2);
+    expect(saved[0].overtimeDayHours).toBe(0);
+  });
+});
+
+describe('EntriesService leave days (umowa_o_prace)', () => {
+  const calc = new CalculationService();
+  const contractSettings = {
+    monthlySalary: 4800,
+    minimumWage: 4806,
+    isUnder26: false,
+    ppkEnabled: false,
+    elevatedTaxCosts: false,
+    settlementPeriodMonths: 3,
+    akordThresholds: [{ level: 1, minValue: 0, maxValue: 999999, rate: 0.05 }],
+    customBonuses: [],
+  };
+  const entryRows = [
+    { id: 'e1', date: '2026-11-03', totalValue: 1000, hoursWorked: 8, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0, startTime: '08:00:00', endTime: '16:00:00' },
+    { id: 'e2', date: '2026-10-05', totalValue: 1000, hoursWorked: 8, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0, startTime: '08:00:00', endTime: '16:00:00' },
+  ];
+  const repo = {
+    find: jest.fn().mockImplementation(({ where }) => {
+      const [from, to] = where.date.value;
+      return Promise.resolve(entryRows.filter((r) => r.date >= from && r.date <= to));
+    }),
+  } as any;
+  const settingsService = {
+    getForUser: jest.fn().mockResolvedValue({ employmentType: 'umowa_o_prace' }),
+  } as any;
+  const contractSettingsService = {
+    getForUser: jest.fn().mockResolvedValue(contractSettings),
+  } as any;
+
+  function buildService(planRows: object[]) {
+    const scheduleService = {
+      findRange: jest.fn().mockImplementation((_user: string, from: string, to: string) =>
+        Promise.resolve((planRows as { date: string }[]).filter((p) => p.date >= from && p.date <= to)),
+      ),
+      findByDate: jest.fn().mockResolvedValue(null),
+    } as any;
+    return new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
+  }
+
+  it('adds a vacation supplement at the variable rate of previous months and keeps base salary', async () => {
+    const svc = buildService([
+      { date: '2026-11-10', dayType: 'vacation', shiftStart: null, shiftEnd: null, leaveHours: 16 },
+    ]);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    expect(result.monthly.variableRate).toBe(6.25);
+    expect(result.monthly.vacationHours).toBe(16);
+    expect(result.monthly.leaveSupplement).toBe(100);
+    expect(result.monthly.basePay).toBe(4800);
+    expect(result.monthly.total).toBe(4800 + 50 + 100);
+  });
+
+  it('subtracts the sick deduction, adds sick pay and includes both in net', async () => {
+    const svc = buildService([
+      { date: '2026-11-10', dayType: 'sick', shiftStart: null, shiftEnd: null, leaveHours: null },
+      { date: '2026-11-11', dayType: 'sick', shiftStart: null, shiftEnd: null, leaveHours: null },
+    ]);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    expect(result.monthly.sickDays).toBe(2);
+    expect(result.monthly.sickDeduction).toBe(320);
+    expect(result.monthly.sickPay).toBe(
+      Math.round(0.8 * (4850 * (1 - 0.1371)) / 30 * 2 * 100) / 100,
+    );
+    expect(result.monthly.total).toBe(
+      Math.round((4850 - 320 + result.monthly.sickPay) * 100) / 100,
+    );
+    expect(result.monthly.netTotal).not.toBeNull();
+  });
+
+  it('leaves the month untouched when the schedule has no leave', async () => {
+    const result = await buildService([]).getMonth('u1', '2026-11');
+
+    expect(result.monthly.leaveSupplement).toBe(0);
+    expect(result.monthly.sickPay).toBe(0);
+    expect(result.monthly.sickDeduction).toBe(0);
+    expect(result.monthly.total).toBe(4850);
   });
 });

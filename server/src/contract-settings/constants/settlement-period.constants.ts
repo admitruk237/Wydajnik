@@ -1,0 +1,3 @@
+export const ALLOWED_SETTLEMENT_PERIOD_MONTHS = [1, 2, 3, 4, 6, 12];
+
+export const DEFAULT_SETTLEMENT_PERIOD_MONTHS = 3;

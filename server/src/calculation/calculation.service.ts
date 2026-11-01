@@ -10,10 +10,12 @@ import {
   WidgetData,
 } from './calculation.types';
 import {
+  DAY_OFF_WORK_MULTIPLIER,
   NIGHT_BONUS_SHARE_OF_MINIMUM_WAGE,
   OVERTIME_DAY_MULTIPLIER,
   OVERTIME_NIGHT_MULTIPLIER,
 } from './constants/calculation.constants';
+import { ZERO_LEAVE_SUMMARY } from './leave-pay.util';
 
 @Injectable()
 export class CalculationService {
@@ -32,6 +34,10 @@ export class CalculationService {
         (t) => productivity >= t.minValue && productivity <= t.maxValue,
       ) ?? null
     );
+  }
+
+  dayOffWorkPay(hourlyRate: number, dayOffHours: number): number {
+    return hourlyRate * DAY_OFF_WORK_MULTIPLIER * dayOffHours;
   }
 
   private round(n: number): number {
@@ -66,6 +72,7 @@ export class CalculationService {
         housingBonus: 0,
         overtimeBonus: 0,
         akordBonus: 0,
+        dayOffWorkPay: 0,
         total: 0,
       };
     }
@@ -95,6 +102,7 @@ export class CalculationService {
       housingBonus: this.round(housingBonus),
       overtimeBonus: 0,
       akordBonus: 0,
+      dayOffWorkPay: 0,
       total: this.round(basePay + nightBonus + housingBonus),
     };
   }
@@ -106,6 +114,7 @@ export class CalculationService {
     const totalValue = entries.reduce((s, e) => s + e.totalValue, 0);
     const totalHours = entries.reduce((s, e) => s + e.hoursWorked, 0);
     const totalNightHours = entries.reduce((s, e) => s + e.nightHours, 0);
+    const totalDayOffHours = entries.reduce((s, e) => s + e.dayOffHours, 0);
 
     const nightBonus = settings.nightBonusEnabled
       ? settings.nightBonusRate * totalNightHours
@@ -121,7 +130,11 @@ export class CalculationService {
         totalNightHours,
         totalOvertimeDayHours: 0,
         totalOvertimeNightHours: 0,
+        totalDayOffHours,
+        dayOffWorkPay: 0,
+        settlementPeriod: null,
         customBonusesTotal: 0,
+        ...ZERO_LEAVE_SUMMARY,
         productivity: null,
         threshold: null,
         basePay: 0,
@@ -148,7 +161,11 @@ export class CalculationService {
       totalNightHours,
       totalOvertimeDayHours: 0,
       totalOvertimeNightHours: 0,
+      totalDayOffHours,
+      dayOffWorkPay: 0,
+      settlementPeriod: null,
       customBonusesTotal: 0,
+      ...ZERO_LEAVE_SUMMARY,
       productivity,
       threshold,
       basePay: this.round(basePay),
@@ -220,8 +237,14 @@ export class CalculationService {
     input: ContractDailyInput,
     settings: ContractCalcSettings,
   ): DailyResult {
-    const { totalValue, hoursWorked, nightHours, overtimeDayHours, overtimeNightHours } =
-      input;
+    const {
+      totalValue,
+      hoursWorked,
+      nightHours,
+      overtimeDayHours,
+      overtimeNightHours,
+      dayOffHours,
+    } = input;
 
     if (!hoursWorked || hoursWorked <= 0) {
       return {
@@ -232,6 +255,7 @@ export class CalculationService {
         housingBonus: 0,
         overtimeBonus: 0,
         akordBonus: 0,
+        dayOffWorkPay: 0,
         total: 0,
       };
     }
@@ -252,6 +276,7 @@ export class CalculationService {
     return {
       productivity,
       threshold,
+      dayOffWorkPay: this.round(this.dayOffWorkPay(hourlyRate, dayOffHours)),
       basePay,
       nightBonus: this.round(nightBonus),
       housingBonus: 0,
@@ -271,6 +296,7 @@ export class CalculationService {
     const totalNightHours = entries.reduce((s, e) => s + e.nightHours, 0);
     const totalOvertimeDayHours = entries.reduce((s, e) => s + e.overtimeDayHours, 0);
     const totalOvertimeNightHours = entries.reduce((s, e) => s + e.overtimeNightHours, 0);
+    const totalDayOffHours = entries.reduce((s, e) => s + e.dayOffHours, 0);
 
     const { hourlyRate, nightRate } = this.contractRates(settings);
 
@@ -279,6 +305,10 @@ export class CalculationService {
       hourlyRate * OVERTIME_DAY_MULTIPLIER * totalOvertimeDayHours +
       hourlyRate * OVERTIME_NIGHT_MULTIPLIER * totalOvertimeNightHours;
 
+    const dayOffWorkPay = this.round(
+      this.dayOffWorkPay(hourlyRate, totalDayOffHours),
+    );
+
     if (totalHours <= 0) {
       return {
         totalValue,
@@ -286,7 +316,11 @@ export class CalculationService {
         totalNightHours,
         totalOvertimeDayHours,
         totalOvertimeNightHours,
+        totalDayOffHours,
+        dayOffWorkPay,
+        settlementPeriod: null,
         customBonusesTotal: this.round(customBonusesTotal),
+        ...ZERO_LEAVE_SUMMARY,
         productivity: null,
         threshold: null,
         basePay: 0,
@@ -310,7 +344,11 @@ export class CalculationService {
       totalNightHours,
       totalOvertimeDayHours,
       totalOvertimeNightHours,
+      totalDayOffHours,
+      dayOffWorkPay,
+      settlementPeriod: null,
       customBonusesTotal: this.round(customBonusesTotal),
+      ...ZERO_LEAVE_SUMMARY,
       productivity,
       threshold,
       basePay: this.round(basePay),

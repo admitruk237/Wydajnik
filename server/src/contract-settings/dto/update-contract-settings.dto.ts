@@ -3,11 +3,13 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsIn,
   IsNumber,
   IsOptional,
   Min,
   ValidateNested,
 } from 'class-validator';
+import { ALLOWED_SETTLEMENT_PERIOD_MONTHS } from '../constants/settlement-period.constants';
 
 export class AkordThresholdDto {
   @IsNumber()
@@ -44,6 +46,14 @@ export class UpdateContractSettingsDto {
   @IsOptional()
   @IsBoolean()
   ppkEnabled?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  elevatedTaxCosts?: boolean;
+
+  @IsOptional()
+  @IsIn(ALLOWED_SETTLEMENT_PERIOD_MONTHS)
+  settlementPeriodMonths?: number;
 
   @IsOptional()
   @IsArray()

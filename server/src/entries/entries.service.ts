@@ -15,16 +15,56 @@ import {
   ContractDailyInput,
   DailyInput,
 } from '../calculation/calculation.types';
-import { computeShift } from './shift-time.util';
+import { computeShift, computeShiftAgainstPlan, ShiftResult } from './shift-time.util';
+import { ScheduleService } from '../schedule/schedule.service';
+import type { ScheduleDay } from '../schedule/schedule.types';
+import { monthDateRange } from '../common/utils/month-range.util';
+import { getSettlementPeriodRange } from '../calculation/settlement-period.util';
+import type {
+  LeaveSummary,
+  SettlementPeriodSummary,
+} from '../calculation/calculation.types';
 import { getWorkingHoursNorm } from '../calculation/working-hours-norm';
 import { calculateNetSalary } from '../calculation/net-salary.util';
+import {
+  calculateLeavePay,
+  computeAverageGross,
+  computeVariableRate,
+  previousMonths,
+  ZERO_LEAVE_SUMMARY,
+} from '../calculation/leave-pay.util';
+import {
+  AVERAGE_GROSS_LOOKBACK_MONTHS,
+  VARIABLE_RATE_LOOKBACK_MONTHS,
+} from '../calculation/constants/calculation.constants';
+import { DEFAULT_LEAVE_HOURS } from '../schedule/constants/schedule.constants';
 import { UserSettings } from '../settings/entities/user-settings.entity';
 import { Threshold } from '../settings/entities/threshold.entity';
 
-interface MonthDateRange {
-  start: string;
-  end: string;
+interface DerivedRow {
+  entry: DailyEntry;
+  hoursWorked: number;
+  nightHours: number;
+  overtimeDayHours: number;
+  overtimeNightHours: number;
+  dayOffHours: number;
+  isDayOffWork: boolean;
+  scheduledShiftStart: string | null;
+  scheduledShiftEnd: string | null;
 }
+
+interface ResolvedShift extends ShiftResult {
+  dayOffHours: number;
+}
+
+interface PastMonthResult {
+  hasEntries: boolean;
+  total: number;
+  variablePay: number;
+  hoursWorked: number;
+}
+
+const TIME_LENGTH_WITHOUT_SECONDS = 5;
 
 @Injectable()
 export class EntriesService {
@@ -34,6 +74,7 @@ export class EntriesService {
     private readonly calc: CalculationService,
     private readonly settings: SettingsService,
     private readonly contractSettings: ContractSettingsService,
+    private readonly schedule: ScheduleService,
   ) {}
 
   private toCalcSettings(s: UserSettings): CalcSettings {
@@ -69,40 +110,231 @@ export class EntriesService {
     };
   }
 
-  private toInput(e: DailyEntry): DailyInput {
+  private toInput(r: DerivedRow): DailyInput {
     return {
-      totalValue: Number(e.totalValue),
-      hoursWorked: Number(e.hoursWorked),
-      nightHours: Number(e.nightHours),
+      totalValue: Number(r.entry.totalValue),
+      hoursWorked: r.hoursWorked,
+      nightHours: r.nightHours,
+      dayOffHours: r.dayOffHours,
     };
   }
 
-  private toContractInput(e: DailyEntry): ContractDailyInput {
+  private toContractInput(r: DerivedRow): ContractDailyInput {
     return {
-      totalValue: Number(e.totalValue),
-      hoursWorked: Number(e.hoursWorked),
-      nightHours: Number(e.nightHours),
-      overtimeDayHours: Number(e.overtimeDayHours),
-      overtimeNightHours: Number(e.overtimeNightHours),
+      ...this.toInput(r),
+      overtimeDayHours: r.overtimeDayHours,
+      overtimeNightHours: r.overtimeNightHours,
     };
   }
 
-  private monthDateRange(month: string): MonthDateRange {
-    const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
-    const start = `${year}-${String(mon).padStart(2, '0')}-01`;
-    const endDate = new Date(year, mon, 0).getDate();
-    const end = `${year}-${String(mon).padStart(2, '0')}-${String(endDate).padStart(2, '0')}`;
-    return { start, end };
+  private resolveShift(
+    startTime: string,
+    endTime: string,
+    plan: ScheduleDay | undefined,
+  ): ResolvedShift {
+    if (plan?.dayType === 'off') {
+      const shift = computeShift(startTime, endTime);
+      return {
+        ...shift,
+        overtimeDayHours: 0,
+        overtimeNightHours: 0,
+        dayOffHours: shift.hoursWorked,
+      };
+    }
+    if (plan?.dayType === 'work' && plan.shiftStart && plan.shiftEnd) {
+      return {
+        ...computeShiftAgainstPlan(
+          startTime,
+          endTime,
+          plan.shiftStart,
+          plan.shiftEnd,
+        ),
+        dayOffHours: 0,
+      };
+    }
+    return { ...computeShift(startTime, endTime), dayOffHours: 0 };
   }
 
-  async getMonth(userId: string, month: string) {
-    const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
-    const { start, end } = this.monthDateRange(month);
+  private deriveRow(entry: DailyEntry, plan: ScheduleDay | undefined): DerivedRow {
+    const scheduledShiftStart = plan?.shiftStart ?? null;
+    const scheduledShiftEnd = plan?.shiftEnd ?? null;
+    if (!entry.startTime || !entry.endTime) {
+      return {
+        entry,
+        hoursWorked: Number(entry.hoursWorked),
+        nightHours: Number(entry.nightHours),
+        overtimeDayHours: Number(entry.overtimeDayHours),
+        overtimeNightHours: Number(entry.overtimeNightHours),
+        dayOffHours: 0,
+        isDayOffWork: false,
+        scheduledShiftStart,
+        scheduledShiftEnd,
+      };
+    }
+    const shift = this.resolveShift(
+      entry.startTime.slice(0, TIME_LENGTH_WITHOUT_SECONDS),
+      entry.endTime.slice(0, TIME_LENGTH_WITHOUT_SECONDS),
+      plan,
+    );
+    return {
+      entry,
+      ...shift,
+      isDayOffWork: plan?.dayType === 'off',
+      scheduledShiftStart,
+      scheduledShiftEnd,
+    };
+  }
 
+  private async loadDerivedRows(
+    userId: string,
+    start: string,
+    end: string,
+  ): Promise<DerivedRow[]> {
     const rows = await this.entries.find({
       where: { user: { id: userId }, date: Between(start, end) },
       order: { date: 'ASC' },
     });
+    const plans = await this.schedule.findRange(userId, start, end);
+    const planByDate = new Map(plans.map((plan) => [plan.date, plan]));
+    return rows.map((row) => this.deriveRow(row, planByDate.get(row.date)));
+  }
+
+  private toDayRow(r: DerivedRow) {
+    return {
+      id: r.entry.id,
+      date: r.entry.date,
+      totalValue: Number(r.entry.totalValue),
+      hoursWorked: r.hoursWorked,
+      nightHours: r.nightHours,
+      overtimeDayHours: r.overtimeDayHours,
+      overtimeNightHours: r.overtimeNightHours,
+      startTime: r.entry.startTime
+        ? r.entry.startTime.slice(0, TIME_LENGTH_WITHOUT_SECONDS)
+        : null,
+      endTime: r.entry.endTime
+        ? r.entry.endTime.slice(0, TIME_LENGTH_WITHOUT_SECONDS)
+        : null,
+      isDayOffWork: r.isDayOffWork,
+      dayOffHours: r.dayOffHours,
+      scheduledShiftStart: r.scheduledShiftStart,
+      scheduledShiftEnd: r.scheduledShiftEnd,
+    };
+  }
+
+  private async buildSettlementPeriod(
+    userId: string,
+    month: string,
+    rawContractSettings: ContractSettings,
+  ): Promise<SettlementPeriodSummary> {
+    const range = getSettlementPeriodRange(
+      month,
+      rawContractSettings.settlementPeriodMonths,
+    );
+    const rows = await this.loadDerivedRows(
+      userId,
+      monthDateRange(range.startMonth).start,
+      monthDateRange(range.endMonth).end,
+    );
+    const monthlySalary = Number(rawContractSettings.monthlySalary);
+
+    let dayOffHours = 0;
+    let dayOffWorkPay = 0;
+    for (const periodMonth of range.months) {
+      const [year, mon] = periodMonth.split('-').map((n) => parseInt(n, 10));
+      const monthDayOffHours = rows
+        .filter((r) => r.entry.date.startsWith(periodMonth))
+        .reduce((sum, r) => sum + r.dayOffHours, 0);
+      const hourlyRate = monthlySalary / getWorkingHoursNorm(year, mon);
+      dayOffHours += monthDayOffHours;
+      dayOffWorkPay += this.calc.dayOffWorkPay(hourlyRate, monthDayOffHours);
+    }
+
+    return {
+      startMonth: range.startMonth,
+      endMonth: range.endMonth,
+      dayOffHours,
+      dayOffWorkPay: Math.round((dayOffWorkPay + Number.EPSILON) * 100) / 100,
+      payoutAfter: range.payoutAfter,
+    };
+  }
+
+  private sumLeaveHours(plans: ScheduleDay[], dayType: ScheduleDay['dayType']) {
+    return plans
+      .filter((plan) => plan.dayType === dayType)
+      .reduce((sum, plan) => sum + (plan.leaveHours ?? DEFAULT_LEAVE_HOURS), 0);
+  }
+
+  private async loadPastMonthResults(
+    userId: string,
+    month: string,
+    rawContractSettings: ContractSettings,
+    customBonusesTotal: number,
+  ): Promise<PastMonthResult[]> {
+    const pastMonths = previousMonths(month, AVERAGE_GROSS_LOOKBACK_MONTHS);
+    const oldest = pastMonths[pastMonths.length - 1];
+    const newest = pastMonths[0];
+    const rows = await this.loadDerivedRows(
+      userId,
+      monthDateRange(oldest).start,
+      monthDateRange(newest).end,
+    );
+    return pastMonths.map((pastMonth) => {
+      const monthRows = rows.filter((r) => r.entry.date.startsWith(pastMonth));
+      if (!monthRows.length) {
+        return { total: 0, variablePay: 0, hoursWorked: 0, hasEntries: false };
+      }
+      const [year, mon] = pastMonth.split('-').map((n) => parseInt(n, 10));
+      const summary = this.calc.calculateMonthlyContract(
+        monthRows.map((r) => this.toContractInput(r)),
+        this.toContractCalcSettings(rawContractSettings, getWorkingHoursNorm(year, mon)),
+        customBonusesTotal,
+      );
+      return {
+        total: summary.total,
+        variablePay: summary.akordBonus + summary.nightBonus + summary.overtimeBonus,
+        hoursWorked: summary.totalHours,
+        hasEntries: true,
+      };
+    });
+  }
+
+  private async buildLeaveSummary(
+    userId: string,
+    month: string,
+    plans: ScheduleDay[],
+    rawContractSettings: ContractSettings,
+    customBonusesTotal: number,
+  ): Promise<LeaveSummary> {
+    const vacationHours = this.sumLeaveHours(plans, 'vacation');
+    const childcareHours = this.sumLeaveHours(plans, 'childcare');
+    const sickDays = plans.filter((plan) => plan.dayType === 'sick').length;
+    if (!vacationHours && !childcareHours && !sickDays) return ZERO_LEAVE_SUMMARY;
+
+    const monthlySalary = Number(rawContractSettings.monthlySalary);
+    const past = await this.loadPastMonthResults(
+      userId,
+      month,
+      rawContractSettings,
+      customBonusesTotal,
+    );
+    return calculateLeavePay({
+      vacationHours,
+      childcareHours,
+      sickDays,
+      monthlySalary,
+      variableRate: computeVariableRate(past.slice(0, VARIABLE_RATE_LOOKBACK_MONTHS)),
+      averageGross: computeAverageGross(
+        past.filter((m) => m.hasEntries).map((m) => m.total),
+        monthlySalary,
+      ),
+    });
+  }
+
+  async getMonth(userId: string, month: string) {
+    const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
+    const { start, end } = monthDateRange(month);
+
+    const rows = await this.loadDerivedRows(userId, start, end);
 
     const userSettings = await this.settings.getForUser(userId);
 
@@ -124,34 +356,43 @@ export class EntriesService {
         contractSettings,
         customBonusesTotal,
       );
-      const netTotal = calculateNetSalary(monthly.total, {
+      const plans = await this.schedule.findRange(userId, start, end);
+      const leave = await this.buildLeaveSummary(
+        userId,
+        month,
+        plans,
+        rawContractSettings,
+        customBonusesTotal,
+      );
+      const total =
+        Math.round(
+          (monthly.total + leave.leaveSupplement + leave.sickPay - leave.sickDeduction +
+            Number.EPSILON) *
+            100,
+        ) / 100;
+      const netTotal = calculateNetSalary(total, {
         isUnder26: rawContractSettings.isUnder26,
         ppkEnabled: rawContractSettings.ppkEnabled,
+        elevatedTaxCosts: rawContractSettings.elevatedTaxCosts,
       });
+
+      const settlementPeriod = await this.buildSettlementPeriod(
+        userId,
+        month,
+        rawContractSettings,
+      );
 
       return {
         days: rows.map((row) => ({
-          id: row.id,
-          date: row.date,
-          totalValue: Number(row.totalValue),
-          hoursWorked: Number(row.hoursWorked),
-          nightHours: Number(row.nightHours),
-          overtimeDayHours: Number(row.overtimeDayHours),
-          overtimeNightHours: Number(row.overtimeNightHours),
-          startTime: row.startTime ? row.startTime.slice(0, 5) : null,
-          endTime: row.endTime ? row.endTime.slice(0, 5) : null,
+          ...this.toDayRow(row),
           result: this.calc.calculateDailyContract(
             this.toContractInput(row),
             contractSettings,
           ),
         })),
-        monthly: { ...monthly, netTotal },
+        monthly: { ...monthly, ...leave, total, netTotal, settlementPeriod },
         widgets: this.calc.calculateWidgets(
-          inputs.map((i) => ({
-            totalValue: i.totalValue,
-            hoursWorked: i.hoursWorked,
-            nightHours: i.nightHours,
-          })),
+          inputs,
           {
             paymentType: 'per_package',
             nightBonusEnabled: false,
@@ -169,15 +410,7 @@ export class EntriesService {
 
     return {
       days: rows.map((row) => ({
-        id: row.id,
-        date: row.date,
-        totalValue: Number(row.totalValue),
-        hoursWorked: Number(row.hoursWorked),
-        nightHours: Number(row.nightHours),
-        overtimeDayHours: Number(row.overtimeDayHours),
-        overtimeNightHours: Number(row.overtimeNightHours),
-        startTime: row.startTime ? row.startTime.slice(0, 5) : null,
-        endTime: row.endTime ? row.endTime.slice(0, 5) : null,
+        ...this.toDayRow(row),
         result: this.calc.calculateDaily(this.toInput(row), settings),
       })),
       monthly: this.calc.calculateMonthly(inputs, settings),
@@ -186,8 +419,9 @@ export class EntriesService {
   }
 
   async upsert(userId: string, dto: UpsertEntryDto) {
+    const plan = (await this.schedule.findByDate(userId, dto.date)) ?? undefined;
     const { hoursWorked, nightHours, overtimeDayHours, overtimeNightHours } =
-      computeShift(dto.startTime, dto.endTime);
+      this.resolveShift(dto.startTime, dto.endTime, plan);
 
     const existing = await this.entries.findOne({
       where: { user: { id: userId }, date: dto.date },
@@ -227,7 +461,7 @@ export class EntriesService {
   }
 
   private async resolveSummaryDate(userId: string, month: string): Promise<string> {
-    const { start, end } = this.monthDateRange(month);
+    const { start, end } = monthDateRange(month);
 
     const rows = await this.entries.find({
       where: { user: { id: userId }, date: Between(start, end) },

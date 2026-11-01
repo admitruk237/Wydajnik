@@ -38,12 +38,29 @@ describe('CalculationService.findThreshold', () => {
   });
 });
 
+describe('CalculationService zlecenie day-off handling', () => {
+  const svc = new CalculationService();
+
+  it('sums day-off hours but never pays a day-off supplement', () => {
+    const monthly = svc.calculateMonthly(
+      [
+        { totalValue: 1400, hoursWorked: 9, nightHours: 0, dayOffHours: 9 },
+        { totalValue: 1400, hoursWorked: 9, nightHours: 0, dayOffHours: 0 },
+      ],
+      perHour,
+    );
+    expect(monthly.totalDayOffHours).toBe(9);
+    expect(monthly.dayOffWorkPay).toBe(0);
+    expect(monthly.settlementPeriod).toBeNull();
+  });
+});
+
 describe('CalculationService.calculateDaily', () => {
   const svc = new CalculationService();
 
   it('computes productivity, threshold, and per-hour earnings with bonuses', () => {
     const r = svc.calculateDaily(
-      { totalValue: 1400, hoursWorked: 9, nightHours: 2 },
+      { totalValue: 1400, hoursWorked: 9, nightHours: 2, dayOffHours: 0 },
       perHour,
     );
     expect(r.productivity).toBeCloseTo(155.555, 2);
@@ -56,7 +73,7 @@ describe('CalculationService.calculateDaily', () => {
 
   it('returns null productivity when hours are zero', () => {
     const r = svc.calculateDaily(
-      { totalValue: 100, hoursWorked: 0, nightHours: 0 },
+      { totalValue: 100, hoursWorked: 0, nightHours: 0, dayOffHours: 0 },
       perHour,
     );
     expect(r.productivity).toBeNull();
@@ -67,7 +84,7 @@ describe('CalculationService.calculateDaily', () => {
   it('pays per package when paymentType is per_package', () => {
     const perPackage: CalcSettings = { ...perHour, paymentType: 'per_package' };
     const r = svc.calculateDaily(
-      { totalValue: 1000, hoursWorked: 8, nightHours: 0 },
+      { totalValue: 1000, hoursWorked: 8, nightHours: 0, dayOffHours: 0 },
       perPackage,
     );
     // 1000/8 = 125 -> level 2 (rate 28)
@@ -78,7 +95,7 @@ describe('CalculationService.calculateDaily', () => {
   it('pays no housing bonus when the account-level toggle is off', () => {
     const noHousing: CalcSettings = { ...perHour, housingBonusEnabled: false };
     const r = svc.calculateDaily(
-      { totalValue: 1400, hoursWorked: 9, nightHours: 2 },
+      { totalValue: 1400, hoursWorked: 9, nightHours: 2, dayOffHours: 0 },
       noHousing,
     );
     expect(r.housingBonus).toBe(0);
@@ -90,8 +107,8 @@ describe('CalculationService.calculateMonthly', () => {
 
   it('recalculates from scratch using combined totals + summed bonuses', () => {
     const entries = [
-      { totalValue: 1400, hoursWorked: 9, nightHours: 2 },
-      { totalValue: 1600, hoursWorked: 9, nightHours: 0 },
+      { totalValue: 1400, hoursWorked: 9, nightHours: 2, dayOffHours: 0 },
+      { totalValue: 1600, hoursWorked: 9, nightHours: 0, dayOffHours: 0 },
     ];
     const r = svc.calculateMonthly(entries, perHour);
     // totals: value 3000, hours 18 -> productivity 166.67 -> level 4 rate 33
@@ -118,8 +135,8 @@ describe('CalculationService.calculateWidgets', () => {
 
   it('computes buffer to current, productivity, and paymentType with no next threshold at the top bracket', () => {
     const entries = [
-      { totalValue: 1400, hoursWorked: 9, nightHours: 0 },
-      { totalValue: 1600, hoursWorked: 9, nightHours: 0 },
+      { totalValue: 1400, hoursWorked: 9, nightHours: 0, dayOffHours: 0 },
+      { totalValue: 1600, hoursWorked: 9, nightHours: 0, dayOffHours: 0 },
     ];
     const w = svc.calculateWidgets(entries, perHour);
     // productivity 166.67, current level 4 (min 156, top bracket) -> no next
@@ -135,7 +152,7 @@ describe('CalculationService.calculateWidgets', () => {
   });
 
   it('returns the next threshold when below the top bracket', () => {
-    const entries = [{ totalValue: 1200, hoursWorked: 10, nightHours: 0 }];
+    const entries = [{ totalValue: 1200, hoursWorked: 10, nightHours: 0, dayOffHours: 0 }];
     const w = svc.calculateWidgets(entries, perHour);
     // productivity 120 -> level 2 (100-145.99, rate 28); next = level 3 (min 146)
     expect(w.currentThreshold?.level).toBe(2);
@@ -183,6 +200,7 @@ describe('CalculationService — contract (umowa o pracę)', () => {
         nightHours: 0,
         overtimeDayHours: 0,
         overtimeNightHours: 0,
+        dayOffHours: 0,
       };
       const result = service.calculateDailyContract(input, baseSettings);
       expect(result.basePay).toBe(0);
@@ -195,6 +213,7 @@ describe('CalculationService — contract (umowa o pracę)', () => {
         nightHours: 2,
         overtimeDayHours: 0,
         overtimeNightHours: 0,
+        dayOffHours: 0,
       };
       // 0.20 * 4806 / 168 = 5.721428... ; * 2 nightHours = 11.442857 -> 11.44
       const result = service.calculateDailyContract(input, baseSettings);
@@ -208,6 +227,7 @@ describe('CalculationService — contract (umowa o pracę)', () => {
         nightHours: 0,
         overtimeDayHours: 1,
         overtimeNightHours: 1,
+        dayOffHours: 0,
       };
       // hourlyRate = 5000/168 = 29.761904...
       // overtimeBonus = 29.761904*1.5 + 29.761904*2.0 = 44.642857 + 59.523809 = 104.166666
@@ -222,11 +242,26 @@ describe('CalculationService — contract (umowa o pracę)', () => {
         nightHours: 0,
         overtimeDayHours: 0,
         overtimeNightHours: 0,
+        dayOffHours: 0,
       };
       // productivity = 162.5 -> level 3, rate 0.06 -> 0.06*1300 = 78
       const result = service.calculateDailyContract(input, baseSettings);
       expect(result.threshold?.level).toBe(3);
       expect(result.akordBonus).toBe(78);
+    });
+
+    it('prices day-off hours on a single day at hourlyRate x2 without adding them to the total', () => {
+      const input: ContractDailyInput = {
+        totalValue: 0,
+        hoursWorked: 6,
+        nightHours: 0,
+        overtimeDayHours: 0,
+        overtimeNightHours: 0,
+        dayOffHours: 6,
+      };
+      const result = service.calculateDailyContract(input, baseSettings);
+      expect(result.dayOffWorkPay).toBeCloseTo(357.14, 2);
+      expect(result.total).toBe(0);
     });
 
     it('returns all zeros when hoursWorked is zero', () => {
@@ -236,6 +271,7 @@ describe('CalculationService — contract (umowa o pracę)', () => {
         nightHours: 0,
         overtimeDayHours: 0,
         overtimeNightHours: 0,
+        dayOffHours: 0,
       };
       const result = service.calculateDailyContract(input, baseSettings);
       expect(result.total).toBe(0);
@@ -246,8 +282,8 @@ describe('CalculationService — contract (umowa o pracę)', () => {
   describe('calculateMonthlyContract', () => {
     it('pays monthlySalary once (not per entry) plus summed night/overtime/akord/custom bonuses', () => {
       const entries: ContractDailyInput[] = [
-        { totalValue: 0, hoursWorked: 8, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0 },
-        { totalValue: 0, hoursWorked: 8, nightHours: 2, overtimeDayHours: 1, overtimeNightHours: 0 },
+        { totalValue: 0, hoursWorked: 8, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0, dayOffHours: 0 },
+        { totalValue: 0, hoursWorked: 8, nightHours: 2, overtimeDayHours: 1, overtimeNightHours: 0, dayOffHours: 0 },
       ];
       const result = service.calculateMonthlyContract(entries, baseSettings, 300);
 
@@ -260,6 +296,19 @@ describe('CalculationService — contract (umowa o pracę)', () => {
       expect(result.customBonusesTotal).toBe(300);
       expect(result.netTotal).toBeNull(); // populated by EntriesService, not here
       expect(result.total).toBeCloseTo(5000 + 11.44 + 44.64 + 300, 1);
+    });
+
+    it('pays day-off work at hourlyRate x2 outside the monthly total', () => {
+      const entries: ContractDailyInput[] = [
+        { totalValue: 0, hoursWorked: 8, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0, dayOffHours: 8 },
+        { totalValue: 0, hoursWorked: 8, nightHours: 0, overtimeDayHours: 0, overtimeNightHours: 0, dayOffHours: 0 },
+      ];
+      const result = service.calculateMonthlyContract(entries, baseSettings, 0);
+
+      expect(result.totalDayOffHours).toBe(8);
+      expect(result.dayOffWorkPay).toBeCloseTo(476.19, 2);
+      expect(result.total).toBe(5000);
+      expect(result.settlementPeriod).toBeNull();
     });
 
     it('pays no base salary for a month with zero logged hours', () => {

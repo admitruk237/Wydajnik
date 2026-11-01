@@ -41,6 +41,7 @@ describe('ContractSettingsService', () => {
     expect(result.minimumWage).toBe(4806);
     expect(result.isUnder26).toBe(false);
     expect(result.ppkEnabled).toBe(false);
+    expect(result.elevatedTaxCosts).toBe(false);
     expect(result.akordThresholds).toHaveLength(9);
     expect(result.customBonuses).toEqual([]);
     expect(save).toHaveBeenCalledWith(

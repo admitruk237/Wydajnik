@@ -18,6 +18,7 @@ export class UsersController {
       displayName: user.displayName,
       provider: user.provider,
       onboardingCompleted: user.onboardingCompleted,
+      hasEntries: await this.users.hasEntries(user.id),
     };
   }
 

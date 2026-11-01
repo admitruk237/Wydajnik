@@ -6,6 +6,7 @@ import { Threshold } from '../settings/entities/threshold.entity';
 import { DailyEntry } from '../entries/entities/daily-entry.entity';
 import { ContractSettings } from '../contract-settings/entities/contract-settings.entity';
 import { AkordThreshold } from '../contract-settings/entities/akord-threshold.entity';
+import { ScheduleDayEntity } from '../schedule/entities/schedule-day.entity';
 import { CustomBonus } from '../contract-settings/entities/custom-bonus.entity';
 
 export const buildDataSourceOptions = (
@@ -36,6 +37,7 @@ export const buildDataSourceOptions = (
       ContractSettings,
       AkordThreshold,
       CustomBonus,
+      ScheduleDayEntity,
     ],
     migrations: [__dirname + '/../db/migrations/*{.ts,.js}'],
     synchronize: isDevelopment,

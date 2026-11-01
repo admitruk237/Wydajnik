@@ -44,6 +44,10 @@ export class ContractSettingsService {
     if (dto.minimumWage !== undefined) settings.minimumWage = dto.minimumWage;
     if (dto.isUnder26 !== undefined) settings.isUnder26 = dto.isUnder26;
     if (dto.ppkEnabled !== undefined) settings.ppkEnabled = dto.ppkEnabled;
+    if (dto.elevatedTaxCosts !== undefined)
+      settings.elevatedTaxCosts = dto.elevatedTaxCosts;
+    if (dto.settlementPeriodMonths !== undefined)
+      settings.settlementPeriodMonths = dto.settlementPeriodMonths;
 
     if (dto.akordThresholds !== undefined) {
       settings.akordThresholds = dto.akordThresholds.map((t) =>

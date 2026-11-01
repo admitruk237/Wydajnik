@@ -6,6 +6,7 @@ import { EntriesController } from './entries.controller';
 import { CalculationModule } from '../calculation/calculation.module';
 import { SettingsModule } from '../settings/settings.module';
 import { ContractSettingsModule } from '../contract-settings/contract-settings.module';
+import { ScheduleModule } from '../schedule/schedule.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { ContractSettingsModule } from '../contract-settings/contract-settings.m
     CalculationModule,
     SettingsModule,
     ContractSettingsModule,
+    ScheduleModule,
   ],
   providers: [EntriesService],
   controllers: [EntriesController],

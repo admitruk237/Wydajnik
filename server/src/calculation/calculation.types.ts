@@ -21,6 +21,7 @@ export interface DailyInput {
   totalValue: number;
   hoursWorked: number;
   nightHours: number;
+  dayOffHours: number;
 }
 
 export interface DailyResult {
@@ -31,15 +32,37 @@ export interface DailyResult {
   housingBonus: number;
   overtimeBonus: number;
   akordBonus: number;
+  dayOffWorkPay: number;
   total: number;
 }
 
-export interface MonthlySummary {
+export interface SettlementPeriodSummary {
+  startMonth: string;
+  endMonth: string;
+  dayOffHours: number;
+  dayOffWorkPay: number;
+  payoutAfter: string;
+}
+
+export interface LeaveSummary {
+  vacationHours: number;
+  childcareHours: number;
+  sickDays: number;
+  variableRate: number;
+  leaveSupplement: number;
+  sickDeduction: number;
+  sickPay: number;
+}
+
+export interface MonthlySummary extends LeaveSummary {
   totalValue: number;
   totalHours: number;
   totalNightHours: number;
   totalOvertimeDayHours: number;
   totalOvertimeNightHours: number;
+  totalDayOffHours: number;
+  dayOffWorkPay: number;
+  settlementPeriod: SettlementPeriodSummary | null;
   customBonusesTotal: number;
   productivity: number | null;
   threshold: ThresholdDef | null;
@@ -76,4 +99,5 @@ export interface ContractDailyInput {
   nightHours: number;
   overtimeDayHours: number;
   overtimeNightHours: number;
+  dayOffHours: number;
 }

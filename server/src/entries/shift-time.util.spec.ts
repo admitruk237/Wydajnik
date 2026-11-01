@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { computeShift } from './shift-time.util';
+import { computeShift, computeShiftAgainstPlan } from './shift-time.util';
 
 describe('computeShift', () => {
   it('splits an overnight shift crossing midnight (16:00 -> 03:00)', () => {
@@ -83,5 +83,62 @@ describe('computeShift', () => {
     expect(r.hoursWorked).toBe(11);
     expect(r.overtimeDayHours).toBe(1);
     expect(r.overtimeNightHours).toBe(2);
+  });
+});
+
+describe('computeShiftAgainstPlan', () => {
+  it('counts a late finish after a midnight-crossing plan as night overtime (18:00-02:00 planned, 18:00-04:00 actual)', () => {
+    const r = computeShiftAgainstPlan('18:00', '04:00', '18:00', '02:00');
+    expect(r.hoursWorked).toBe(10);
+    expect(r.overtimeDayHours).toBe(0);
+    expect(r.overtimeNightHours).toBe(2);
+  });
+
+  it('counts an early start before a night plan as day overtime (22:00-06:00 planned, 21:00-06:00 actual)', () => {
+    const r = computeShiftAgainstPlan('21:00', '06:00', '22:00', '06:00');
+    expect(r.overtimeDayHours).toBe(1);
+    expect(r.overtimeNightHours).toBe(0);
+  });
+
+  it('splits overtime on both sides of a day plan (06:00-14:00 planned, 05:30-15:00 actual)', () => {
+    const r = computeShiftAgainstPlan('05:30', '15:00', '06:00', '14:00');
+    expect(r.overtimeNightHours).toBe(0.5);
+    expect(r.overtimeDayHours).toBe(1);
+  });
+
+  it('reports no overtime when the actual shift equals the plan', () => {
+    const r = computeShiftAgainstPlan('08:00', '16:00', '08:00', '16:00');
+    expect(r.overtimeDayHours).toBe(0);
+    expect(r.overtimeNightHours).toBe(0);
+  });
+
+  it('reports no overtime when the actual shift is inside the plan', () => {
+    const r = computeShiftAgainstPlan('09:00', '15:00', '08:00', '16:00');
+    expect(r.overtimeDayHours + r.overtimeNightHours).toBe(0);
+  });
+
+  it('treats the whole shift as overtime when it does not touch the plan', () => {
+    const r = computeShiftAgainstPlan('08:00', '12:00', '14:00', '22:00');
+    expect(r.overtimeDayHours).toBe(4);
+    expect(r.overtimeNightHours).toBe(0);
+  });
+
+  it('aligns a plan that starts after midnight onto an actual shift starting the evening before', () => {
+    const r = computeShiftAgainstPlan('23:00', '07:00', '00:00', '06:00');
+    expect(r.overtimeNightHours).toBe(1);
+    expect(r.overtimeDayHours).toBe(1);
+  });
+
+  it('keeps hoursWorked and nightHours identical to computeShift', () => {
+    const planned = computeShiftAgainstPlan('16:00', '03:00', '16:00', '00:00');
+    const plain = computeShift('16:00', '03:00');
+    expect(planned.hoursWorked).toBe(plain.hoursWorked);
+    expect(planned.nightHours).toBe(plain.nightHours);
+  });
+
+  it('throws when the actual start and end are equal', () => {
+    expect(() => computeShiftAgainstPlan('08:00', '08:00', '08:00', '16:00')).toThrow(
+      BadRequestException,
+    );
   });
 });
