@@ -691,6 +691,38 @@ describe('EntriesService leave days (umowa_o_prace)', () => {
     expect(result.monthly.netTotal).not.toBeNull();
   });
 
+  it('pays force majeure hours at half of salary plus variable rate instead of the salary', async () => {
+    const svc = buildService([
+      { date: '2026-11-12', dayType: 'force_majeure', shiftStart: null, shiftEnd: null, leaveHours: 8 },
+    ]);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    expect(result.monthly.forceMajeureHours).toBe(8);
+    expect(result.monthly.basePay).toBe(4800 - 240);
+    expect(result.monthly.forceMajeurePay).toBe(145);
+    expect(result.monthly.total).toBe(4850 - 240 + 145);
+  });
+
+  it('pays only the hourly force majeure part of a worked day', async () => {
+    const svc = buildService([
+      {
+        date: '2026-11-03',
+        dayType: 'work',
+        shiftStart: '08:00',
+        shiftEnd: '16:00',
+        leaveHours: 2,
+        partialLeaveType: 'force_majeure',
+        partialLeaveStart: '14:00',
+        partialLeaveEnd: '16:00',
+      },
+    ]);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    expect(result.monthly.forceMajeureHours).toBe(2);
+    expect(result.monthly.basePay).toBe(4800 - 60);
+    expect(result.monthly.forceMajeurePay).toBe(36.25);
+  });
+
   it('keeps a month with only sick days and no entries positive', async () => {
     const sickDays = Array.from({ length: 10 }, (_, i) => ({
       date: `2026-12-${String(i + 1).padStart(2, '0')}`,

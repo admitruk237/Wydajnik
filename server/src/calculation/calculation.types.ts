@@ -52,6 +52,9 @@ export interface LeaveSummary {
   leaveSupplement: number;
   sickDeduction: number;
   sickPay: number;
+  forceMajeureHours: number;
+  forceMajeureDeduction: number;
+  forceMajeurePay: number;
 }
 
 export interface MonthlySummary extends LeaveSummary {

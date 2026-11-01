@@ -11,10 +11,11 @@ import {
 import {
   DATE_PATTERN,
   LEAVE_HOURS_MAX_DECIMAL_PLACES,
+  PARTIAL_LEAVE_TYPES,
   SCHEDULE_DAY_TYPES,
   TIME_PATTERN,
 } from '../constants/schedule.constants';
-import type { ScheduleDayType } from '../schedule.types';
+import type { PartialLeaveType, ScheduleDayType } from '../schedule.types';
 
 const MAX_DAYS_PER_SAVE = 400;
 
@@ -36,6 +37,18 @@ export class ScheduleDayDto {
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: LEAVE_HOURS_MAX_DECIMAL_PLACES })
   leaveHours?: number | null;
+
+  @IsOptional()
+  @IsIn(PARTIAL_LEAVE_TYPES)
+  partialLeaveType?: PartialLeaveType | null;
+
+  @IsOptional()
+  @Matches(TIME_PATTERN, { message: 'partialLeaveStart must be in HH:mm format' })
+  partialLeaveStart?: string | null;
+
+  @IsOptional()
+  @Matches(TIME_PATTERN, { message: 'partialLeaveEnd must be in HH:mm format' })
+  partialLeaveEnd?: string | null;
 }
 
 export class SaveScheduleDto {

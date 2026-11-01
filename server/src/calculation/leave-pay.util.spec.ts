@@ -28,6 +28,8 @@ describe('leave-pay.util', () => {
       vacationHours: 16,
       childcareHours: 5,
       sickDays: 0,
+      forceMajeureHours: 0,
+      hourlySalary: 0,
       monthlySalary: 4680,
       variableRate: 9.58,
       averageGross: 4680,
@@ -42,6 +44,8 @@ describe('leave-pay.util', () => {
       vacationHours: 0,
       childcareHours: 0,
       sickDays: 3,
+      forceMajeureHours: 0,
+      hourlySalary: 0,
       monthlySalary: 4500,
       variableRate: 0,
       averageGross: 5000,
@@ -54,6 +58,8 @@ describe('leave-pay.util', () => {
       vacationHours: 0,
       childcareHours: 0,
       sickDays: 3,
+      forceMajeureHours: 0,
+      hourlySalary: 0,
       monthlySalary: 4500,
       variableRate: 0,
       averageGross: 5000,
@@ -64,5 +70,20 @@ describe('leave-pay.util', () => {
   it('falls back to the salary when no past month has entries', () => {
     expect(computeAverageGross([], 4680)).toBe(4680);
     expect(computeAverageGross([4000, 5000], 4680)).toBe(4500);
+  });
+
+  it('pays half of the hourly salary plus variable rate for force majeure hours', () => {
+    const result = calculateLeavePay({
+      vacationHours: 0,
+      childcareHours: 0,
+      sickDays: 0,
+      forceMajeureHours: 8,
+      monthlySalary: 4680,
+      hourlySalary: 27.86,
+      variableRate: 9.58,
+      averageGross: 4680,
+    });
+    expect(result.forceMajeureDeduction).toBe(222.88);
+    expect(result.forceMajeurePay).toBe(149.76);
   });
 });

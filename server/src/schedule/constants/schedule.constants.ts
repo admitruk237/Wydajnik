@@ -4,9 +4,14 @@ export const SCHEDULE_DAY_TYPES = [
   'vacation',
   'childcare',
   'sick',
+  'force_majeure',
 ] as const;
 
-export const LEAVE_DAY_TYPES = ['vacation', 'childcare', 'sick'] as const;
+export const LEAVE_DAY_TYPES = ['vacation', 'childcare', 'sick', 'force_majeure'] as const;
+export const HOURLY_LEAVE_DAY_TYPES = ['vacation', 'childcare', 'force_majeure'] as const;
+export const PARTIAL_LEAVE_TYPES = ['childcare', 'force_majeure'] as const;
+export const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 
 export const DEFAULT_LEAVE_HOURS = 8;
 export const MAX_LEAVE_HOURS = 24;
@@ -25,4 +30,5 @@ export const SCHEDULE_ERRORS = {
   LEAVE_NOT_ENABLED:
     'This kind of leave is not enabled: umowa o pracę, or an agency that pays it, is required',
   LEAVE_HOURS_OUT_OF_RANGE: 'leaveHours must be greater than 0 and at most 24',
+  PARTIAL_LEAVE_NEEDS_TIMES: 'Partial leave needs a start and an end time that differ',
 };

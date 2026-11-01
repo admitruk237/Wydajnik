@@ -11,7 +11,7 @@ import {
   LEAVE_HOURS_MAX_DECIMAL_PLACES,
   LEAVE_HOURS_PRECISION,
 } from '../constants/schedule.constants';
-import type { ScheduleDayType } from '../schedule.types';
+import type { PartialLeaveType, ScheduleDayType } from '../schedule.types';
 
 @Entity('schedule_days')
 @Unique(['user', 'date'])
@@ -42,4 +42,13 @@ export class ScheduleDayEntity {
     transformer: NumericTransformer,
   })
   leaveHours: number | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  partialLeaveType: PartialLeaveType | null;
+
+  @Column({ type: 'time', nullable: true })
+  partialLeaveStart: string | null;
+
+  @Column({ type: 'time', nullable: true })
+  partialLeaveEnd: string | null;
 }

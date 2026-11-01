@@ -7,6 +7,9 @@ import { ScheduleDay, ScheduleDaysResponse } from './schedule.types';
 import {
   DATE_PATTERN,
   DEFAULT_LEAVE_HOURS,
+  HOURLY_LEAVE_DAY_TYPES,
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
     LEAVE_DAY_TYPES,
   MAX_LEAVE_HOURS,
   MONTH_PATTERN,
@@ -14,6 +17,12 @@ import {
 } from './constants/schedule.constants';
 import { SettingsService } from '../settings/settings.service';
 import { monthDateRange } from '../common/utils/month-range.util';
+
+const NO_PARTIAL_LEAVE = {
+  partialLeaveType: null,
+  partialLeaveStart: null,
+  partialLeaveEnd: null,
+};
 
 const TIME_LENGTH_WITHOUT_SECONDS = 5;
 
@@ -66,6 +75,9 @@ export class ScheduleService {
       entity.shiftStart = day.shiftStart;
       entity.shiftEnd = day.shiftEnd;
       entity.leaveHours = day.leaveHours;
+      entity.partialLeaveType = day.partialLeaveType;
+      entity.partialLeaveStart = day.partialLeaveStart;
+      entity.partialLeaveEnd = day.partialLeaveEnd;
       await this.days.save(entity);
     }
 
@@ -93,7 +105,7 @@ export class ScheduleService {
   ): Promise<void> {
     const leaveTypes = new Set(
       days
-        .map((day) => day.dayType)
+        .flatMap((day) => (day.partialLeaveType ? [day.dayType, day.partialLeaveType] : [day.dayType]))
         .filter((dayType) => (LEAVE_DAY_TYPES as readonly string[]).includes(dayType)),
     );
     if (leaveTypes.size === 0) return;
@@ -108,20 +120,46 @@ export class ScheduleService {
     }
   }
 
+  private hoursBetween(start: string, end: string): number {
+    const [startHours, startMinutes] = start.split(':').map(Number);
+    const [endHours, endMinutes] = end.split(':').map(Number);
+    const startTotal = startHours * MINUTES_PER_HOUR + startMinutes;
+    const endTotal = endHours * MINUTES_PER_HOUR + endMinutes;
+    return ((endTotal - startTotal + MINUTES_PER_DAY) % MINUTES_PER_DAY) / MINUTES_PER_HOUR;
+  }
+
+  private partialLeave(
+    day: ScheduleDayDto,
+  ): Pick<ScheduleDay, 'partialLeaveType' | 'partialLeaveStart' | 'partialLeaveEnd' | 'leaveHours'> {
+    if (!day.partialLeaveType) return { ...NO_PARTIAL_LEAVE, leaveHours: null };
+    const start = day.partialLeaveStart;
+    const end = day.partialLeaveEnd;
+    if (!start || !end || start === end) {
+      throw new BadRequestException(SCHEDULE_ERRORS.PARTIAL_LEAVE_NEEDS_TIMES);
+    }
+    return {
+      partialLeaveType: day.partialLeaveType,
+      partialLeaveStart: start,
+      partialLeaveEnd: end,
+      leaveHours: this.hoursBetween(start, end),
+    };
+  }
+
   private normalize(day: ScheduleDayDto): ScheduleDay {
-    const noShift = { shiftStart: null, shiftEnd: null };
+    const noShift = { shiftStart: null, shiftEnd: null, ...NO_PARTIAL_LEAVE };
     if (day.dayType === 'off' || day.dayType === 'sick') {
       return { date: day.date, dayType: day.dayType, ...noShift, leaveHours: null };
     }
-    if (day.dayType === 'vacation' || day.dayType === 'childcare') {
+    if ((HOURLY_LEAVE_DAY_TYPES as readonly string[]).includes(day.dayType)) {
       const leaveHours = day.leaveHours ?? DEFAULT_LEAVE_HOURS;
       if (leaveHours <= 0 || leaveHours > MAX_LEAVE_HOURS) {
         throw new BadRequestException(SCHEDULE_ERRORS.LEAVE_HOURS_OUT_OF_RANGE);
       }
       return { date: day.date, dayType: day.dayType, ...noShift, leaveHours };
     }
+    const partial = this.partialLeave(day);
     if (!day.shiftStart && !day.shiftEnd) {
-      return { date: day.date, dayType: 'work', ...noShift, leaveHours: null };
+      return { date: day.date, dayType: 'work', shiftStart: null, shiftEnd: null, ...partial };
     }
     if (!day.shiftStart || !day.shiftEnd) {
       throw new BadRequestException(SCHEDULE_ERRORS.WORK_DAY_NEEDS_SHIFT);
@@ -134,7 +172,7 @@ export class ScheduleService {
       dayType: 'work',
       shiftStart: day.shiftStart,
       shiftEnd: day.shiftEnd,
-      leaveHours: null,
+      ...partial,
     };
   }
 
@@ -149,6 +187,13 @@ export class ScheduleService {
         ? row.shiftEnd.slice(0, TIME_LENGTH_WITHOUT_SECONDS)
         : null,
       leaveHours: row.leaveHours ?? null,
+      partialLeaveType: row.partialLeaveType ?? null,
+      partialLeaveStart: row.partialLeaveStart
+        ? row.partialLeaveStart.slice(0, TIME_LENGTH_WITHOUT_SECONDS)
+        : null,
+      partialLeaveEnd: row.partialLeaveEnd
+        ? row.partialLeaveEnd.slice(0, TIME_LENGTH_WITHOUT_SECONDS)
+        : null,
     };
   }
 }

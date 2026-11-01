@@ -373,9 +373,13 @@ export class EntriesService {
   }
 
   private sumLeaveHours(plans: ScheduleDay[], dayType: ScheduleDay['dayType']) {
-    return plans
+    const fullDayHours = plans
       .filter((plan) => plan.dayType === dayType)
       .reduce((sum, plan) => sum + (plan.leaveHours ?? DEFAULT_LEAVE_HOURS), 0);
+    const partialHours = plans
+      .filter((plan) => plan.dayType === 'work' && plan.partialLeaveType === dayType)
+      .reduce((sum, plan) => sum + (plan.leaveHours ?? 0), 0);
+    return fullDayHours + partialHours;
   }
 
   private async loadPastMonthResults(
@@ -422,9 +426,13 @@ export class EntriesService {
     const vacationHours = this.sumLeaveHours(plans, 'vacation');
     const childcareHours = this.sumLeaveHours(plans, 'childcare');
     const sickDays = plans.filter((plan) => plan.dayType === 'sick').length;
-    if (!vacationHours && !childcareHours && !sickDays) return ZERO_LEAVE_SUMMARY;
+    const forceMajeureHours = this.sumLeaveHours(plans, 'force_majeure');
+    if (!vacationHours && !childcareHours && !sickDays && !forceMajeureHours) {
+      return ZERO_LEAVE_SUMMARY;
+    }
 
     const monthlySalary = Number(rawContractSettings.monthlySalary);
+    const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
     const past = await this.loadPastMonthResults(
       userId,
       month,
@@ -435,7 +443,9 @@ export class EntriesService {
       vacationHours,
       childcareHours,
       sickDays,
+      forceMajeureHours,
       monthlySalary,
+      hourlySalary: monthlySalary / getWorkingHoursNorm(year, mon),
       variableRate: computeVariableRate(past.slice(0, VARIABLE_RATE_LOOKBACK_MONTHS)),
       averageGross: computeAverageGross(
         past.filter((m) => m.hasEntries).map((m) => m.total),
@@ -487,13 +497,16 @@ export class EntriesService {
         month,
         Number(rawContractSettings.monthlySalary),
       );
-      const basePay = this.roundMoney(Math.max(0, monthly.basePay - leave.sickDeduction));
+      const basePay = this.roundMoney(
+        Math.max(0, monthly.basePay - leave.sickDeduction - leave.forceMajeureDeduction),
+      );
       const total = this.roundMoney(
         monthly.total -
           monthly.basePay +
           basePay +
           leave.leaveSupplement +
           leave.sickPay +
+          leave.forceMajeurePay +
           dayOffPayouts.paidTotal,
       );
       const netTotal = calculateNetSalary(

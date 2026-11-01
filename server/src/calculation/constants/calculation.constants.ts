@@ -10,6 +10,7 @@ export const OVERTIME_NIGHT_MULTIPLIER = 2;
 export const DAY_OFF_WORK_MULTIPLIER = 2;
 
 export const SICK_PAY_SHARE = 0.8;
+export const FORCE_MAJEURE_PAY_SHARE = 0.5;
 export const SICK_DAY_SALARY_DIVISOR = 30;
 export const VARIABLE_RATE_LOOKBACK_MONTHS = 3;
 export const AVERAGE_GROSS_LOOKBACK_MONTHS = 12;

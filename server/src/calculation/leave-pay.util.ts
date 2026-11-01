@@ -1,4 +1,5 @@
 import {
+  FORCE_MAJEURE_PAY_SHARE,
   SICK_DAY_SALARY_DIVISOR,
   SICK_PAY_SHARE,
 } from './constants/calculation.constants';
@@ -14,7 +15,9 @@ export interface LeavePayInput {
   vacationHours: number;
   childcareHours: number;
   sickDays: number;
+  forceMajeureHours: number;
   monthlySalary: number;
+  hourlySalary: number;
   variableRate: number;
   averageGross: number;
 }
@@ -27,6 +30,9 @@ export const ZERO_LEAVE_SUMMARY: LeaveSummary = {
   leaveSupplement: 0,
   sickDeduction: 0,
   sickPay: 0,
+  forceMajeureHours: 0,
+  forceMajeureDeduction: 0,
+  forceMajeurePay: 0,
 };
 
 function round(n: number): number {
@@ -61,7 +67,9 @@ export function calculateLeavePay(input: LeavePayInput): LeaveSummary {
     vacationHours,
     childcareHours,
     sickDays,
+    forceMajeureHours,
     monthlySalary,
+    hourlySalary,
     variableRate,
     averageGross,
   } = input;
@@ -77,5 +85,10 @@ export function calculateLeavePay(input: LeavePayInput): LeaveSummary {
       (monthlySalary / SICK_DAY_SALARY_DIVISOR) * sickDays,
     ),
     sickPay: round(SICK_PAY_SHARE * dailySickBase * sickDays),
+    forceMajeureHours,
+    forceMajeureDeduction: round(hourlySalary * forceMajeureHours),
+    forceMajeurePay: round(
+      FORCE_MAJEURE_PAY_SHARE * (hourlySalary + variableRate) * forceMajeureHours,
+    ),
   };
 }

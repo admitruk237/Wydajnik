@@ -34,9 +34,59 @@ describe('ScheduleService', () => {
     ]);
     const result = await service.getMonth('u1', '2026-06');
     expect(result.days).toEqual([
-      { date: '2026-06-01', dayType: 'work', shiftStart: '08:00', shiftEnd: '16:00', leaveHours: null },
-      { date: '2026-06-02', dayType: 'off', shiftStart: null, shiftEnd: null, leaveHours: null },
+      { date: '2026-06-01', dayType: 'work', shiftStart: '08:00', shiftEnd: '16:00', leaveHours: null, partialLeaveType: null, partialLeaveStart: null, partialLeaveEnd: null },
+      { date: '2026-06-02', dayType: 'off', shiftStart: null, shiftEnd: null, leaveHours: null, partialLeaveType: null, partialLeaveStart: null, partialLeaveEnd: null },
     ]);
+  });
+
+  it('keeps a planned shift and stores hourly force majeure on the same day', async () => {
+    const { service, saved } = buildService();
+    await service.save('u1', {
+      days: [
+        {
+          date: '2026-06-01',
+          dayType: 'work',
+          shiftStart: '19:00',
+          shiftEnd: '05:00',
+          partialLeaveType: 'force_majeure',
+          partialLeaveStart: '03:00',
+          partialLeaveEnd: '05:00',
+        },
+      ],
+    });
+    expect(saved[0]).toMatchObject({
+      dayType: 'work',
+      shiftStart: '19:00',
+      shiftEnd: '05:00',
+      partialLeaveType: 'force_majeure',
+      leaveHours: 2,
+    });
+  });
+
+  it('rejects hourly leave without both times', async () => {
+    const { service } = buildService();
+    await expect(
+      service.save('u1', {
+        days: [{ date: '2026-06-01', dayType: 'work', partialLeaveType: 'childcare', partialLeaveStart: '08:00' }],
+      }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejects hourly childcare for a zlecenie user', async () => {
+    const { service } = buildService([], 'zlecenie');
+    await expect(
+      service.save('u1', {
+        days: [
+          {
+            date: '2026-06-01',
+            dayType: 'work',
+            partialLeaveType: 'childcare',
+            partialLeaveStart: '08:00',
+            partialLeaveEnd: '10:00',
+          },
+        ],
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('saves a work day without any shift times', async () => {
