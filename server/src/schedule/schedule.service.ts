@@ -91,13 +91,20 @@ export class ScheduleService {
     userId: string,
     days: ScheduleDay[],
   ): Promise<void> {
-    const hasLeave = days.some((day) =>
-      (LEAVE_DAY_TYPES as readonly string[]).includes(day.dayType),
+    const leaveTypes = new Set(
+      days
+        .map((day) => day.dayType)
+        .filter((dayType) => (LEAVE_DAY_TYPES as readonly string[]).includes(dayType)),
     );
-    if (!hasLeave) return;
-    const { employmentType } = await this.settings.getForUser(userId);
-    if (employmentType !== 'umowa_o_prace') {
-      throw new BadRequestException(SCHEDULE_ERRORS.LEAVE_REQUIRES_CONTRACT);
+    if (leaveTypes.size === 0) return;
+    const settings = await this.settings.getForUser(userId);
+    if (settings.employmentType === 'umowa_o_prace') return;
+    const allowedForAgency = new Set<string>([
+      ...(settings.agencyPaysVacation ? ['vacation'] : []),
+      ...(settings.agencyPaysSickLeave ? ['sick'] : []),
+    ]);
+    if ([...leaveTypes].some((dayType) => !allowedForAgency.has(dayType))) {
+      throw new BadRequestException(SCHEDULE_ERRORS.LEAVE_NOT_ENABLED);
     }
   }
 
@@ -112,6 +119,9 @@ export class ScheduleService {
         throw new BadRequestException(SCHEDULE_ERRORS.LEAVE_HOURS_OUT_OF_RANGE);
       }
       return { date: day.date, dayType: day.dayType, ...noShift, leaveHours };
+    }
+    if (!day.shiftStart && !day.shiftEnd) {
+      return { date: day.date, dayType: 'work', ...noShift, leaveHours: null };
     }
     if (!day.shiftStart || !day.shiftEnd) {
       throw new BadRequestException(SCHEDULE_ERRORS.WORK_DAY_NEEDS_SHIFT);

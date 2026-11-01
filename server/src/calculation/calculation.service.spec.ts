@@ -311,10 +311,10 @@ describe('CalculationService — contract (umowa o pracę)', () => {
       expect(result.settlementPeriod).toBeNull();
     });
 
-    it('pays no base salary for a month with zero logged hours', () => {
+    it('still pays the full base salary for a month with zero logged hours', () => {
       const result = service.calculateMonthlyContract([], baseSettings, 0);
-      expect(result.basePay).toBe(0);
-      expect(result.total).toBe(0);
+      expect(result.basePay).toBe(baseSettings.monthlySalary);
+      expect(result.total).toBe(baseSettings.monthlySalary);
     });
   });
 });

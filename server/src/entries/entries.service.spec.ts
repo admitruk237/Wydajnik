@@ -59,6 +59,66 @@ describe('EntriesService.getMonth', () => {
   });
 });
 
+describe('EntriesService.getMonth (zlecenie with agency-paid leave)', () => {
+  const calc = new CalculationService();
+  const zlecenieSettings = {
+    employmentType: 'zlecenie',
+    paymentType: 'per_hour',
+    nightBonusEnabled: false,
+    nightBonusRate: 0,
+    housingBonusEnabled: false,
+    housingBonusAmount: 0,
+    thresholds: [{ level: 1, minValue: 0, maxValue: 999, rate: 25 }],
+    agencyPaysVacation: true,
+    vacationHourlyRate: 20,
+    agencyPaysSickLeave: true,
+    sickLeavePercent: 80,
+  };
+  const entryRows = [
+    { id: 'e1', date: '2026-10-05', totalValue: 1000, hoursWorked: 8, nightHours: 0, startTime: '08:00:00', endTime: '16:00:00' },
+    { id: 'e2', date: '2026-11-02', totalValue: 1000, hoursWorked: 8, nightHours: 0, startTime: '08:00:00', endTime: '16:00:00' },
+  ];
+  const repo = {
+    find: jest.fn().mockImplementation(({ where }) => {
+      const [from, to] = where.date.value;
+      return Promise.resolve(entryRows.filter((r) => r.date >= from && r.date <= to));
+    }),
+  } as any;
+  const plans = [
+    { date: '2026-11-10', dayType: 'vacation', shiftStart: null, shiftEnd: null, leaveHours: 8 },
+    { date: '2026-11-11', dayType: 'sick', shiftStart: null, shiftEnd: null, leaveHours: null },
+  ];
+  const scheduleService = {
+    findRange: jest.fn().mockImplementation((_user: string, from: string, to: string) =>
+      Promise.resolve(plans.filter((p) => p.date >= from && p.date <= to)),
+    ),
+    findByDate: jest.fn().mockResolvedValue(null),
+  } as any;
+
+  function buildService(overrides: object = {}) {
+    const settingsService = {
+      getForUser: jest.fn().mockResolvedValue({ ...zlecenieSettings, ...overrides }),
+    } as any;
+    return new EntriesService(repo, calc, settingsService, {} as any, scheduleService);
+  }
+
+  it('pays vacation hours at the agency rate and sick days at a share of the average day', async () => {
+    const result = await buildService().getMonth('u1', '2026-11');
+
+    expect(result.monthly.leaveSupplement).toBe(160);
+    expect(result.monthly.sickPay).toBe(160);
+    expect(result.monthly.total).toBe(200 + 160 + 160);
+  });
+
+  it('ignores leave the agency does not pay', async () => {
+    const result = await buildService({ agencyPaysVacation: false, agencyPaysSickLeave: false }).getMonth('u1', '2026-11');
+
+    expect(result.monthly.leaveSupplement).toBe(0);
+    expect(result.monthly.sickPay).toBe(0);
+    expect(result.monthly.total).toBe(200);
+  });
+});
+
 describe('EntriesService.getMonth (umowa_o_prace)', () => {
   const calc = new CalculationService();
 
@@ -423,6 +483,9 @@ describe('EntriesService schedule integration (umowa_o_prace)', () => {
   ];
   const repo = {
     find: jest.fn().mockImplementation(({ where }) => {
+      if (where.dayOffPaidMonth) {
+        return Promise.resolve(entryRows.filter((r) => (r as { dayOffPaidMonth?: string }).dayOffPaidMonth === where.dayOffPaidMonth));
+      }
       const [from, to] = where.date.value;
       return Promise.resolve(entryRows.filter((r) => r.date >= from && r.date <= to));
     }),
@@ -476,6 +539,45 @@ describe('EntriesService schedule integration (umowa_o_prace)', () => {
       dayOffWorkPay: Math.round((novemberPay + octoberPay) * 100) / 100,
       payoutAfter: '2027-01-01',
     });
+  });
+
+  it('lists unpaid day-off work as pending, across earlier months too', async () => {
+    const svc = new EntriesService(repo, calc, settingsService, contractSettingsService, scheduleService);
+    const result = await svc.getMonth('u1', '2026-11');
+
+    expect(result.monthly.pendingDayOffPayouts).toEqual([
+      { entryId: 'e3', date: '2026-10-10', hours: 4, amount: Math.round((5040 / 176) * 2 * 4 * 100) / 100 },
+      { entryId: 'e1', date: '2026-11-03', hours: 8, amount: (5040 / 160) * 2 * 8 },
+    ]);
+    expect(result.monthly.dayOffPayoutTotal).toBe(0);
+  });
+
+  it('marks a day off as paid into the month before the click and adds it to that month', async () => {
+    const paidRows = entryRows.map((row) => ({ ...row }));
+    const paidRepo = {
+      find: jest.fn().mockImplementation(({ where }) => {
+        if (where.dayOffPaidMonth) {
+          return Promise.resolve(paidRows.filter((r) => (r as { dayOffPaidMonth?: string }).dayOffPaidMonth === where.dayOffPaidMonth));
+        }
+        const [from, to] = where.date.value;
+        return Promise.resolve(paidRows.filter((r) => r.date >= from && r.date <= to));
+      }),
+      findOne: jest.fn().mockImplementation(({ where }) => Promise.resolve(paidRows.find((r) => r.id === where.id) ?? null)),
+      save: jest.fn((entity: object) => Promise.resolve(entity)),
+    } as any;
+    const offPlan = {
+      ...scheduleService,
+      findByDate: jest.fn().mockResolvedValue({ date: '2026-11-03', dayType: 'off', shiftStart: null, shiftEnd: null }),
+    } as any;
+    const svc = new EntriesService(paidRepo, calc, settingsService, contractSettingsService, offPlan);
+
+    const payout = await svc.markDayOffPaid('u1', 'e1', new Date(2027, 0, 15));
+    expect(payout).toEqual({ paidMonth: '2026-12', amount: (5040 / 160) * 2 * 8 });
+
+    const december = await svc.getMonth('u1', '2026-12');
+    expect(december.monthly.dayOffPayoutTotal).toBe((5040 / 160) * 2 * 8);
+    expect(december.monthly.pendingDayOffPayouts.map((p: { entryId: string }) => p.entryId)).toEqual(['e3']);
+    await expect(svc.markDayOffPaid('u1', 'e1', new Date(2027, 0, 15))).rejects.toThrow(BadRequestException);
   });
 
   it('keeps stored values for summary rows without start time', async () => {
@@ -533,6 +635,9 @@ describe('EntriesService leave days (umowa_o_prace)', () => {
   ];
   const repo = {
     find: jest.fn().mockImplementation(({ where }) => {
+      if (where.dayOffPaidMonth) {
+        return Promise.resolve(entryRows.filter((r) => (r as { dayOffPaidMonth?: string }).dayOffPaidMonth === where.dayOffPaidMonth));
+      }
       const [from, to] = where.date.value;
       return Promise.resolve(entryRows.filter((r) => r.date >= from && r.date <= to));
     }),
@@ -576,6 +681,7 @@ describe('EntriesService leave days (umowa_o_prace)', () => {
 
     expect(result.monthly.sickDays).toBe(2);
     expect(result.monthly.sickDeduction).toBe(320);
+    expect(result.monthly.basePay).toBe(4800 - 320);
     expect(result.monthly.sickPay).toBe(
       Math.round(0.8 * (4850 * (1 - 0.1371)) / 30 * 2 * 100) / 100,
     );
@@ -583,6 +689,24 @@ describe('EntriesService leave days (umowa_o_prace)', () => {
       Math.round((4850 - 320 + result.monthly.sickPay) * 100) / 100,
     );
     expect(result.monthly.netTotal).not.toBeNull();
+  });
+
+  it('keeps a month with only sick days and no entries positive', async () => {
+    const sickDays = Array.from({ length: 10 }, (_, i) => ({
+      date: `2026-12-${String(i + 1).padStart(2, '0')}`,
+      dayType: 'sick',
+      shiftStart: null,
+      shiftEnd: null,
+      leaveHours: null,
+    }));
+    const result = await buildService(sickDays).getMonth('u1', '2026-12');
+
+    expect(result.monthly.basePay).toBe(4800 - 1600);
+    expect(result.monthly.sickPay).toBeGreaterThan(0);
+    expect(result.monthly.total).toBe(
+      Math.round((3200 + result.monthly.sickPay) * 100) / 100,
+    );
+    expect(result.monthly.netTotal).toBeGreaterThan(0);
   });
 
   it('leaves the month untouched when the schedule has no leave', async () => {

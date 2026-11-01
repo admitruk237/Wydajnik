@@ -47,6 +47,18 @@ export class UserSettings {
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
   housingBonusAmount: number;
 
+  @Column({ default: false })
+  agencyPaysVacation: boolean;
+
+  @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
+  vacationHourlyRate: number;
+
+  @Column({ default: false })
+  agencyPaysSickLeave: boolean;
+
+  @Column({ type: 'numeric', default: 80, transformer: NumericTransformer })
+  sickLeavePercent: number;
+
   @Column({ default: 'uk' })
   language: string;
 

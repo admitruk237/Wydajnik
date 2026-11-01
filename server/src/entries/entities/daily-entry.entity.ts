@@ -43,6 +43,12 @@ export class DailyEntry {
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
   overtimeNightHours: number;
 
+  @Column({ type: 'varchar', length: 7, nullable: true })
+  dayOffPaidMonth: string | null;
+
+  @Column({ type: 'numeric', nullable: true, transformer: NumericTransformer })
+  dayOffPaidAmount: number | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

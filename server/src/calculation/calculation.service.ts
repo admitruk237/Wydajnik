@@ -323,13 +323,15 @@ export class CalculationService {
         ...ZERO_LEAVE_SUMMARY,
         productivity: null,
         threshold: null,
-        basePay: 0,
+        basePay: this.round(settings.monthlySalary),
         nightBonus: this.round(nightBonus),
         housingBonus: 0,
         overtimeBonus: this.round(overtimeBonus),
         akordBonus: 0,
         netTotal: null,
-        total: this.round(nightBonus + overtimeBonus + customBonusesTotal),
+        total: this.round(
+          settings.monthlySalary + nightBonus + overtimeBonus + customBonusesTotal,
+        ),
       };
     }
 

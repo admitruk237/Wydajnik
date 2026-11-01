@@ -20,9 +20,11 @@ export interface NetSalaryOptions {
 export function calculateNetSalary(
   gross: number,
   options: NetSalaryOptions,
+  sickPay = 0,
 ): number {
-  const zus = gross * ZUS_RATE;
-  const ppk = options.ppkEnabled ? gross * PPK_RATE : 0;
+  const socialInsuranceBase = Math.max(0, gross - sickPay);
+  const zus = socialInsuranceBase * ZUS_RATE;
+  const ppk = options.ppkEnabled ? socialInsuranceBase * PPK_RATE : 0;
   const healthInsurance = (gross - zus) * HEALTH_INSURANCE_RATE;
   const taxDeductibleCost = options.elevatedTaxCosts
     ? ELEVATED_MONTHLY_TAX_DEDUCTIBLE_COST

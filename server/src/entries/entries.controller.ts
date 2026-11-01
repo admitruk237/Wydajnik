@@ -35,6 +35,11 @@ export class EntriesController {
     return this.entries.createSummary(user.userId, dto);
   }
 
+  @Post(ENTRIES_ROUTES.DAY_OFF_PAYOUT)
+  markDayOffPaid(@CurrentUser() user: JwtUser, @Param('id') id: string) {
+    return this.entries.markDayOffPaid(user.userId, id, new Date());
+  }
+
   @HttpCode(204)
   @Delete(ENTRIES_ROUTES.BY_ID)
   remove(@CurrentUser() user: JwtUser, @Param('id') id: string) {

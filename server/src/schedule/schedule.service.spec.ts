@@ -6,6 +6,7 @@ describe('ScheduleService', () => {
   function buildService(
     rows: Partial<ScheduleDayEntity>[] = [],
     employmentType = 'umowa_o_prace',
+    agency: { agencyPaysVacation?: boolean; agencyPaysSickLeave?: boolean } = {},
   ) {
     const saved: Partial<ScheduleDayEntity>[] = [];
     const repo = {
@@ -18,7 +19,7 @@ describe('ScheduleService', () => {
       }),
       delete: jest.fn().mockResolvedValue(undefined),
     };
-    const settings = { getForUser: jest.fn().mockResolvedValue({ employmentType }) };
+    const settings = { getForUser: jest.fn().mockResolvedValue({ employmentType, ...agency }) };
     return {
       service: new ScheduleService(repo as never, settings as never),
       repo,
@@ -38,7 +39,13 @@ describe('ScheduleService', () => {
     ]);
   });
 
-  it('rejects a work day without both shift times', async () => {
+  it('saves a work day without any shift times', async () => {
+    const { service, saved } = buildService([], 'zlecenie');
+    await service.save('u1', { days: [{ date: '2026-06-01', dayType: 'work' }] });
+    expect(saved[0]).toMatchObject({ dayType: 'work', shiftStart: null, shiftEnd: null });
+  });
+
+  it('rejects a work day with only one shift time', async () => {
     const { service } = buildService();
     await expect(
       service.save('u1', { days: [{ date: '2026-06-01', dayType: 'work', shiftStart: '08:00' }] }),
@@ -109,6 +116,23 @@ describe('ScheduleService', () => {
       ).rejects.toThrow(BadRequestException);
     },
   );
+
+  it('accepts vacation and sick days for zlecenie when the agency pays them, but not childcare', async () => {
+    const { service, saved } = buildService([], 'zlecenie', {
+      agencyPaysVacation: true,
+      agencyPaysSickLeave: true,
+    });
+    await service.save('u1', {
+      days: [
+        { date: '2026-06-01', dayType: 'vacation', leaveHours: 8 },
+        { date: '2026-06-02', dayType: 'sick' },
+      ],
+    });
+    expect(saved.map((day) => day.dayType)).toEqual(['vacation', 'sick']);
+    await expect(
+      service.save('u1', { days: [{ date: '2026-06-03', dayType: 'childcare' }] }),
+    ).rejects.toThrow(BadRequestException);
+  });
 
   it('still accepts work and off days for a zlecenie user', async () => {
     const { service, saved } = buildService([], 'zlecenie');

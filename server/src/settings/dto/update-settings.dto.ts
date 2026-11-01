@@ -7,6 +7,8 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Max,
+  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -48,6 +50,25 @@ export class UpdateSettingsDto {
   @IsOptional()
   @IsNumber()
   housingBonusAmount?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  agencyPaysVacation?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  vacationHourlyRate?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  agencyPaysSickLeave?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  sickLeavePercent?: number;
 
   @IsOptional()
   @IsIn(['uk', 'pl', 'en', 'ro'])

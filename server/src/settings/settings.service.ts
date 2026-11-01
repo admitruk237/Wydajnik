@@ -38,6 +38,14 @@ export class SettingsService {
       settings.housingBonusEnabled = dto.housingBonusEnabled;
     if (dto.housingBonusAmount !== undefined)
       settings.housingBonusAmount = dto.housingBonusAmount;
+    if (dto.agencyPaysVacation !== undefined)
+      settings.agencyPaysVacation = dto.agencyPaysVacation;
+    if (dto.vacationHourlyRate !== undefined)
+      settings.vacationHourlyRate = dto.vacationHourlyRate;
+    if (dto.agencyPaysSickLeave !== undefined)
+      settings.agencyPaysSickLeave = dto.agencyPaysSickLeave;
+    if (dto.sickLeavePercent !== undefined)
+      settings.sickLeavePercent = dto.sickLeavePercent;
     if (dto.language !== undefined) settings.language = dto.language;
     if (dto.currency !== undefined) settings.currency = dto.currency;
     if (dto.employmentType !== undefined)

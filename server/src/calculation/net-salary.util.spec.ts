@@ -67,4 +67,12 @@ describe('calculateNetSalary', () => {
   it('returns 0 for 0 gross', () => {
     expect(calculateNetSalary(0, { isUnder26: false, ppkEnabled: false, elevatedTaxCosts: false })).toBe(0);
   });
+
+  it('does not charge social insurance on sick pay', () => {
+    const options = { isUnder26: false, ppkEnabled: false, elevatedTaxCosts: false };
+    const withSickPayAsSalary = calculateNetSalary(5000, options);
+    const withSickPayExempt = calculateNetSalary(5000, options, 1000);
+    expect(withSickPayExempt).toBeGreaterThan(withSickPayAsSalary);
+    expect(withSickPayExempt - withSickPayAsSalary).toBeCloseTo(1000 * 0.1371 * (1 - 0.09 - 0.12), 0);
+  });
 });

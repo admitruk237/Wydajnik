@@ -38,6 +38,7 @@ import {
   VARIABLE_RATE_LOOKBACK_MONTHS,
 } from '../calculation/constants/calculation.constants';
 import { DEFAULT_LEAVE_HOURS } from '../schedule/constants/schedule.constants';
+import { ENTRY_ERRORS, HISTORY_START_DATE } from './constants/entries.constants';
 import { UserSettings } from '../settings/entities/user-settings.entity';
 import { Threshold } from '../settings/entities/threshold.entity';
 
@@ -57,6 +58,18 @@ interface ResolvedShift extends ShiftResult {
   dayOffHours: number;
 }
 
+export interface PendingDayOffPayout {
+  entryId: string;
+  date: string;
+  hours: number;
+  amount: number;
+}
+
+interface DayOffPayouts {
+  pending: PendingDayOffPayout[];
+  paidTotal: number;
+}
+
 interface PastMonthResult {
   hasEntries: boolean;
   total: number;
@@ -65,6 +78,7 @@ interface PastMonthResult {
 }
 
 const TIME_LENGTH_WITHOUT_SECONDS = 5;
+const PERCENT_DIVISOR = 100;
 
 @Injectable()
 export class EntriesService {
@@ -258,6 +272,106 @@ export class EntriesService {
     };
   }
 
+  private dayOffAmount(row: DerivedRow, monthlySalary: number): number {
+    const [year, mon] = row.entry.date.split('-').map((n) => parseInt(n, 10));
+    const hourlyRate = monthlySalary / getWorkingHoursNorm(year, mon);
+    return this.roundMoney(this.calc.dayOffWorkPay(hourlyRate, row.dayOffHours));
+  }
+
+  private async buildDayOffPayouts(
+    userId: string,
+    month: string,
+    monthlySalary: number,
+  ): Promise<DayOffPayouts> {
+    const rows = await this.loadDerivedRows(
+      userId,
+      HISTORY_START_DATE,
+      monthDateRange(month).end,
+    );
+    const pending = rows
+      .filter((r) => r.dayOffHours > 0 && !r.entry.dayOffPaidMonth)
+      .map((r) => ({
+        entryId: r.entry.id,
+        date: r.entry.date,
+        hours: r.dayOffHours,
+        amount: this.dayOffAmount(r, monthlySalary),
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const paidIntoMonth = await this.entries.find({
+      where: { user: { id: userId }, dayOffPaidMonth: month },
+    });
+    const paidTotal = this.roundMoney(
+      paidIntoMonth.reduce((sum, entry) => sum + Number(entry.dayOffPaidAmount ?? 0), 0),
+    );
+    return { pending, paidTotal };
+  }
+
+  private async averageDailyPay(
+    userId: string,
+    month: string,
+    settings: CalcSettings,
+  ): Promise<number> {
+    const lookback = previousMonths(month, VARIABLE_RATE_LOOKBACK_MONTHS);
+    const rows = await this.loadDerivedRows(
+      userId,
+      monthDateRange(lookback[lookback.length - 1]).start,
+      monthDateRange(lookback[0]).end,
+    );
+    if (!rows.length) return 0;
+    const total = rows.reduce(
+      (sum, row) => sum + this.calc.calculateDaily(this.toInput(row), settings).total,
+      0,
+    );
+    return total / rows.length;
+  }
+
+  private async buildAgencyLeave(
+    userId: string,
+    month: string,
+    userSettings: UserSettings,
+    settings: CalcSettings,
+  ): Promise<LeaveSummary> {
+    const { start, end } = monthDateRange(month);
+    const plans = await this.schedule.findRange(userId, start, end);
+    const vacationHours = userSettings.agencyPaysVacation
+      ? this.sumLeaveHours(plans, 'vacation')
+      : 0;
+    const sickDays = userSettings.agencyPaysSickLeave
+      ? plans.filter((plan) => plan.dayType === 'sick').length
+      : 0;
+    if (!vacationHours && !sickDays) return ZERO_LEAVE_SUMMARY;
+    const dailyPay = sickDays ? await this.averageDailyPay(userId, month, settings) : 0;
+    return {
+      ...ZERO_LEAVE_SUMMARY,
+      vacationHours,
+      sickDays,
+      leaveSupplement: this.roundMoney(vacationHours * Number(userSettings.vacationHourlyRate)),
+      sickPay: this.roundMoney(
+        sickDays * dailyPay * (Number(userSettings.sickLeavePercent) / PERCENT_DIVISOR),
+      ),
+    };
+  }
+
+  async markDayOffPaid(userId: string, entryId: string, now: Date) {
+    const userSettings = await this.settings.getForUser(userId);
+    if (userSettings.employmentType !== 'umowa_o_prace') {
+      throw new BadRequestException(ENTRY_ERRORS.DAY_OFF_NEEDS_CONTRACT);
+    }
+    const entry = await this.entries.findOne({ where: { id: entryId, user: { id: userId } } });
+    if (!entry) throw new NotFoundException(ENTRY_ERRORS.NOT_FOUND);
+    if (entry.dayOffPaidMonth) throw new BadRequestException(ENTRY_ERRORS.DAY_OFF_ALREADY_PAID);
+    const plan = (await this.schedule.findByDate(userId, entry.date)) ?? undefined;
+    const row = this.deriveRow(entry, plan);
+    if (row.dayOffHours <= 0) throw new BadRequestException(ENTRY_ERRORS.NOT_DAY_OFF_WORK);
+
+    const rawContractSettings = await this.contractSettings.getForUser(userId);
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    entry.dayOffPaidMonth = previousMonths(currentMonth, 1)[0];
+    entry.dayOffPaidAmount = this.dayOffAmount(row, Number(rawContractSettings.monthlySalary));
+    await this.entries.save(entry);
+    return { paidMonth: entry.dayOffPaidMonth, amount: entry.dayOffPaidAmount };
+  }
+
   private sumLeaveHours(plans: ScheduleDay[], dayType: ScheduleDay['dayType']) {
     return plans
       .filter((plan) => plan.dayType === dayType)
@@ -330,6 +444,10 @@ export class EntriesService {
     });
   }
 
+  private roundMoney(value: number): number {
+    return Math.round((value + Number.EPSILON) * 100) / 100;
+  }
+
   async getMonth(userId: string, month: string) {
     const [year, mon] = month.split('-').map((n) => parseInt(n, 10));
     const { start, end } = monthDateRange(month);
@@ -364,17 +482,29 @@ export class EntriesService {
         rawContractSettings,
         customBonusesTotal,
       );
-      const total =
-        Math.round(
-          (monthly.total + leave.leaveSupplement + leave.sickPay - leave.sickDeduction +
-            Number.EPSILON) *
-            100,
-        ) / 100;
-      const netTotal = calculateNetSalary(total, {
-        isUnder26: rawContractSettings.isUnder26,
-        ppkEnabled: rawContractSettings.ppkEnabled,
-        elevatedTaxCosts: rawContractSettings.elevatedTaxCosts,
-      });
+      const dayOffPayouts = await this.buildDayOffPayouts(
+        userId,
+        month,
+        Number(rawContractSettings.monthlySalary),
+      );
+      const basePay = this.roundMoney(Math.max(0, monthly.basePay - leave.sickDeduction));
+      const total = this.roundMoney(
+        monthly.total -
+          monthly.basePay +
+          basePay +
+          leave.leaveSupplement +
+          leave.sickPay +
+          dayOffPayouts.paidTotal,
+      );
+      const netTotal = calculateNetSalary(
+        total,
+        {
+          isUnder26: rawContractSettings.isUnder26,
+          ppkEnabled: rawContractSettings.ppkEnabled,
+          elevatedTaxCosts: rawContractSettings.elevatedTaxCosts,
+        },
+        leave.sickPay,
+      );
 
       const settlementPeriod = await this.buildSettlementPeriod(
         userId,
@@ -390,7 +520,16 @@ export class EntriesService {
             contractSettings,
           ),
         })),
-        monthly: { ...monthly, ...leave, total, netTotal, settlementPeriod },
+        monthly: {
+          ...monthly,
+          ...leave,
+          basePay,
+          total,
+          netTotal,
+          settlementPeriod,
+          dayOffPayoutTotal: dayOffPayouts.paidTotal,
+          pendingDayOffPayouts: dayOffPayouts.pending,
+        },
         widgets: this.calc.calculateWidgets(
           inputs,
           {
@@ -407,13 +546,21 @@ export class EntriesService {
 
     const settings = this.toCalcSettings(userSettings);
     const inputs = rows.map((r) => this.toInput(r));
+    const monthly = this.calc.calculateMonthly(inputs, settings);
+    const agencyLeave = await this.buildAgencyLeave(userId, month, userSettings, settings);
 
     return {
       days: rows.map((row) => ({
         ...this.toDayRow(row),
         result: this.calc.calculateDaily(this.toInput(row), settings),
       })),
-      monthly: this.calc.calculateMonthly(inputs, settings),
+      monthly: {
+        ...monthly,
+        ...agencyLeave,
+        total: this.roundMoney(monthly.total + agencyLeave.leaveSupplement + agencyLeave.sickPay),
+        dayOffPayoutTotal: 0,
+        pendingDayOffPayouts: [],
+      },
       widgets: this.calc.calculateWidgets(inputs, settings),
     };
   }
@@ -500,7 +647,7 @@ export class EntriesService {
     const entry = await this.entries.findOne({
       where: { id, user: { id: userId } },
     });
-    if (!entry) throw new NotFoundException('Entry not found');
+    if (!entry) throw new NotFoundException(ENTRY_ERRORS.NOT_FOUND);
     await this.entries.remove(entry);
   }
 }
