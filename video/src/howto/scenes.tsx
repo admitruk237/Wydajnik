@@ -174,18 +174,46 @@ export const ResultScene = ({ copy }: { readonly copy: HowToCopy }) => {
 };
 
 const CALENDAR_DAYS = 14;
+const DAYS_IN_WEEK = 7;
 const OFF_WEEKDAYS = [5, 6];
-const PAINT_START_SECOND = 0.4;
-const PAINT_SECONDS_PER_DAY = 0.09;
+const PAINT_START_SECOND = 0.6;
+const PAINT_SECONDS_PER_DAY = 0.11;
+const WEEK_SHIFTS = ["18–02", "22–06"];
+
+const StampChip = ({ label, isActive }: { readonly label: string; readonly isActive: boolean }) => (
+  <div
+    style={{
+      flex: 1,
+      padding: "16px 0",
+      borderRadius: 14,
+      textAlign: "center",
+      fontFamily: fonts.sans,
+      fontWeight: 700,
+      fontSize: 36,
+      backgroundColor: isActive ? colors.graphite : colors.label,
+      color: isActive ? colors.label : colors.graphite,
+      border: `3px solid ${isActive ? colors.graphite : "rgba(34,38,42,0.14)"}`,
+    }}
+  >
+    {label}
+  </div>
+);
 
 export const ScheduleScene = ({ copy }: { readonly copy: HowToCopy }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const noteAt = (PAINT_START_SECOND + CALENDAR_DAYS * PAINT_SECONDS_PER_DAY + 0.3) * fps;
+  const secondWeekAt = (PAINT_START_SECOND + DAYS_IN_WEEK * PAINT_SECONDS_PER_DAY) * fps;
+  const activeWeek = frame >= secondWeekAt ? 1 : 0;
 
   return (
     <StepShell label={copy.stepOf(6, TOTAL_STEPS)} title={copy.scheduleTitle}>
       <Panel>
+        <div style={{ display: "flex", gap: 16, marginBottom: 28 }}>
+          {WEEK_SHIFTS.map((shift, week) => (
+            <StampChip key={shift} label={shift} isActive={week === activeWeek} />
+          ))}
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 14 }}>
           {copy.weekdays.map((weekday) => (
             <div key={weekday} style={{ textAlign: "center", fontFamily: fonts.sans, fontSize: 30, color: colors.graphiteSoft }}>
@@ -193,9 +221,10 @@ export const ScheduleScene = ({ copy }: { readonly copy: HowToCopy }) => {
             </div>
           ))}
           {Array.from({ length: CALENDAR_DAYS }, (_, index) => {
-            const isOff = OFF_WEEKDAYS.includes(index % 7);
+            const isOff = OFF_WEEKDAYS.includes(index % DAYS_IN_WEEK);
             const isPainted = frame >= (PAINT_START_SECOND + index * PAINT_SECONDS_PER_DAY) * fps;
             const background = !isPainted ? colors.label : isOff ? colors.concreteDeep : colors.graphite;
+            const shift = WEEK_SHIFTS[Math.floor(index / DAYS_IN_WEEK)];
             return (
               <div
                 key={index}
@@ -206,27 +235,28 @@ export const ScheduleScene = ({ copy }: { readonly copy: HowToCopy }) => {
                   backgroundColor: background,
                   color: isPainted && !isOff ? colors.label : colors.graphite,
                   display: "flex",
+                  flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
+                  gap: 2,
                   fontFamily: fonts.sans,
-                  fontWeight: 700,
-                  fontSize: 36,
                 }}
               >
-                {index + 1}
+                <span style={{ fontWeight: 700, fontSize: 32 }}>{index + 1}</span>
+                {isPainted && !isOff && <span style={{ fontSize: 20 }}>{shift}</span>}
               </div>
             );
           })}
         </div>
         <div
           style={{
-            marginTop: 36,
+            marginTop: 32,
             padding: "20px 26px",
             borderRadius: 16,
             border: `3px solid ${colors.signal}`,
             fontFamily: fonts.sans,
             fontWeight: 700,
-            fontSize: 36,
+            fontSize: 34,
             color: colors.signal,
             opacity: interpolate(frame, [noteAt, noteAt + 0.3 * fps], [0, 1], {
               extrapolateLeft: "clamp",
