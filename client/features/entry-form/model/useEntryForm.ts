@@ -3,13 +3,18 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
+import { meQueryKey } from '@/entities/user';
 import {
   useMonthQuery,
   useUpsertEntryMutation,
+  type MonthResponse,
   IMPLAUSIBLE_DAILY_POINTS,
 } from '@/entities/entry';
+import { useScheduleQuery } from '@/entities/schedule';
 import { createEntryFormSchema, type EntryFormInput, type EntryFormOutput } from './schema';
 import { sumPriorDaysTotal, computeCounterDiff, isCounterValueValid } from './counterDiff';
+import { resolveDefaultShiftTimes, shouldReplaceShiftTime, type ShiftTimes } from './defaultShiftTimes';
 
 interface UseEntryFormResult {
   date: string;
@@ -26,7 +31,15 @@ interface UseEntryFormResult {
   handleConfirmSuspiciousValue: () => Promise<void>;
 }
 
-export function useEntryForm(initialDate: string, onSaved: () => void): UseEntryFormResult {
+function hasUserInput(values: EntryFormInput): boolean {
+  return Boolean(values.totalValue) || Boolean(values.startTime) || Boolean(values.endTime);
+}
+
+export function useEntryForm(
+  initialDate: string,
+  onSaved: (savedDate: string) => void
+): UseEntryFormResult {
+  const queryClient = useQueryClient();
   const t = useTranslations('log');
   const tv = useTranslations('validation');
   const [date, setDate] = useState(initialDate);
@@ -49,7 +62,31 @@ export function useEntryForm(initialDate: string, onSaved: () => void): UseEntry
   });
 
   const monthQuery = useMonthQuery(date.slice(0, 7));
+  const scheduleQuery = useScheduleQuery(date.slice(0, 7));
+  const [prefillSource, setPrefillSource] = useState<{
+    date: string;
+    data: MonthResponse | undefined;
+  }>({ date, data: undefined });
   const hasPrefilledOnce = useRef(false);
+  const lastAutoFilledTimes = useRef<ShiftTimes>({ startTime: '', endTime: '' });
+
+  function applyDefaultShiftTimes(times: ShiftTimes) {
+    (['startTime', 'endTime'] as const).forEach((field) => {
+      if (shouldReplaceShiftTime(form.getValues(field), lastAutoFilledTimes.current[field])) {
+        form.setValue(field, times[field]);
+      }
+    });
+    lastAutoFilledTimes.current = times;
+  }
+
+  if (
+    monthQuery.data &&
+    (prefillSource.date !== date || prefillSource.data !== monthQuery.data)
+  ) {
+    setPrefillSource({ date, data: monthQuery.data });
+    const hasSavedEntry = monthQuery.data.days.some((day) => day.date === date);
+    if (hasSavedEntry) setCounterValue('');
+  }
 
   // Prefill the form once the month's data has loaded for the selected date.
   // If the user picks a different date afterward and that date already has a
@@ -60,25 +97,47 @@ export function useEntryForm(initialDate: string, onSaved: () => void): UseEntry
     if (!monthQuery.data) return;
     const existing = monthQuery.data.days.find((day) => day.date === date);
     if (existing) {
-      setCounterValue('');
       form.reset({
         date,
         totalValue: String(existing.totalValue) as unknown as undefined,
         startTime: existing.startTime ?? '',
         endTime: existing.endTime ?? '',
       });
-    } else if (!hasPrefilledOnce.current) {
-      setCounterValue('');
-      form.reset({
+      lastAutoFilledTimes.current = { startTime: '', endTime: '' };
+    } else {
+      const defaultTimes = resolveDefaultShiftTimes({
         date,
-        totalValue: '' as unknown as undefined,
-        startTime: '',
-        endTime: '',
+        scheduleDays: scheduleQuery.data?.days,
+        entryDays: monthQuery.data.days,
       });
+      if (!hasPrefilledOnce.current && !hasUserInput(form.getValues())) {
+        form.reset({
+          date,
+          totalValue: '' as unknown as undefined,
+          startTime: defaultTimes.startTime,
+          endTime: defaultTimes.endTime,
+        });
+        lastAutoFilledTimes.current = defaultTimes;
+      } else {
+        applyDefaultShiftTimes(defaultTimes);
+      }
     }
     hasPrefilledOnce.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, monthQuery.data]);
+
+  useEffect(() => {
+    if (!monthQuery.data || !hasPrefilledOnce.current) return;
+    if (monthQuery.data.days.some((day) => day.date === date)) return;
+    applyDefaultShiftTimes(
+      resolveDefaultShiftTimes({
+        date,
+        scheduleDays: scheduleQuery.data?.days,
+        entryDays: monthQuery.data.days,
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scheduleQuery.data]);
 
   // Recomputes whenever the raw counter value, the date, or the month's
   // loaded days change — not just on keystroke. EntryDialog remounts
@@ -136,7 +195,8 @@ export function useEntryForm(initialDate: string, onSaved: () => void): UseEntry
 
     try {
       await upsertEntryMutation.mutateAsync(dto);
-      onSaved();
+      void queryClient.invalidateQueries({ queryKey: meQueryKey });
+      onSaved(date);
     } catch {
       toast.error(t('saveError'));
     }

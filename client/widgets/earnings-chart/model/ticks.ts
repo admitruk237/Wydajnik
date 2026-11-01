@@ -13,7 +13,7 @@ export function getOptimalTicks(
   isSmallMobile: boolean,
 ): number[] {
   if (chartWidth <= CHART_WIDTH_THRESHOLD || pointCount <= 1) {
-    return [dataMinTs, dataMaxTs];
+    return Array.from(new Set([dataMinTs, dataMaxTs]));
   }
 
   const count = isSmallMobile ? SMALL_MOBILE_TICKS : isMobile ? MOBILE_TICKS : DESKTOP_TICKS;

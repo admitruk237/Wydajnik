@@ -88,6 +88,8 @@ export function createContractSchema(tv: Translator) {
     ),
     isUnder26: z.boolean(),
     ppkEnabled: z.boolean(),
+    elevatedTaxCosts: z.boolean(),
+    settlementPeriodMonths: z.number().optional(),
     akordThresholds: z.array(createThresholdSchema(tv)).min(1),
   });
 }

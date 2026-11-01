@@ -18,7 +18,16 @@ export interface DailyResult {
   housingBonus: number;
   overtimeBonus: number;
   akordBonus: number;
+  dayOffWorkPay: number;
   total: number;
+}
+
+export interface SettlementPeriod {
+  startMonth: string;
+  endMonth: string;
+  dayOffHours: number;
+  dayOffWorkPay: number;
+  payoutAfter: string;
 }
 
 export interface MonthlySummary {
@@ -37,6 +46,16 @@ export interface MonthlySummary {
   akordBonus: number;
   total: number;
   netTotal: number | null;
+  totalDayOffHours: number;
+  dayOffWorkPay: number;
+  settlementPeriod: SettlementPeriod | null;
+  vacationHours: number;
+  childcareHours: number;
+  sickDays: number;
+  variableRate: number;
+  leaveSupplement: number;
+  sickDeduction: number;
+  sickPay: number;
 }
 
 export interface WidgetData {
@@ -60,6 +79,10 @@ export interface DailyEntryRow {
   overtimeNightHours: number;
   startTime: string | null;
   endTime: string | null;
+  isDayOffWork: boolean;
+  dayOffHours: number;
+  scheduledShiftStart: string | null;
+  scheduledShiftEnd: string | null;
   result: DailyResult;
 }
 

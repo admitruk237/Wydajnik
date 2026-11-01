@@ -1,4 +1,2 @@
-export const MOCK_PREVIEW_PRODUCTIVITY = 190.5;
-export const MOCK_PREVIEW_PROGRESS_PERCENT = 68;
-export const MOCK_PREVIEW_REMAINING_DAYS = 12;
-export const MOCK_PREVIEW_POINTS_BUFFER = 842;
+export const HOW_TO_VIDEO_DIRECTORY = '/videos';
+export const HOW_TO_VIDEO_VISIBLE_RATIO = 0.4;

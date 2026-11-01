@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useForm, useFieldArray, type UseFormReturn } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch, type FieldErrors, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,7 +15,7 @@ import {
   useUpdateContractSettingsMutation,
 } from '@/entities/contract-settings';
 import { useRouter } from '@/i18n/navigation';
-import { meQueryKey, type CurrentUser } from '@/entities/user';
+import { meQueryKey, rememberSession, type CurrentUser } from '@/entities/user';
 import {
   MAX_THRESHOLDS,
   createSettingsSchema,
@@ -26,18 +26,28 @@ import {
   type ContractFormInput,
   type ContractFormOutput,
 } from './schema';
-import { DEFAULT_THRESHOLDS, DEFAULT_AKORD_THRESHOLDS } from './constants';
+import { DEFAULT_THRESHOLDS, DEFAULT_AKORD_THRESHOLDS, DEFAULT_MINIMUM_WAGE } from './constants';
+import {
+  FIRST_DETAILED_STEP,
+  resolveStage,
+  resolveTotalSteps,
+  type OnboardingPath,
+  type OnboardingStage,
+} from './stage';
 
 interface UseOnboardingWizardResult {
   step: number;
   totalSteps: number;
+  stage: OnboardingStage;
   submitting: boolean;
   employmentType: EmploymentType;
-  setEmploymentType: (type: EmploymentType) => void;
-  hasPriorWork: boolean | null;
-  setHasPriorWork: (value: boolean) => void;
-  next: () => Promise<void>;
+  chooseEmploymentType: (type: EmploymentType) => void;
+  startDetailed: () => void;
+  moreSettingsOpen: boolean;
+  setMoreSettingsOpen: (open: boolean) => void;
+  next: () => void;
   back: () => void;
+  finish: () => void;
   form: UseFormReturn<SettingsFormInput, unknown, SettingsFormOutput>;
   contractForm: UseFormReturn<ContractFormInput, unknown, ContractFormOutput>;
   thresholdFields: { id: string }[];
@@ -50,6 +60,7 @@ interface UseOnboardingWizardResult {
   paymentType: PaymentType;
   nightBonusEnabled: boolean;
   housingBonusEnabled: boolean;
+  thresholds: SettingsFormInput['thresholds'];
   onValid: (data: SettingsFormOutput) => Promise<void>;
   onValidContract: (data: ContractFormOutput) => Promise<void>;
 }
@@ -63,11 +74,13 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
   const updateContractSettingsMutation = useUpdateContractSettingsMutation();
 
   const [step, setStep] = useState(1);
+  const [path, setPath] = useState<OnboardingPath>('quick');
   const [submitting, setSubmitting] = useState(false);
   const [employmentType, setEmploymentType] = useState<EmploymentType>('zlecenie');
-  const [hasPriorWork, setHasPriorWork] = useState<boolean | null>(null);
+  const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
 
-  const totalSteps = (employmentType === 'zlecenie' ? 6 : 4) + 1;
+  const totalSteps = resolveTotalSteps(employmentType, path);
+  const stage = resolveStage(employmentType, path, step);
 
   const schema = useMemo(() => createSettingsSchema(tv), [tv]);
   const contractSchema = useMemo(() => createContractSchema(tv), [tv]);
@@ -96,10 +109,11 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
     name: 'thresholds',
   });
 
-  const productivityMeasure = form.watch('productivityMeasure');
-  const paymentType = form.watch('paymentType');
-  const nightBonusEnabled = form.watch('nightBonusEnabled');
-  const housingBonusEnabled = form.watch('housingBonusEnabled');
+  const productivityMeasure = useWatch({ control: form.control, name: 'productivityMeasure' });
+  const paymentType = useWatch({ control: form.control, name: 'paymentType' });
+  const nightBonusEnabled = useWatch({ control: form.control, name: 'nightBonusEnabled' });
+  const housingBonusEnabled = useWatch({ control: form.control, name: 'housingBonusEnabled' });
+  const thresholds = useWatch({ control: form.control, name: 'thresholds' });
 
   const contractForm = useForm<ContractFormInput, unknown, ContractFormOutput>({
     mode: 'onBlur',
@@ -107,9 +121,10 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
     resolver: zodResolver(contractSchema),
     defaultValues: {
       monthlySalary: '' as unknown as undefined,
-      minimumWage: '' as unknown as undefined,
+      minimumWage: String(DEFAULT_MINIMUM_WAGE) as unknown as undefined,
       isUnder26: false,
       ppkEnabled: false,
+      elevatedTaxCosts: false,
       akordThresholds: DEFAULT_AKORD_THRESHOLDS as unknown as ContractFormInput['akordThresholds'],
     },
   });
@@ -127,10 +142,13 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
     if (!contractSettingsQuery.data) return;
     const settings = contractSettingsQuery.data;
     contractForm.reset({
-      monthlySalary: String(settings.monthlySalary) as unknown as undefined,
+      monthlySalary: (settings.monthlySalary > 0
+        ? String(settings.monthlySalary)
+        : contractForm.getValues('monthlySalary')) as unknown as undefined,
       minimumWage: String(settings.minimumWage) as unknown as undefined,
       isUnder26: settings.isUnder26,
       ppkEnabled: settings.ppkEnabled,
+      elevatedTaxCosts: settings.elevatedTaxCosts,
       akordThresholds: settings.akordThresholds.map((th) => ({
         minValue: String(th.minValue) as unknown as undefined,
         maxValue: String(th.maxValue) as unknown as undefined,
@@ -150,16 +168,41 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
     removeAkordField(index);
   }
 
-  async function next() {
-    if (employmentType === 'umowa_o_prace' && step === 2) {
-      const valid = await contractForm.trigger(['monthlySalary', 'minimumWage']);
-      if (!valid) return;
-    }
+  function chooseEmploymentType(type: EmploymentType) {
+    setEmploymentType(type);
+    setPath('quick');
+    setStep(2);
+  }
+
+  function startDetailed() {
+    setPath('detailed');
+    setStep(FIRST_DETAILED_STEP);
+  }
+
+  function next() {
     setStep((s) => Math.min(totalSteps, s + 1));
   }
 
   function back() {
-    setStep((s) => Math.max(1, s - 1));
+    if (step <= 1) return;
+    if (path === 'detailed' && step === FIRST_DETAILED_STEP) {
+      setPath('quick');
+      return;
+    }
+    setStep((s) => s - 1);
+  }
+
+  function handleInvalidContract(errors: FieldErrors<ContractFormInput>) {
+    const hasHiddenError = Object.keys(errors).some((field) => field !== 'monthlySalary');
+    if (hasHiddenError) setMoreSettingsOpen(true);
+  }
+
+  function finish() {
+    if (employmentType === 'zlecenie') {
+      form.handleSubmit(onValid)();
+      return;
+    }
+    contractForm.handleSubmit(onValidContract, handleInvalidContract)();
   }
 
   function addThreshold() {
@@ -170,6 +213,14 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
 
   function removeThreshold(index: number) {
     remove(index);
+  }
+
+  function openDashboardAfterOnboarding() {
+    const onboardedUser = queryClient.setQueryData<CurrentUser | null>(meQueryKey, (old) =>
+      old ? { ...old, onboardingCompleted: true } : old,
+    );
+    if (onboardedUser) rememberSession(onboardedUser);
+    router.replace('/dashboard');
   }
 
   async function onValid(data: SettingsFormOutput) {
@@ -192,10 +243,7 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
       };
       await updateSettingsMutation.mutateAsync(dto);
       await completeOnboardingMutation.mutateAsync();
-      queryClient.setQueryData<CurrentUser | null>(meQueryKey, (old) =>
-        old ? { ...old, onboardingCompleted: true } : old,
-      );
-      router.replace('/dashboard');
+      openDashboardAfterOnboarding();
     } finally {
       setSubmitting(false);
     }
@@ -210,6 +258,7 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
         minimumWage: data.minimumWage,
         isUnder26: data.isUnder26,
         ppkEnabled: data.ppkEnabled,
+        elevatedTaxCosts: data.elevatedTaxCosts,
         akordThresholds: data.akordThresholds.map((th, i) => ({
           level: i + 1,
           minValue: th.minValue,
@@ -218,10 +267,7 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
         })),
       });
       await completeOnboardingMutation.mutateAsync();
-      queryClient.setQueryData<CurrentUser | null>(meQueryKey, (old) =>
-        old ? { ...old, onboardingCompleted: true } : old,
-      );
-      router.replace('/dashboard');
+      openDashboardAfterOnboarding();
     } finally {
       setSubmitting(false);
     }
@@ -230,13 +276,16 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
   return {
     step,
     totalSteps,
+    stage,
     submitting,
     employmentType,
-    setEmploymentType,
-    hasPriorWork,
-    setHasPriorWork,
+    chooseEmploymentType,
+    startDetailed,
+    moreSettingsOpen,
+    setMoreSettingsOpen,
     next,
     back,
+    finish,
     form,
     contractForm,
     thresholdFields,
@@ -249,6 +298,7 @@ export function useOnboardingWizard(): UseOnboardingWizardResult {
     paymentType,
     nightBonusEnabled,
     housingBonusEnabled,
+    thresholds,
     onValid,
     onValidContract,
   };

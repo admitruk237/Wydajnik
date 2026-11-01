@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet
 import { ThemeToggle } from '@/features/theme-switch';
 import { LanguageSwitcher } from '@/features/language-switch';
 import { AuthDialog, AuthModalButton } from '@/features/auth-login';
+import { InstallAppButton } from '@/features/install-app';
 import { useMeQuery, useLogoutMutation } from '@/entities/user';
 import { cn } from '@/shared/lib/cn';
 
@@ -36,7 +37,7 @@ export function Header() {
   return (
     <header className="header-base">
       <div className="max-w-360 mx-auto px-4 h-14 flex items-center justify-between gap-2 md:px-6 md:h-18 md:gap-4">
-        <Link href="/" className="text-base font-bold logo-glow md:text-lg">
+        <Link href="/" className="font-display text-base font-bold md:text-lg">
           {tCommon('appName')}
         </Link>
 
@@ -71,7 +72,7 @@ export function Header() {
           <LanguageSwitcher />
           <ThemeToggle />
           {user && (
-            <Button variant="default" onClick={handleLogout}>
+            <Button variant="outline" onClick={handleLogout}>
               {t('logout')}
             </Button>
           )}
@@ -83,7 +84,7 @@ export function Header() {
           <ThemeToggle />
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetTrigger asChild>
-              <Button variant="secondary" size="icon" aria-label={t('menu')}>
+              <Button variant="outline" size="icon" aria-label={t('menu')}>
                 <Menu className="h-4 w-4" />
               </Button>
             </SheetTrigger>
@@ -138,9 +139,10 @@ export function Header() {
                     </Button>
                   </>
                 )}
+                <InstallAppButton variant="secondary" onClick={closeMobileNav} />
                 {user && (
                   <Button
-                    variant="default"
+                    variant="outline"
                     onClick={() => {
                       closeMobileNav();
                       handleLogout();

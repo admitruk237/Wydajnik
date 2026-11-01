@@ -13,6 +13,10 @@ function makeDay(date: string, totalValue: number): DailyEntryRow {
     overtimeNightHours: 0,
     startTime: '06:00',
     endTime: '14:00',
+    isDayOffWork: false,
+    dayOffHours: 0,
+    scheduledShiftStart: null,
+    scheduledShiftEnd: null,
     result: {
       productivity: null,
       threshold: null,
@@ -21,6 +25,7 @@ function makeDay(date: string, totalValue: number): DailyEntryRow {
       housingBonus: 0,
       overtimeBonus: 0,
       akordBonus: 0,
+      dayOffWorkPay: 0,
       total: 0,
     },
   };

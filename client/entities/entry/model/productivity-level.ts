@@ -15,8 +15,8 @@ export function getProductivityLevel(productivity: number | null): ProductivityL
   return 'high';
 }
 
-export function productivityLevelClass(level: ProductivityLevel): string | undefined {
-  if (level === 'high') return 'text-destructive font-semibold';
+export function productivityLevelClass(level: ProductivityLevel): string {
+  if (level === 'high') return 'text-hivis-ink font-semibold';
   if (level === 'normal') return 'text-success font-medium';
-  return undefined;
+  return 'text-muted-foreground';
 }

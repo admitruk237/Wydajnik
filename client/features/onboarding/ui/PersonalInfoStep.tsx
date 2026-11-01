@@ -41,6 +41,16 @@ export function PersonalInfoStep({ contractForm }: Props) {
             }
           />
         </div>
+        <div className="flex items-center justify-between gap-4">
+          <Label htmlFor="elevated-tax-costs">{t('elevatedTaxCostsLabel')}</Label>
+          <Switch
+            id="elevated-tax-costs"
+            checked={contractForm.watch('elevatedTaxCosts')}
+            onCheckedChange={(v) =>
+              contractForm.setValue('elevatedTaxCosts', v, { shouldValidate: false })
+            }
+          />
+        </div>
       </CardContent>
     </>
   );

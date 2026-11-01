@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useDeleteEntryMutation } from '@/entities/entry';
@@ -18,9 +18,9 @@ export function useMonthTable(): UseMonthTableReturn {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const deleteEntryMutation = useDeleteEntryMutation();
 
-  function handleDeleteRequest(id: string) {
+  const handleDeleteRequest = useCallback((id: string) => {
     setPendingDeleteId(id);
-  }
+  }, []);
 
   function handleDeleteDialogChange(open: boolean) {
     if (!open) setPendingDeleteId(null);

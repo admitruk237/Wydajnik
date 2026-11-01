@@ -80,6 +80,7 @@ describe('useAuthTabs', () => {
       displayName: 'A',
       provider: 'local',
       onboardingCompleted: true,
+      hasEntries: false,
     });
 
     const { result } = renderHook(() => useAuthTabs('login'), { wrapper });
@@ -130,6 +131,7 @@ describe('useAuthTabs', () => {
       displayName: 'A',
       provider: 'local',
       onboardingCompleted: false,
+      hasEntries: false,
     });
 
     const { result } = renderHook(() => useAuthTabs('register'), { wrapper });
@@ -196,6 +198,7 @@ describe('useAuthTabs', () => {
       displayName: 'A',
       provider: 'local',
       onboardingCompleted: true,
+      hasEntries: false,
     });
 
     // Mirrors production's Providers config (staleTime: Infinity) and the
@@ -225,6 +228,7 @@ describe('useAuthTabs', () => {
         displayName: 'A',
         provider: 'local',
         onboardingCompleted: true,
+        hasEntries: false,
       },
       isPending: false,
     } as any);

@@ -35,6 +35,18 @@ export function PersonalInfoField({ contractForm }: Props) {
           }
         />
       </div>
+      <div className="flex items-center justify-between gap-4">
+        <Label htmlFor="profile-elevated-tax-costs">
+          {tOnboarding('elevatedTaxCostsLabel')}
+        </Label>
+        <Switch
+          id="profile-elevated-tax-costs"
+          checked={contractForm.watch('elevatedTaxCosts')}
+          onCheckedChange={(v) =>
+            contractForm.setValue('elevatedTaxCosts', v, { shouldValidate: false })
+          }
+        />
+      </div>
     </>
   );
 }

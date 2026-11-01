@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/ui/button';
 import { API_URL } from '@/shared/api/client';
+import { useInAppBrowserNotice } from '../model/useInAppBrowserNotice';
 
 function GoogleIcon() {
   return (
@@ -29,6 +30,8 @@ function GoogleIcon() {
 
 export function OAuthButtons() {
   const t = useTranslations('landing');
+  const tNotice = useTranslations('inAppBrowser');
+  const { isInAppBrowser, chromeIntentUrl, handleCopyLink } = useInAppBrowserNotice();
 
   return (
     <div className="space-y-2">
@@ -38,12 +41,26 @@ export function OAuthButtons() {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <Button asChild variant="outline" className="w-full">
-        <a href={`${API_URL}/auth/google`}>
-          <GoogleIcon />
-          {t('googleButton')}
-        </a>
-      </Button>
+      {isInAppBrowser ? (
+        <div className="space-y-2 rounded-md bg-secondary p-3">
+          <p className="text-sm text-muted-foreground">{tNotice('notice')}</p>
+          <Button variant="outline" className="w-full" onClick={handleCopyLink}>
+            {tNotice('copyLink')}
+          </Button>
+          {chromeIntentUrl && (
+            <Button asChild variant="outline" className="w-full">
+              <a href={chromeIntentUrl}>{tNotice('openInChrome')}</a>
+            </Button>
+          )}
+        </div>
+      ) : (
+        <Button asChild variant="outline" className="w-full">
+          <a href={`${API_URL}/auth/google`}>
+            <GoogleIcon />
+            {t('googleButton')}
+          </a>
+        </Button>
+      )}
     </div>
   );
 }

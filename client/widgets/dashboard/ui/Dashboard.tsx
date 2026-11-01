@@ -9,6 +9,10 @@ import { MonthTableSection } from './MonthTableSection';
 import { MonthNavigator } from './MonthNavigator';
 import { EntryDialog } from './EntryDialog';
 import { SummaryDialog } from './SummaryDialog';
+import { ScheduleEditor } from '@/features/schedule-editor';
+import { FirstSteps } from '@/widgets/first-steps';
+import { MIN_CHART_DAYS } from '../model/constants';
+import { ScheduleTable } from '@/widgets/schedule-table';
 
 const EarningsChart = dynamic(
   () => import('@/widgets/earnings-chart').then((m) => m.EarningsChart),
@@ -25,15 +29,20 @@ export function Dashboard() {
     isCurrentMonth,
     showBufferWidgets,
     remainingDays,
+    firstSteps,
     entryDialogDate,
     summaryDialogOpen,
+    scheduleDialogOpen,
     handleAddEntry,
     handleOpenSummary,
+    handleOpenSchedule,
     handleEditDay,
     handlePrevMonth,
     handleNextMonth,
     handleEntryDialogOpenChange,
+    handleEntrySaved,
     handleSummaryDialogOpenChange,
+    handleScheduleDialogOpenChange,
   } = useDashboard();
 
   if (!isReady) {
@@ -42,17 +51,11 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-4 py-2 sm:gap-6 sm:py-4">
-      <DashboardHeader onAddEntry={handleAddEntry} onOpenSummary={handleOpenSummary} />
-
-      <DashboardWidgets
-        loading={loading}
-        data={data}
-        settings={settings}
-        showBufferWidgets={showBufferWidgets}
-        remainingDays={remainingDays}
+      <DashboardHeader
+        hasActions={!firstSteps.isVisible}
+        onAddEntry={handleAddEntry}
+        onOpenSummary={handleOpenSummary}
       />
-
-      <MonthTableSection loading={loading} data={data} settings={settings} onEdit={handleEditDay} />
 
       <MonthNavigator
         month={month}
@@ -61,17 +64,51 @@ export function Dashboard() {
         onNextMonth={handleNextMonth}
       />
 
+      {firstSteps.isVisible ? (
+        <FirstSteps
+          checklist={firstSteps.checklist}
+          onAddEntry={handleAddEntry}
+          onOpenSummary={handleOpenSummary}
+          onOpenSchedule={handleOpenSchedule}
+          onDismiss={firstSteps.handleDismiss}
+        />
+      ) : (
+        <DashboardWidgets
+          loading={loading}
+          data={data}
+          settings={settings}
+          showBufferWidgets={showBufferWidgets}
+          remainingDays={remainingDays}
+        />
+      )}
+
+      <ScheduleTable
+        month={month}
+        data={data}
+        settings={settings}
+        onSetupSchedule={handleOpenSchedule}
+      />
+
+      <MonthTableSection loading={loading} data={data} settings={settings} onEdit={handleEditDay} />
+
       {loading ? (
         <Skeleton className="h-[300px] w-full" />
       ) : (
-        data && data.days.length > 0 && <EarningsChart days={data.days} />
+        data && data.days.length >= MIN_CHART_DAYS && <EarningsChart days={data.days} />
       )}
 
       <EntryDialog
         date={entryDialogDate}
         productivityMeasure={settings?.productivityMeasure ?? null}
         onOpenChange={handleEntryDialogOpenChange}
-        onSaved={() => handleEntryDialogOpenChange(false)}
+        onSaved={handleEntrySaved}
+      />
+
+      <ScheduleEditor
+        month={month}
+        canUseLeave={settings?.employmentType === 'umowa_o_prace'}
+        open={scheduleDialogOpen}
+        onOpenChange={handleScheduleDialogOpenChange}
       />
 
       <SummaryDialog

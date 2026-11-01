@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
 import { useEntryForm } from './useEntryForm';
 import * as entryApi from '@/entities/entry';
+import { useScheduleQuery } from '@/entities/schedule';
 import type { DailyEntryRow, MonthResponse } from '@/entities/entry';
 
 vi.mock('sonner', () => ({
@@ -23,6 +24,10 @@ vi.mock('@/entities/entry', async () => {
   };
 });
 
+vi.mock('@/entities/schedule', () => ({
+  useScheduleQuery: vi.fn(),
+}));
+
 function wrapper({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient();
   return createElement(QueryClientProvider, { client: queryClient }, children);
@@ -39,6 +44,10 @@ function makeDay(overrides: Partial<DailyEntryRow> = {}): DailyEntryRow {
     overtimeNightHours: 0,
     startTime: '06:00',
     endTime: '14:00',
+    isDayOffWork: false,
+    dayOffHours: 0,
+    scheduledShiftStart: null,
+    scheduledShiftEnd: null,
     result: {
       productivity: null,
       threshold: null,
@@ -47,6 +56,7 @@ function makeDay(overrides: Partial<DailyEntryRow> = {}): DailyEntryRow {
       housingBonus: 0,
       overtimeBonus: 0,
       akordBonus: 0,
+      dayOffWorkPay: 0,
       total: 0,
     },
     ...overrides,
@@ -72,6 +82,16 @@ function makeMonthResponse(days: DailyEntryRow[]): MonthResponse {
       akordBonus: 0,
       total: 0,
       netTotal: null,
+      totalDayOffHours: 0,
+      dayOffWorkPay: 0,
+      settlementPeriod: null,
+      vacationHours: 0,
+      childcareHours: 0,
+      sickDays: 0,
+      variableRate: 0,
+      leaveSupplement: 0,
+      sickDeduction: 0,
+      sickPay: 0,
     },
     widgets: {
       currentThreshold: null,
@@ -91,6 +111,38 @@ describe('useEntryForm', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useScheduleQuery).mockReturnValue({ data: undefined } as any);
+  });
+
+  it('prefills start and end time from the scheduled shift of a new date', () => {
+    vi.mocked(useScheduleQuery).mockReturnValue({
+      data: {
+        days: [
+          { date: '2026-07-15', dayType: 'work', shiftStart: '22:00', shiftEnd: '06:00' },
+        ],
+      },
+    } as any);
+    vi.mocked(entryApi.useMonthQuery).mockReturnValue({ data: makeMonthResponse([]) } as any);
+    vi.mocked(entryApi.useUpsertEntryMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
+
+    const { result } = renderHook(() => useEntryForm('2026-07-15', onSaved), { wrapper });
+
+    expect(result.current.form.getValues('startTime')).toBe('22:00');
+    expect(result.current.form.getValues('endTime')).toBe('06:00');
+  });
+
+  it('prefills start and end time from the most recent entry when there is no schedule', () => {
+    vi.mocked(entryApi.useMonthQuery).mockReturnValue({
+      data: makeMonthResponse([
+        makeDay({ date: '2026-07-13', startTime: '07:00', endTime: '15:00' }),
+      ]),
+    } as any);
+    vi.mocked(entryApi.useUpsertEntryMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
+
+    const { result } = renderHook(() => useEntryForm('2026-07-15', onSaved), { wrapper });
+
+    expect(result.current.form.getValues('startTime')).toBe('07:00');
+    expect(result.current.form.getValues('endTime')).toBe('15:00');
   });
 
   it('prefills the form when the selected date already has an entry', () => {
@@ -110,6 +162,31 @@ describe('useEntryForm', () => {
     expect(result.current.form.getValues('totalValue')).toBe('250');
     expect(result.current.form.getValues('startTime')).toBe('07:00');
     expect(result.current.form.getValues('endTime')).toBe('15:00');
+  });
+
+  it('keeps values typed before the month data finishes loading', () => {
+    type MonthQueryResult = ReturnType<typeof entryApi.useMonthQuery>;
+    vi.mocked(entryApi.useMonthQuery).mockReturnValue({ data: undefined } as unknown as MonthQueryResult);
+    vi.mocked(entryApi.useUpsertEntryMutation).mockReturnValue({
+      mutateAsync: vi.fn(),
+    } as unknown as ReturnType<typeof entryApi.useUpsertEntryMutation>);
+
+    const { result, rerender } = renderHook(() => useEntryForm('2026-07-15', onSaved), { wrapper });
+
+    act(() => {
+      result.current.form.setValue('totalValue', '1200' as unknown as undefined);
+      result.current.form.setValue('startTime', '06:00');
+      result.current.form.setValue('endTime', '14:00');
+    });
+
+    vi.mocked(entryApi.useMonthQuery).mockReturnValue({
+      data: makeMonthResponse([makeDay({ date: '2026-07-10' })]),
+    } as unknown as MonthQueryResult);
+    rerender();
+
+    expect(result.current.form.getValues('totalValue')).toBe('1200');
+    expect(result.current.form.getValues('startTime')).toBe('06:00');
+    expect(result.current.form.getValues('endTime')).toBe('14:00');
   });
 
   it("recomputes totalValue once month data loads, subtracting the prior days' total", () => {

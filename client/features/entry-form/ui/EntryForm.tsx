@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import { Input } from '@/shared/ui/input';
-import { Label } from '@/shared/ui/label';
 import {
   Form,
   FormControl,
@@ -17,12 +16,13 @@ import { START_TIME_PLACEHOLDER, END_TIME_PLACEHOLDER } from '../model/constants
 import { formatTimeInput } from '../model/formatTimeInput';
 import { useEntryForm } from '../model/useEntryForm';
 import { EntryDateField } from './EntryDateField';
+import { CounterValueField } from './CounterValueField';
 import { SuspiciousValueDialog } from './SuspiciousValueDialog';
 
 interface Props {
   initialDate: string;
   productivityMeasure: ProductivityMeasure;
-  onSaved: () => void;
+  onSaved: (savedDate: string) => void;
 }
 
 export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) {
@@ -59,22 +59,6 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
           onDisabledSelect={handleFutureDateClick}
         />
 
-        {productivityMeasure === 'points' && (
-          <div className="space-y-1">
-            <Label htmlFor="counterValue">{t('counterValue')}</Label>
-            <Input
-              id="counterValue"
-              type="number"
-              inputMode="decimal"
-              step="any"
-              min="0"
-              value={counterValue}
-              onChange={(e) => handleCounterValueChange(e.target.value)}
-            />
-            <p className="text-sm text-muted-foreground">{t('counterValueHint')}</p>
-          </div>
-        )}
-
         <FormField
           control={form.control}
           name="totalValue"
@@ -83,7 +67,6 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
               <FormLabel>{totalValueLabel}</FormLabel>
               <FormControl>
                 <Input
-                  id="totalValue"
                   type="number"
                   inputMode="decimal"
                   step="any"
@@ -98,6 +81,10 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
           )}
         />
 
+        {productivityMeasure === 'points' && (
+          <CounterValueField value={counterValue} onValueChange={handleCounterValueChange} />
+        )}
+
         <FormField
           control={form.control}
           name="startTime"
@@ -106,7 +93,6 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
               <FormLabel>{t('startTime')}</FormLabel>
               <FormControl>
                 <Input
-                  id="startTime"
                   type="text"
                   inputMode="numeric"
                   placeholder={START_TIME_PLACEHOLDER}
@@ -128,7 +114,6 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
               <FormLabel>{t('endTime')}</FormLabel>
               <FormControl>
                 <Input
-                  id="endTime"
                   type="text"
                   inputMode="numeric"
                   placeholder={END_TIME_PLACEHOLDER}

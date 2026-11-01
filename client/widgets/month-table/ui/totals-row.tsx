@@ -2,15 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { TableCell, TableRow } from '@/shared/ui/table';
-import { CountUp } from '@/shared/ui/count-up';
-import { cn } from '@/shared/lib/cn';
-import { formatAmount, formatHours, formatNumber } from '@/shared/lib/format';
-import {
-  getProductivityLevel,
-  productivityLevelClass,
-  type MonthlySummary,
-} from '@/entities/entry';
+import type { MonthlySummary } from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
+import { monthFigures } from '../model/rowFigures';
+import { RowCells } from './RowCells';
 
 interface Props {
   monthly: MonthlySummary;
@@ -19,39 +14,11 @@ interface Props {
 
 export function TotalsRow({ monthly, settings }: Props) {
   const t = useTranslations('dashboard');
-  const tCommon = useTranslations('common');
-  const isContractType = settings.employmentType === 'umowa_o_prace';
 
   return (
-    <TableRow className="border-t-2 font-semibold">
+    <TableRow className="border-t-2 border-foreground/30 bg-secondary font-semibold hover:bg-secondary">
       <TableCell>{t('total')}</TableCell>
-      <TableCell>{formatNumber(monthly.totalValue)}</TableCell>
-      <TableCell className={cn(productivityLevelClass(getProductivityLevel(monthly.productivity)))}>
-        {formatNumber(monthly.productivity)}
-      </TableCell>
-      <TableCell>
-        {monthly.threshold
-          ? `${tCommon('level')} ${monthly.threshold.level}`
-          : t('noThreshold')}
-      </TableCell>
-      <TableCell>{formatHours(monthly.totalHours)}</TableCell>
-      {(isContractType || settings.nightBonusEnabled) && (
-        <TableCell>
-          {formatHours(monthly.totalNightHours)} ({formatAmount(monthly.nightBonus)})
-        </TableCell>
-      )}
-      {!isContractType && settings.housingBonusEnabled && (
-        <TableCell>{formatAmount(monthly.housingBonus)}</TableCell>
-      )}
-      {isContractType && (
-        <>
-          <TableCell>{formatHours(monthly.totalOvertimeDayHours)}</TableCell>
-          <TableCell>{formatHours(monthly.totalOvertimeNightHours)}</TableCell>
-        </>
-      )}
-      <TableCell>
-        <CountUp value={monthly.total} formatter={formatAmount} />
-      </TableCell>
+      <RowCells figures={monthFigures(monthly)} settings={settings} animateTotal />
       <TableCell aria-hidden />
     </TableRow>
   );

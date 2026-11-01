@@ -8,6 +8,7 @@ import { Header } from '@/widgets/header';
 import { Footer } from '@/widgets/footer';
 import { BackgroundLayout } from '@/shared/ui/background-layout';
 import { Toaster } from '@/shared/ui/sonner';
+import { PwaRuntime } from '@/features/install-app';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -41,6 +42,7 @@ export default async function LocaleLayout({
         <main className="max-w-360 mx-auto px-4 pt-20 pb-4 min-h-[calc(100vh-8rem)] md:px-6 md:pt-24 md:pb-8">{children}</main>
         <Footer />
         <Toaster />
+        <PwaRuntime />
       </Providers>
     </NextIntlClientProvider>
   );

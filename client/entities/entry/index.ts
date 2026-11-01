@@ -1,4 +1,4 @@
-export { useMonthQuery, entriesQueryKey } from './api/useMonthQuery';
+export { useMonthQuery, entriesQueryKey, entriesQueryKeyPrefix } from './api/useMonthQuery';
 export { useUpsertEntryMutation } from './api/useUpsertEntryMutation';
 export { useCreateSummaryEntryMutation } from './api/useCreateSummaryEntryMutation';
 export { useDeleteEntryMutation } from './api/useDeleteEntryMutation';
@@ -24,6 +24,7 @@ export type {
 export type {
   DailyResult,
   MonthlySummary,
+  SettlementPeriod,
   WidgetData,
   DailyEntryRow,
   MonthResponse,

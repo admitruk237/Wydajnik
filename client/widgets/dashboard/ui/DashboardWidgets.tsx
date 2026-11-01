@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ThresholdWidget } from '@/widgets/threshold-widget';
 import { BufferWidget } from '@/widgets/buffer-widget';
@@ -12,7 +13,13 @@ interface Props {
   remainingDays: number;
 }
 
-export function DashboardWidgets({ loading, data, settings, showBufferWidgets, remainingDays }: Props) {
+export const DashboardWidgets = memo(function DashboardWidgets({
+  loading,
+  data,
+  settings,
+  showBufferWidgets,
+  remainingDays,
+}: Props) {
   if (loading || !data || !settings) {
     return (
       <div className="flex flex-col gap-3 sm:gap-4">
@@ -35,4 +42,4 @@ export function DashboardWidgets({ loading, data, settings, showBufferWidgets, r
       )}
     </div>
   );
-}
+});

@@ -1,6 +1,7 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import { formatMonthLabel } from '@/shared/lib/format';
 
 interface Props {
   month: string;
@@ -11,6 +12,7 @@ interface Props {
 
 export function MonthNavigator({ month, isCurrentMonth, onPrevMonth, onNextMonth }: Props) {
   const t = useTranslations('dashboard');
+  const locale = useLocale();
 
   return (
     <div className="flex items-center justify-center gap-2">
@@ -23,7 +25,9 @@ export function MonthNavigator({ month, isCurrentMonth, onPrevMonth, onNextMonth
       >
         <ChevronLeft className="h-4 w-4" />
       </Button>
-      <span className="min-w-[6rem] text-center text-sm font-medium sm:text-base">{month}</span>
+      <span className="min-w-40 text-center text-sm font-medium capitalize sm:text-base">
+        {formatMonthLabel(month, locale)}
+      </span>
       <Button
         variant="outline"
         size="icon"

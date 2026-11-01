@@ -15,6 +15,7 @@ import { NightBonusField } from './NightBonusField';
 import { HousingBonusField } from './HousingBonusField';
 import { ThresholdsField } from './ThresholdsField';
 import { SalaryFields } from './SalaryFields';
+import { SettlementPeriodField } from './SettlementPeriodField';
 import { PersonalInfoField } from './PersonalInfoField';
 import { AkordThresholdsField } from './AkordThresholdsField';
 import { DangerZoneSection } from './DangerZoneSection';
@@ -128,6 +129,7 @@ export function ProfileForm({ user }: Props) {
               <Form {...contractForm}>
                 <CardContent className="space-y-4 sm:space-y-6">
                   <SalaryFields control={contractForm.control} />
+                  <SettlementPeriodField control={contractForm.control} />
                   <PersonalInfoField contractForm={contractForm} />
                   <AkordThresholdsField
                     control={contractForm.control}

@@ -29,12 +29,12 @@ describe('getProductivityLevel', () => {
 });
 
 describe('productivityLevelClass', () => {
-  it('has no special class for low (falls back to the default text color)', () => {
-    expect(productivityLevelClass('low')).toBeUndefined();
+  it('mutes low productivity', () => {
+    expect(productivityLevelClass('low')).toContain('text-muted-foreground');
   });
 
   it('colors normal and high distinctly', () => {
     expect(productivityLevelClass('normal')).toContain('text-success');
-    expect(productivityLevelClass('high')).toContain('text-destructive');
+    expect(productivityLevelClass('high')).toContain('text-hivis-ink');
   });
 });

@@ -16,11 +16,7 @@ interface Props {
   remainingWorkingDays: number;
 }
 
-export function BufferWidget({
-  widgets,
-  monthly,
-  remainingWorkingDays,
-}: Props) {
+export function BufferWidget({ widgets, monthly, remainingWorkingDays }: Props) {
   const t = useTranslations('dashboard');
 
   const stay = calculateStayOnThreshold(
@@ -41,48 +37,37 @@ export function BufferWidget({
     totalValue: monthly.totalValue,
   });
 
+  const hasProjection = stay.fullyCovered || stay.restableDays !== null;
+
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
+        <CardTitle className="text-base font-semibold sm:text-lg">
           {t('monthProjectionTitle')}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2 sm:space-y-3">
-        <p className="text-xs text-muted-foreground sm:text-sm">
-          {t('remainingWorkingDays')}: {remainingWorkingDays}
-        </p>
+      <CardContent className="space-y-2 text-sm">
+        {!hasProjection && !push.achievable && (
+          <p className="text-muted-foreground">{t('projectionEmpty')}</p>
+        )}
 
-        {stay.fullyCovered ? (
-          <p className="text-xs sm:text-sm">{t('canRestFully')}</p>
-        ) : (
-          <div className="space-y-0.5 sm:space-y-1">
-            <p className="text-xs sm:text-sm">
-              {t('canRestDays', { days: formatNumber(stay.restableDays) })}
-            </p>
-            {stay.minSustainableRate !== null && (
-              <p className="text-xs sm:text-sm">
-                {t('minSustainableRate', {
-                  value: formatNumber(stay.minSustainableRate),
-                })}
-              </p>
-            )}
-          </div>
+        {stay.fullyCovered && <p>{t('canRestFully')}</p>}
+        {!stay.fullyCovered && stay.restableDays !== null && (
+          <p>{t('canRestDays', { days: formatNumber(stay.restableDays) })}</p>
+        )}
+        {!stay.fullyCovered && stay.minSustainableRate !== null && (
+          <p>{t('minSustainableRate', { value: formatNumber(stay.minSustainableRate) })}</p>
         )}
 
         {push.achievable && (
-          <div className="space-y-0.5 border-t pt-2 sm:space-y-1">
-            <p className="text-xs font-semibold sm:text-sm">{t('pushToNextTitle')}</p>
-            <p className="text-xs sm:text-sm">
-              {t('pushToNextPoints', {
-                points: formatNumber(widgets.pointsToNext),
-              })}
+          <div className="space-y-1 border-t pt-3">
+            <p className="font-medium">{t('pushToNextTitle')}</p>
+            <p>
+              {t('pushToNextPoints', { points: formatNumber(widgets.pointsToNext) })}
               {' — '}
-              {t('pushToNextRate', {
-                rate: formatNumber(push.requiredRatePerHour),
-              })}
+              {t('pushToNextRate', { rate: formatNumber(push.requiredRatePerHour) })}
             </p>
-            <p className="text-xs sm:text-sm">
+            <p>
               {t('pushToNextBonus', {
                 level: widgets.nextThreshold?.level ?? 0,
                 value: formatNumber(widgets.nextThreshold?.minValue ?? null),
@@ -92,7 +77,7 @@ export function BufferWidget({
           </div>
         )}
 
-        <p className="text-[10px] text-muted-foreground sm:text-xs">{t('last3DaysNote')}</p>
+        <p className="pt-1 text-xs text-muted-foreground">{t('last3DaysNote')}</p>
       </CardContent>
     </Card>
   );

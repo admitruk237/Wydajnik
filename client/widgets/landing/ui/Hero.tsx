@@ -2,32 +2,36 @@
 
 import { useTranslations } from 'next-intl';
 import { AuthModalButton } from '@/features/auth-login';
-import { DashboardPreview } from './DashboardPreview';
+import { InstallAppButton } from '@/features/install-app';
+import { HowToVideo } from './HowToVideo';
 
 export function Hero() {
   const t = useTranslations('landing');
+  const tNav = useTranslations('nav');
 
   return (
-    <section className="grid items-center gap-10 py-8 lg:grid-cols-2 lg:gap-6 lg:py-16">
-      <div className="text-center lg:text-left">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-          {t.rich('heroHeadline', {
-            highlight: (chunks) => (
-              <span className="bg-linear-to-r from-qf-primary to-qf-secondary bg-clip-text text-transparent">
-                {chunks}
-              </span>
-            ),
-          })}
+    <section className="grid items-center gap-10 py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-16">
+      <div>
+        <h1 className="text-[clamp(2rem,7vw,3.75rem)] font-bold leading-[1.05] tracking-tight text-balance">
+          {t('heroHeadline')}
         </h1>
-        <p className="mt-4 text-base text-muted-foreground sm:text-lg">{t('heroSubtitle')}</p>
-        <div className="mt-6 flex justify-center lg:justify-start">
-          <AuthModalButton defaultTab="register" size="lg">
+        <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+          {t('heroSubtitle')}
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <AuthModalButton defaultTab="register" variant="hivis" size="lg">
             {t('heroCta')}
           </AuthModalButton>
+          <AuthModalButton defaultTab="login" variant="outline" size="lg">
+            {tNav('login')}
+          </AuthModalButton>
+        </div>
+        <div className="mt-3 flex">
+          <InstallAppButton variant="secondary" />
         </div>
       </div>
 
-      <DashboardPreview />
+      <HowToVideo />
     </section>
   );
 }

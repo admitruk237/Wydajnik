@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { motion } from 'framer-motion';
+import { cn } from '@/shared/lib/cn';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { useAuthTabs } from '../model/useAuthTabs';
 import { LoginTabPanel } from './LoginTabPanel';
@@ -48,10 +48,11 @@ export function LoginRegisterCard({ defaultTab }: Props) {
       <Tabs value={tab} onValueChange={(v) => setTab(v as 'login' | 'register')}>
         {tab !== 'forgot-password' && (
           <TabsList className="relative grid w-full grid-cols-2">
-            <motion.span
-              className="absolute inset-y-1.5 left-1.5 z-0 w-[calc(50%-6px)] rounded-sm bg-background shadow-sm dark:bg-white/10"
-              animate={{ x: tab === 'login' ? '0%' : '100%' }}
-              transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+            <span
+              className={cn(
+                'absolute inset-y-1.5 left-1.5 z-0 w-[calc(50%-6px)] rounded-sm bg-background shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-white/10',
+                tab === 'login' ? 'translate-x-0' : 'translate-x-full',
+              )}
             />
             <TabsTrigger
               value="login"

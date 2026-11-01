@@ -12,3 +12,7 @@ export type {
   UpdateContractSettingsDto,
   CreateCustomBonusDto,
 } from './model/types';
+export {
+  SETTLEMENT_PERIOD_OPTIONS,
+  DEFAULT_SETTLEMENT_PERIOD_MONTHS,
+} from './model/constants';

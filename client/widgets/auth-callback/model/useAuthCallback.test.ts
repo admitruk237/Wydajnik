@@ -33,6 +33,7 @@ describe('useAuthCallback', () => {
       displayName: 'A',
       provider: 'local',
       onboardingCompleted: true,
+      hasEntries: false,
     });
 
     // Mirrors production's Providers config (staleTime: Infinity) and the

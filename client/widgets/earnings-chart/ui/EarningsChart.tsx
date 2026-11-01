@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
@@ -29,13 +29,18 @@ interface Props {
 
 const EARNINGS_AXIS_WIDTH = 36;
 const HOURS_AXIS_WIDTH = 24;
+const CHART_MARGIN = { top: 8, right: 12, left: 12, bottom: 0 };
+const ACTIVE_DOT = { r: 5 };
+const HOURS_DOT = { r: 3, fill: 'var(--color-hours)', strokeWidth: 0 };
+const EARNINGS_DOT = { r: 3, fill: 'var(--color-earnings)', strokeWidth: 0 };
 
-export function EarningsChart({ days }: Props) {
+export const EarningsChart = memo(function EarningsChart({ days }: Props) {
   const t = useTranslations('dashboard');
   const locale = useLocale();
   const { isMobile, isSmallMobile } = useIsMobile();
   const chartRef = useRef<HTMLDivElement>(null);
   const [chartWidth, setChartWidth] = useState(0);
+  const [fallbackTimestamp] = useState(() => Date.now());
 
   useEffect(() => {
     const el = chartRef.current;
@@ -79,8 +84,18 @@ export function EarningsChart({ days }: Props) {
     [days],
   );
 
-  const dataMin = data[0]?.date ?? Date.now();
-  const dataMax = data[data.length - 1]?.date ?? Date.now();
+  const dataMin = data[0]?.date ?? fallbackTimestamp;
+  const dataMax = data[data.length - 1]?.date ?? fallbackTimestamp;
+
+  const formatTooltipLabel = useCallback(
+    (value: number) => formatShortDateFromTs(value, locale),
+    [locale],
+  );
+
+  const tooltipContent = useMemo(
+    () => <ChartTooltipContent indicator="dot" labelFormatter={formatTooltipLabel} />,
+    [formatTooltipLabel],
+  );
 
   const ticks = useMemo(
     () => getOptimalTicks(chartWidth, dataMin, dataMax, data.length, isMobile, isSmallMobile),
@@ -99,17 +114,7 @@ export function EarningsChart({ days }: Props) {
           config={chartConfig}
           className="aspect-auto h-[220px] w-full text-[10px] md:h-[300px] md:text-xs"
         >
-          <AreaChart data={data} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
-            <defs>
-              <linearGradient id="fillEarnings" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-earnings)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-earnings)" stopOpacity={0.1} />
-              </linearGradient>
-              <linearGradient id="fillHours" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-hours)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-hours)" stopOpacity={0.1} />
-              </linearGradient>
-            </defs>
+          <AreaChart data={data} margin={CHART_MARGIN}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"
@@ -139,32 +144,29 @@ export function EarningsChart({ days }: Props) {
             />
             <ChartTooltip
               cursor={false}
-              content={
-                <ChartTooltipContent
-                  indicator="dot"
-                  labelFormatter={(value: number) => formatShortDateFromTs(value, locale)}
-                />
-              }
+              content={tooltipContent}
             />
             <Area
               yAxisId="hours"
               dataKey="hours"
               type="monotone"
-              fill="url(#fillHours)"
+              fill="var(--color-hours)"
+              fillOpacity={0.12}
               stroke="var(--color-hours)"
               strokeWidth={2}
-              dot={{ r: 3, fill: 'var(--color-hours)', strokeWidth: 0 }}
-              activeDot={{ r: 5 }}
+              dot={HOURS_DOT}
+              activeDot={ACTIVE_DOT}
             />
             <Area
               yAxisId="earnings"
               dataKey="earnings"
               type="monotone"
-              fill="url(#fillEarnings)"
+              fill="var(--color-earnings)"
+              fillOpacity={0.12}
               stroke="var(--color-earnings)"
               strokeWidth={2}
-              dot={{ r: 3, fill: 'var(--color-earnings)', strokeWidth: 0 }}
-              activeDot={{ r: 5 }}
+              dot={EARNINGS_DOT}
+              activeDot={ACTIVE_DOT}
             />
             <ChartLegend content={<ChartLegendContent />} />
           </AreaChart>
@@ -172,4 +174,4 @@ export function EarningsChart({ days }: Props) {
       </CardContent>
     </Card>
   );
-}
+});

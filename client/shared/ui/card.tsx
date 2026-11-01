@@ -6,8 +6,8 @@ import { cn } from "@/shared/lib/cn"
 const cardVariants = cva("rounded-lg border", {
   variants: {
     surface: {
-      page: "bg-card text-card-foreground shadow-sm",
-      modal: "bg-background border-border/50 shadow-lg backdrop-blur-md dark:bg-qf-bg/90",
+      page: "bg-card text-card-foreground",
+      modal: "bg-card text-card-foreground shadow-xl",
     },
   },
   defaultVariants: {

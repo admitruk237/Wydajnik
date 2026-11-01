@@ -64,3 +64,19 @@ export function splitHoursMinutes(hours: number): { hours: number; minutes: numb
     minutes: totalMinutes % 60,
   };
 }
+
+export function formatMonthLabel(month: string, locale: string): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
+    new Date(year, monthNumber - 1, 1),
+  );
+}
+
+const MONDAY_REFERENCE_DATE = { year: 2024, monthIndex: 0, day: 1 } as const;
+
+export function formatWeekdayShort(mondayFirstIndex: number, locale: string): string {
+  const { year, monthIndex, day } = MONDAY_REFERENCE_DATE;
+  return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(
+    new Date(year, monthIndex, day + mondayFirstIndex),
+  );
+}

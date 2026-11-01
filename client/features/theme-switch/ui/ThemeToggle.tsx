@@ -1,20 +1,30 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Button } from '@/shared/ui/button';
 
+function subscribeNever(): () => void {
+  return () => {};
+}
+
+function useIsMounted(): boolean {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+}
+
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const t = useTranslations('common');
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsMounted();
 
   if (!mounted) {
-    return <Button variant="secondary" size="icon" aria-hidden="true" />;
+    return <Button variant="secondary" size="icon" disabled aria-label={t('toggleTheme')} />;
   }
 
   const toggleTheme = () => {

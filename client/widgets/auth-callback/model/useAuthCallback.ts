@@ -1,20 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getMe, meQueryKey } from '@/entities/user';
 import { getPostAuthRedirect } from '@/features/auth-login';
 import { useRouter } from '@/i18n/navigation';
+import { AUTH_ERROR_QUERY_PARAM } from './constants';
 
 interface UseAuthCallbackResult {
   error: boolean;
 }
 
+function hasAuthErrorQueryParam(): boolean {
+  return new URLSearchParams(window.location.search).has(AUTH_ERROR_QUERY_PARAM);
+}
+
+function subscribeNever(): () => void {
+  return () => {};
+}
+
 export function useAuthCallback(): UseAuthCallbackResult {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const [error, setError] = useState<boolean>(false);
+  const [fetchFailed, setFetchFailed] = useState<boolean>(false);
+  const urlHasError = useSyncExternalStore(subscribeNever, hasAuthErrorQueryParam, () => false);
 
   useEffect(() => {
     let cancelled = false;
+
+    if (hasAuthErrorQueryParam()) return;
 
     (async () => {
       try {
@@ -29,7 +41,7 @@ export function useAuthCallback(): UseAuthCallbackResult {
         if (cancelled) return;
         router.replace(getPostAuthRedirect(me));
       } catch {
-        if (!cancelled) setError(true);
+        if (!cancelled) setFetchFailed(true);
       }
     })();
 
@@ -39,5 +51,5 @@ export function useAuthCallback(): UseAuthCallbackResult {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { error };
+  return { error: urlHasError || fetchFailed };
 }

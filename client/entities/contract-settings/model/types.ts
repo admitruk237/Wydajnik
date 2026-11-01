@@ -16,8 +16,10 @@ export interface ContractSettings {
   minimumWage: number;
   isUnder26: boolean;
   ppkEnabled: boolean;
+  elevatedTaxCosts: boolean;
   akordThresholds: AkordThreshold[];
   customBonuses: CustomBonus[];
+  settlementPeriodMonths: number;
 }
 
 export interface UpdateContractSettingsDto {
@@ -25,7 +27,9 @@ export interface UpdateContractSettingsDto {
   minimumWage?: number;
   isUnder26?: boolean;
   ppkEnabled?: boolean;
+  elevatedTaxCosts?: boolean;
   akordThresholds?: AkordThreshold[];
+  settlementPeriodMonths?: number;
 }
 
 export interface CreateCustomBonusDto {

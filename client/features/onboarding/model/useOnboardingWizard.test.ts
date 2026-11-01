@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
 import { useOnboardingWizard } from './useOnboardingWizard';
@@ -45,41 +45,126 @@ describe('useOnboardingWizard', () => {
     vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
   });
 
-  it('does not advance past the umowa_o_prace monthly-salary step until it validates', async () => {
+  it('starts on the employment type step of a two step flow', () => {
     const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
 
-    act(() => {
-      result.current.setEmploymentType('umowa_o_prace');
-    });
-    await act(async () => {
-      await result.current.next();
-    });
-    expect(result.current.step).toBe(2);
-
-    await act(async () => {
-      await result.current.next();
-    });
-    expect(result.current.step).toBe(2);
+    expect(result.current.step).toBe(1);
+    expect(result.current.stage).toBe('employmentType');
+    expect(result.current.totalSteps).toBe(2);
   });
 
-  it('advances past the monthly-salary step once it validates', async () => {
+  it('choosing zlecenie goes to the defaults summary', () => {
     const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
 
     act(() => {
-      result.current.setEmploymentType('umowa_o_prace');
-    });
-    await act(async () => {
-      await result.current.next();
-    });
-    act(() => {
-      result.current.contractForm.setValue('monthlySalary', '5000' as unknown as undefined);
-      result.current.contractForm.setValue('minimumWage', '4600' as unknown as undefined);
-    });
-    await act(async () => {
-      await result.current.next();
+      result.current.chooseEmploymentType('zlecenie');
     });
 
-    expect(result.current.step).toBe(3);
+    expect(result.current.step).toBe(2);
+    expect(result.current.stage).toBe('zlecenieDefaults');
+    expect(result.current.totalSteps).toBe(2);
+  });
+
+  it('choosing umowa o prace goes to the salary step', () => {
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+
+    act(() => {
+      result.current.chooseEmploymentType('umowa_o_prace');
+    });
+
+    expect(result.current.step).toBe(2);
+    expect(result.current.stage).toBe('umowaSalary');
+    expect(result.current.totalSteps).toBe(2);
+  });
+
+  it('zlecenie finish on the defaults summary submits the default settings', async () => {
+    const updateSettings = vi.fn().mockResolvedValue(undefined);
+    const completeOnboarding = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutateAsync: updateSettings } as any);
+    vi.mocked(useCompleteOnboardingMutation).mockReturnValue({
+      mutateAsync: completeOnboarding,
+    } as any);
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+
+    act(() => {
+      result.current.chooseEmploymentType('zlecenie');
+    });
+    act(() => {
+      result.current.finish();
+    });
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
+    expect(updateSettings).toHaveBeenCalledWith(
+      expect.objectContaining({
+        employmentType: 'zlecenie',
+        productivityMeasure: 'points',
+        paymentType: 'per_hour',
+        nightBonusEnabled: false,
+        housingBonusEnabled: false,
+        thresholds: [
+          { level: 1, minValue: 0, maxValue: 145.99, rate: 28 },
+          { level: 2, minValue: 146, maxValue: 155.99, rate: 30 },
+          { level: 3, minValue: 156, maxValue: 999, rate: 33 },
+        ],
+      }),
+    );
+    expect(completeOnboarding).toHaveBeenCalled();
+  });
+
+  it('zlecenie detailed path has six steps and stops at the last one', () => {
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+
+    act(() => {
+      result.current.chooseEmploymentType('zlecenie');
+    });
+    act(() => {
+      result.current.startDetailed();
+    });
+
+    expect(result.current.totalSteps).toBe(6);
+    expect(result.current.step).toBe(2);
+    expect(result.current.stage).toBe('measure');
+
+    const expectedStages = ['payment', 'nightBonus', 'housingBonus', 'thresholds', 'thresholds'];
+    expectedStages.forEach((expectedStage) => {
+      act(() => {
+        result.current.next();
+      });
+      expect(result.current.stage).toBe(expectedStage);
+    });
+    expect(result.current.step).toBe(6);
+  });
+
+  it('back from the first detailed step returns to the defaults summary', () => {
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+
+    act(() => {
+      result.current.chooseEmploymentType('zlecenie');
+    });
+    act(() => {
+      result.current.startDetailed();
+    });
+    act(() => {
+      result.current.back();
+    });
+
+    expect(result.current.step).toBe(2);
+    expect(result.current.stage).toBe('zlecenieDefaults');
+    expect(result.current.totalSteps).toBe(2);
+  });
+
+  it('back from the second step returns to the employment type step', () => {
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+
+    act(() => {
+      result.current.chooseEmploymentType('umowa_o_prace');
+    });
+    act(() => {
+      result.current.back();
+    });
+
+    expect(result.current.step).toBe(1);
+    expect(result.current.stage).toBe('employmentType');
   });
 
   it('back() never goes below step 1', () => {
@@ -90,6 +175,75 @@ describe('useOnboardingWizard', () => {
     });
 
     expect(result.current.step).toBe(1);
+  });
+
+  it('umowa finish without a salary does not submit and keeps more settings closed', async () => {
+    const updateContractSettings = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({
+      mutateAsync: updateContractSettings,
+    } as any);
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+
+    act(() => {
+      result.current.chooseEmploymentType('umowa_o_prace');
+    });
+    act(() => {
+      result.current.finish();
+    });
+
+    await waitFor(() =>
+      expect(result.current.contractForm.getFieldState('monthlySalary').error).toBeDefined(),
+    );
+    expect(updateContractSettings).not.toHaveBeenCalled();
+    expect(result.current.moreSettingsOpen).toBe(false);
+  });
+
+  it('umowa finish with a salary saves it together with the default minimum wage', async () => {
+    const updateSettings = vi.fn().mockResolvedValue(undefined);
+    const updateContractSettings = vi.fn().mockResolvedValue(undefined);
+    const completeOnboarding = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutateAsync: updateSettings } as any);
+    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({
+      mutateAsync: updateContractSettings,
+    } as any);
+    vi.mocked(useCompleteOnboardingMutation).mockReturnValue({
+      mutateAsync: completeOnboarding,
+    } as any);
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+
+    act(() => {
+      result.current.chooseEmploymentType('umowa_o_prace');
+    });
+    act(() => {
+      result.current.contractForm.setValue('monthlySalary', '5200' as unknown as undefined);
+    });
+    act(() => {
+      result.current.finish();
+    });
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
+    expect(updateSettings).toHaveBeenCalledWith({ employmentType: 'umowa_o_prace' });
+    expect(updateContractSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ monthlySalary: 5200, minimumWage: 4806 }),
+    );
+    expect(completeOnboarding).toHaveBeenCalled();
+  });
+
+  it('umowa finish opens more settings when a hidden field is invalid', async () => {
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+
+    act(() => {
+      result.current.chooseEmploymentType('umowa_o_prace');
+    });
+    act(() => {
+      result.current.contractForm.setValue('monthlySalary', '5200' as unknown as undefined);
+      result.current.contractForm.setValue('minimumWage', '' as unknown as undefined);
+    });
+    act(() => {
+      result.current.finish();
+    });
+
+    await waitFor(() => expect(result.current.moreSettingsOpen).toBe(true));
   });
 
   it('addThreshold stops appending once MAX_THRESHOLDS is reached', () => {
@@ -153,6 +307,7 @@ describe('useOnboardingWizard', () => {
         minimumWage: 4600,
         isUnder26: false,
         ppkEnabled: false,
+        elevatedTaxCosts: false,
         akordThresholds: [{ minValue: 0, maxValue: 99.99, rate: 0 }],
       });
     });

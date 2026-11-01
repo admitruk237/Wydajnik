@@ -7,7 +7,7 @@ interface Props {
   date: string | null;
   productivityMeasure: ProductivityMeasure | null;
   onOpenChange: (open: boolean) => void;
-  onSaved: () => void;
+  onSaved: (savedDate: string) => void;
 }
 
 export function EntryDialog({ date, productivityMeasure, onOpenChange, onSaved }: Props) {

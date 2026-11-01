@@ -6,4 +6,5 @@ export interface CurrentUser {
   displayName: string;
   provider: AuthProvider;
   onboardingCompleted: boolean;
+  hasEntries: boolean;
 }

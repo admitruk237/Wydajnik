@@ -9,6 +9,7 @@ function makeUser(overrides: Partial<CurrentUser> = {}): CurrentUser {
     displayName: 'A',
     provider: 'local',
     onboardingCompleted: true,
+    hasEntries: false,
     ...overrides,
   };
 }

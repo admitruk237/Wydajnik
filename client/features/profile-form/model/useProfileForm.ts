@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { useForm, useFieldArray, type UseFormReturn } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   MAX_THRESHOLDS,
@@ -17,6 +17,7 @@ import { useSettingsQuery, useUpdateSettingsMutation } from '@/entities/settings
 import {
   useContractSettingsQuery,
   useUpdateContractSettingsMutation,
+  DEFAULT_SETTLEMENT_PERIOD_MONTHS,
 } from '@/entities/contract-settings';
 import type {
   EmploymentType,
@@ -86,6 +87,8 @@ export function useProfileForm(): UseProfileFormResult {
       minimumWage: '' as unknown as undefined,
       isUnder26: false,
       ppkEnabled: false,
+      elevatedTaxCosts: false,
+      settlementPeriodMonths: DEFAULT_SETTLEMENT_PERIOD_MONTHS,
       akordThresholds: [],
     },
   });
@@ -99,10 +102,10 @@ export function useProfileForm(): UseProfileFormResult {
   const updateSettingsMutation = useUpdateSettingsMutation();
   const updateContractSettingsMutation = useUpdateContractSettingsMutation();
 
-  const productivityMeasure = form.watch('productivityMeasure');
-  const paymentType = form.watch('paymentType');
-  const nightBonusEnabled = form.watch('nightBonusEnabled');
-  const housingBonusEnabled = form.watch('housingBonusEnabled');
+  const productivityMeasure = useWatch({ control: form.control, name: 'productivityMeasure' });
+  const paymentType = useWatch({ control: form.control, name: 'paymentType' });
+  const nightBonusEnabled = useWatch({ control: form.control, name: 'nightBonusEnabled' });
+  const housingBonusEnabled = useWatch({ control: form.control, name: 'housingBonusEnabled' });
 
   const settingsQuery = useSettingsQuery();
   const employmentType: EmploymentType | undefined = settingsQuery.data?.employmentType;
@@ -138,6 +141,8 @@ export function useProfileForm(): UseProfileFormResult {
       minimumWage: String(settings.minimumWage) as unknown as undefined,
       isUnder26: settings.isUnder26,
       ppkEnabled: settings.ppkEnabled,
+      elevatedTaxCosts: settings.elevatedTaxCosts,
+      settlementPeriodMonths: settings.settlementPeriodMonths,
       akordThresholds: settings.akordThresholds.map((th) => ({
         minValue: String(th.minValue) as unknown as undefined,
         maxValue: String(th.maxValue) as unknown as undefined,
@@ -201,6 +206,8 @@ export function useProfileForm(): UseProfileFormResult {
       minimumWage: data.minimumWage,
       isUnder26: data.isUnder26,
       ppkEnabled: data.ppkEnabled,
+      elevatedTaxCosts: data.elevatedTaxCosts,
+      settlementPeriodMonths: data.settlementPeriodMonths,
       akordThresholds: data.akordThresholds.map((th, i) => ({
         level: i + 1,
         minValue: th.minValue,

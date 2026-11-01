@@ -26,6 +26,7 @@ vi.mock('@/entities/settings', () => ({
 vi.mock('@/entities/contract-settings', () => ({
   useContractSettingsQuery: vi.fn(),
   useUpdateContractSettingsMutation: vi.fn(),
+  DEFAULT_SETTLEMENT_PERIOD_MONTHS: 3,
 }));
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -51,6 +52,7 @@ const baseContractSettings = {
   minimumWage: 4666,
   isUnder26: false,
   ppkEnabled: false,
+  elevatedTaxCosts: false,
   akordThresholds: [{ level: 1, minValue: 0, maxValue: 99.99, rate: 0 }],
   customBonuses: [],
 };
@@ -174,6 +176,7 @@ describe('useProfileForm', () => {
         minimumWage: 4666,
         isUnder26: false,
         ppkEnabled: false,
+        elevatedTaxCosts: false,
         akordThresholds: [
           { minValue: 0, maxValue: 99.99, rate: 0 },
           { minValue: 100, maxValue: 150, rate: 5 },
@@ -186,6 +189,7 @@ describe('useProfileForm', () => {
       minimumWage: 4666,
       isUnder26: false,
       ppkEnabled: false,
+      elevatedTaxCosts: false,
       akordThresholds: [
         { level: 1, minValue: 0, maxValue: 99.99, rate: 0 },
         { level: 2, minValue: 100, maxValue: 150, rate: 5 },

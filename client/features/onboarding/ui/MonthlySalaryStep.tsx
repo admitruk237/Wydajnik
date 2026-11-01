@@ -19,7 +19,7 @@ export function MonthlySalaryStep({ control }: Props) {
     <>
       <CardHeader>
         <CardTitle>{t('monthlySalaryTitle')}</CardTitle>
-        <CardDescription>{t('monthlySalaryDescription')}</CardDescription>
+        <CardDescription>{t('monthlySalaryQuickDescription')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 sm:space-y-4">
         <FormField
@@ -31,28 +31,6 @@ export function MonthlySalaryStep({ control }: Props) {
               <FormControl>
                 <Input
                   id="monthly-salary"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  {...field}
-                  value={(field.value as string | undefined) ?? ''}
-                  onChange={(e) => field.onChange(e.target.value)}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={control}
-          name="minimumWage"
-          render={({ field }) => (
-            <FormItem>
-              <Label htmlFor="minimum-wage">{t('minimumWageLabel')}</Label>
-              <p className="text-xs text-muted-foreground">{t('minimumWageHint')}</p>
-              <FormControl>
-                <Input
-                  id="minimum-wage"
                   type="number"
                   step="0.01"
                   min="0"

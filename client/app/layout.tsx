@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Manrope } from 'next/font/google';
+import { Onest, Unbounded } from 'next/font/google';
 import './globals.css';
 
-const manrope = Manrope({
+const onest = Onest({
   subsets: ['latin', 'latin-ext', 'cyrillic'],
-  variable: '--font-manrope',
+  variable: '--font-onest',
+  display: 'swap',
+});
+
+const unbounded = Unbounded({
+  subsets: ['latin'],
+  variable: '--font-unbounded',
   display: 'swap',
 });
 
@@ -21,13 +27,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#eef1f6' },
-    { media: '(prefers-color-scheme: dark)', color: '#191430' },
+    { media: '(prefers-color-scheme: light)', color: '#e3e5e1' },
+    { media: '(prefers-color-scheme: dark)', color: '#1b1e21' },
   ],
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export default function RootLayout({
@@ -36,7 +40,7 @@ export default function RootLayout({
   children: ReactNode;
 }) {
   return (
-    <html lang="uk" className={manrope.variable} suppressHydrationWarning>
+    <html lang="uk" className={`${onest.variable} ${unbounded.variable}`} suppressHydrationWarning>
       <body className="workspace-root">{children}</body>
     </html>
   );

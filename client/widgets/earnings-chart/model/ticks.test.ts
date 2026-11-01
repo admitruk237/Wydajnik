@@ -9,14 +9,14 @@ describe('getOptimalTicks', () => {
     expect(getOptimalTicks(30, day(1), day(31), 10, false, false)).toEqual([day(1), day(31)]);
   });
 
-  it('returns just min/max for a single data point', () => {
-    expect(getOptimalTicks(800, day(1), day(1), 1, false, false)).toEqual([day(1), day(1)]);
-  });
-
   it('always includes the first and last day', () => {
     const ticks = getOptimalTicks(800, day(1), day(31), 20, false, false);
     expect(ticks[0]).toBe(day(1));
     expect(ticks[ticks.length - 1]).toBe(day(31));
+  });
+
+  it('returns a single tick when the month has a single day', () => {
+    expect(getOptimalTicks(800, day(5), day(5), 1, false, false)).toEqual([day(5)]);
   });
 
   it('spaces ticks by an identical whole-day step, except possibly the first gap', () => {

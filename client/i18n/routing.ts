@@ -7,7 +7,7 @@ export const routing = defineRouting({
   // Accept-Language header, so visitors with an English browser saw English
   // regardless of defaultLocale. The app already has its own language
   // switcher, so a fixed default for first-time visits is clearer. A user's
-  // explicit choice is persisted via the NEXT_LOCALE cookie in middleware.ts.
+  // explicit choice is persisted via the NEXT_LOCALE cookie in proxy.ts.
   localeDetection: false,
 });
 
