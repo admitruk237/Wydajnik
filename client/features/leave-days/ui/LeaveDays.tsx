@@ -2,10 +2,11 @@
 
 import { Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatAmount, formatNumber, formatShortDate } from '@/shared/lib/format';
+import { formatAmount } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { LEAVE_TYPE_LABEL_KEYS } from '../model/labels';
 import { useLeaveDays, type LeaveAvailability } from '../model/useLeaveDays';
+import { describeRange } from '../model/describeRange';
 import { AddLeaveDialog } from './AddLeaveDialog';
 
 interface Props {
@@ -28,7 +29,7 @@ export function LeaveDays({ month, availability, vacationPay, sickPay, currency 
   return (
     <section className="space-y-3">
       <h3 className="text-sm font-medium">{t('title')}</h3>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {leave.availableTypes.map((type) => (
           <Button
             key={type}
@@ -49,13 +50,7 @@ export function LeaveDays({ month, availability, vacationPay, sickPay, currency 
               <div className="min-w-0">
                 <p className="font-medium">{t(LEAVE_TYPE_LABEL_KEYS[range.type].name)}</p>
                 <p className="text-xs text-muted-foreground">
-                  {range.from === range.to
-                    ? formatShortDate(range.from, locale)
-                    : `${formatShortDate(range.from, locale)} – ${formatShortDate(range.to, locale)}`}
-                  {' · '}
-                  {range.type === 'sick'
-                    ? t('daysCount', { days: range.dates.length })
-                    : t('hoursCount', { hours: formatNumber(range.hours) })}
+                  {describeRange(range, locale, t)}
                 </p>
               </div>
               <Button
@@ -94,19 +89,7 @@ export function LeaveDays({ month, availability, vacationPay, sickPay, currency 
         </dl>
       )}
 
-      <AddLeaveDialog
-        type={leave.dialogType}
-        from={leave.from}
-        to={leave.to}
-        dayCount={leave.preview.dayCount}
-        hours={leave.preview.hours}
-        canSave={leave.canSave}
-        isSaving={leave.isSaving}
-        onOpenChange={leave.handleOpenChange}
-        onFromChange={leave.handleFromChange}
-        onToChange={leave.handleToChange}
-        onSave={leave.handleSave}
-      />
+      <AddLeaveDialog leave={leave} />
     </section>
   );
 }

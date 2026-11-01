@@ -230,7 +230,10 @@
       "net": "Na rękę (orientacyjnie)",
       "note": "Za dni choroby pensja nie przysługuje — zamiast niej chorobowe 80% średniej pensji. Urlop i opieka są płatne 100%: pełna pensja plus premia, nocne i nadgodziny według średniej z 3 miesięcy. Kwoty orientacyjne.",
       "salaryWithoutSickDays": "Pensja (bez {days, plural, one {# dnia} other {# dni}} choroby)",
-      "dayOffPayout": "Praca w dzień wolny (wypłacono)"
+      "dayOffPayout": "Praca w dzień wolny (wypłacono)",
+      "salaryWithoutForceMajeure": "Pensja (bez {hours} godz. siły wyższej)",
+      "salaryWithoutAbsences": "Pensja (bez dni nieobecności)",
+      "forceMajeurePay": "Siła wyższa (50%)"
     },
     "nightBonusRate": "Stawka za godzinę nocną",
     "housingBonusAmount": "Dodatek mieszkaniowy za godzinę",
@@ -395,7 +398,6 @@
     "emptyState": "Grafik nie jest obowiązkowy. Zaznacz zmiany z wyprzedzeniem — albo po prostu dodawaj wpisy, a ich godziny pojawią się tu same.",
     "setupButton": "Ustaw grafik",
     "editButton": "Zmień grafik",
-    "gridLegend": "Ciemne — zmiana z grafiku, jaśniejsze — godziny z wpisu. Szare — wolne. Czerwona ramka — praca w dzień wolny.",
     "shiftDuration": "{hours} godz., w tym nocnych — {night} godz.",
     "stampsLabel": "Zmiana do zaznaczenia",
     "stampWork": "Roboczy",
@@ -403,7 +405,11 @@
     "stampClear": "Usuń",
     "stampCustom": "Własna zmiana",
     "addCustomShift": "Dodaj zmianę",
-    "leaveMarker": "nieob."
+    "leaveMarker": "nieob.",
+    "legendPlanned": "Zmiana z grafiku",
+    "legendFromEntry": "Przepracowano bez grafiku",
+    "legendOff": "Wolne",
+    "legendDayOffWork": "Praca w dzień wolny"
   },
   "firstSteps": {
     "title": "Pierwsze kroki",
@@ -449,6 +455,16 @@
     "removeError": "Nie udało się usunąć. Spróbuj ponownie.",
     "remove": "Usuń",
     "vacationPay": "Urlop od agencji",
-    "sickPay": "Chorobowe od agencji"
+    "sickPay": "Chorobowe od agencji",
+    "forceMajeure": "Siła wyższa",
+    "addForceMajeure": "Dodaj siłę wyższą",
+    "forceMajeureHint": "Zwolnienie w pilnych sprawach rodzinnych (choroba lub wypadek). Do 2 dni lub 16 godz. w roku, płatne 50%.",
+    "modeLabel": "Wymiar",
+    "modeDays": "Cały dzień",
+    "modeHours": "Godziny",
+    "date": "Data",
+    "timeFrom": "Od",
+    "timeTo": "Do",
+    "previewPartial": "{hours} godz. w tym dniu — reszta zmiany liczy się jako praca"
   }
 }

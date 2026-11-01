@@ -1,8 +1,6 @@
 import type { DailyEntryRow } from '@/entities/entry';
 import { formatShiftLabel, type ScheduleDay } from '@/entities/schedule';
-
-const MONDAY_FIRST_OFFSET = 6;
-const DAYS_IN_WEEK = 7;
+import { mondayFirstWeekday, monthDates } from '@/shared/lib/calendar';
 
 export type ScheduleCellKind = 'work' | 'off' | 'none';
 
@@ -18,20 +16,6 @@ export interface ScheduleCell {
 export interface ScheduleCalendar {
   leadingBlanks: number;
   cells: ScheduleCell[];
-}
-
-function monthDates(month: string): string[] {
-  const [year, monthNumber] = month.split('-').map(Number);
-  const daysInMonth = new Date(year, monthNumber, 0).getDate();
-  return Array.from(
-    { length: daysInMonth },
-    (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`,
-  );
-}
-
-function mondayFirstWeekday(date: string): number {
-  const [year, monthNumber, day] = date.split('-').map(Number);
-  return (new Date(year, monthNumber - 1, day).getDay() + MONDAY_FIRST_OFFSET) % DAYS_IN_WEEK;
 }
 
 function plannedShiftLabel(day: ScheduleDay | undefined): string | null {

@@ -68,6 +68,9 @@ export interface MonthlySummary {
   leaveSupplement: number;
   sickDeduction: number;
   sickPay: number;
+  forceMajeureHours: number;
+  forceMajeureDeduction: number;
+  forceMajeurePay: number;
   dayOffPayoutTotal: number;
   pendingDayOffPayouts: PendingDayOffPayout[];
 }

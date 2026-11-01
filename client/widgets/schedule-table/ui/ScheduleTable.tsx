@@ -9,6 +9,7 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import type { DailyEntryRow, MonthResponse } from '@/entities/entry';
 import { useScheduleTable } from '../model/useScheduleTable';
 import { ScheduleCalendarView } from './ScheduleCalendarView';
+import { ScheduleLegend } from './ScheduleLegend';
 
 const NO_ENTRIES: DailyEntryRow[] = [];
 
@@ -45,7 +46,7 @@ export const ScheduleTable = memo(function ScheduleTable({
           <>
             {!hasSchedule && <p className="text-sm text-muted-foreground">{t('emptyState')}</p>}
             <ScheduleCalendarView calendar={calendar} />
-            <p className="text-xs text-muted-foreground">{t('gridLegend')}</p>
+            <ScheduleLegend />
           </>
         )}
       </CardContent>

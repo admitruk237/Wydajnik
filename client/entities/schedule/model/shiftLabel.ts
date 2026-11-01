@@ -10,6 +10,12 @@ export function formatShiftLabel(start: string, end: string): string {
   return `${compactTime(start)}${SHIFT_SEPARATOR}${compactTime(end)}`;
 }
 
+export const NO_PARTIAL_LEAVE = {
+  partialLeaveType: null,
+  partialLeaveStart: null,
+  partialLeaveEnd: null,
+} as const;
+
 export function shiftKey(start: string, end: string): string {
   return `${start}-${end}`;
 }

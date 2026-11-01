@@ -3,12 +3,15 @@ import type { MonthlySummary } from '@/entities/entry';
 export type PayBreakdownKey =
   | 'salary'
   | 'salaryWithoutSickDays'
+  | 'salaryWithoutForceMajeure'
+  | 'salaryWithoutAbsences'
   | 'akord'
   | 'night'
   | 'overtime'
   | 'customBonuses'
   | 'leaveSupplement'
   | 'sickPay'
+  | 'forceMajeurePay'
   | 'dayOffPayout'
   | 'gross'
   | 'net';
@@ -19,15 +22,25 @@ export interface PayBreakdownRow {
   isTotal: boolean;
 }
 
+function salaryKey(monthly: MonthlySummary): PayBreakdownKey {
+  const hasSick = monthly.sickDays > 0;
+  const hasForceMajeure = monthly.forceMajeureHours > 0;
+  if (hasSick && hasForceMajeure) return 'salaryWithoutAbsences';
+  if (hasSick) return 'salaryWithoutSickDays';
+  if (hasForceMajeure) return 'salaryWithoutForceMajeure';
+  return 'salary';
+}
+
 export function buildPayBreakdown(monthly: MonthlySummary): PayBreakdownRow[] {
   const lines: [PayBreakdownKey, number][] = [
-    [monthly.sickDays > 0 ? 'salaryWithoutSickDays' : 'salary', monthly.basePay],
+    [salaryKey(monthly), monthly.basePay],
     ['akord', monthly.akordBonus],
     ['night', monthly.nightBonus],
     ['overtime', monthly.overtimeBonus],
     ['customBonuses', monthly.customBonusesTotal],
     ['leaveSupplement', monthly.leaveSupplement],
     ['sickPay', monthly.sickPay],
+    ['forceMajeurePay', monthly.forceMajeurePay],
     ['dayOffPayout', monthly.dayOffPayoutTotal],
   ];
   const rows: PayBreakdownRow[] = lines

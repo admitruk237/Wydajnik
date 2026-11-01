@@ -230,7 +230,10 @@
       "net": "În mână (aprox.)",
       "note": "Pentru zilele de concediu medical salariul nu se plătește — în locul lui primești 80% din salariul mediu. Concediul și îngrijirea copilului sunt plătite 100%: salariu întreg plus prime, ore de noapte și suplimentare la media pe 3 luni. Sumele sunt orientative.",
       "salaryWithoutSickDays": "Salariu (fără {days, plural, one {# zi} other {# zile}} de concediu medical)",
-      "dayOffPayout": "Muncă în zi liberă (plătită)"
+      "dayOffPayout": "Muncă în zi liberă (plătită)",
+      "salaryWithoutForceMajeure": "Salariu (fără {hours} h de forță majoră)",
+      "salaryWithoutAbsences": "Salariu (fără zilele de absență)",
+      "forceMajeurePay": "Forță majoră (50%)"
     },
     "nightBonusRate": "Tarif pe oră de noapte",
     "housingBonusAmount": "Bonus de cazare pe oră",
@@ -395,7 +398,6 @@
     "emptyState": "Programul este opțional. Marchează turele din timp — sau doar adaugă înregistrări și orele lor vor apărea aici.",
     "setupButton": "Setează programul",
     "editButton": "Modifică programul",
-    "gridLegend": "Închis — tură planificată, mai deschis — ora din înregistrare. Gri — zi liberă. Contur roșu — muncă în zi liberă.",
     "shiftDuration": "{hours} h, din care de noapte — {night} h",
     "stampsLabel": "Tura de marcat",
     "stampWork": "Zi lucrătoare",
@@ -403,7 +405,11 @@
     "stampClear": "Șterge",
     "stampCustom": "Tură proprie",
     "addCustomShift": "Adaugă tura",
-    "leaveMarker": "conc."
+    "leaveMarker": "conc.",
+    "legendPlanned": "Tură planificată",
+    "legendFromEntry": "Lucrat fără program",
+    "legendOff": "Zi liberă",
+    "legendDayOffWork": "Muncă în zi liberă"
   },
   "firstSteps": {
     "title": "Primii pași",
@@ -449,6 +455,16 @@
     "removeError": "Nu s-a putut șterge. Încearcă din nou.",
     "remove": "Șterge",
     "vacationPay": "Concediu de la agenție",
-    "sickPay": "Concediu medical de la agenție"
+    "sickPay": "Concediu medical de la agenție",
+    "forceMajeure": "Forță majoră",
+    "addForceMajeure": "Adaugă forță majoră",
+    "forceMajeureHint": "Învoire pentru o urgență familială (boală sau accident). Până la 2 zile sau 16 h pe an, plătit 50%.",
+    "modeLabel": "Durată",
+    "modeDays": "Toată ziua",
+    "modeHours": "Ore",
+    "date": "Data",
+    "timeFrom": "De la",
+    "timeTo": "Până la",
+    "previewPartial": "{hours} h în această zi — restul turei contează ca muncă"
   }
 }

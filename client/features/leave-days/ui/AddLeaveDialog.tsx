@@ -1,80 +1,116 @@
-import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { formatNumber } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
-import { Input } from '@/shared/ui/input';
-import { Label } from '@/shared/ui/label';
-import type { LeaveType } from '../model/leaveDays';
+import { DatePickerField } from '@/shared/ui/date-picker-field';
+import { FormDialog } from '@/shared/ui/form-dialog';
+import { SegmentedControl } from '@/shared/ui/segmented-control';
+import { TimeRangeFields } from '@/shared/ui/time-range-fields';
 import { LEAVE_TYPE_LABEL_KEYS } from '../model/labels';
+import type { UseLeaveDaysResult } from '../model/useLeaveDays';
 
 interface Props {
-  type: LeaveType | null;
-  from: string;
-  to: string;
-  dayCount: number;
-  hours: number;
-  canSave: boolean;
-  isSaving: boolean;
-  onOpenChange: (open: boolean) => void;
-  onFromChange: (value: string) => void;
-  onToChange: (value: string) => void;
-  onSave: () => void;
+  leave: UseLeaveDaysResult;
 }
 
-export function AddLeaveDialog({
-  type,
-  from,
-  to,
-  dayCount,
-  hours,
-  canSave,
-  isSaving,
-  onOpenChange,
-  onFromChange,
-  onToChange,
-  onSave,
-}: Props) {
+export function AddLeaveDialog({ leave }: Props) {
+  const {
+    dialogType: type,
+    mode,
+    canChooseHours,
+    from,
+    to,
+    startTime,
+    endTime,
+    openPicker,
+    preview: { dayCount, hours },
+    canSave,
+    isSaving,
+    handleOpenChange: onOpenChange,
+    handleModeChange: onModeChange,
+    handlePickerOpenChange: onPickerOpenChange,
+    handleFromSelect: onFromSelect,
+    handleToSelect: onToSelect,
+    handleStartTimeChange: onStartTimeChange,
+    handleEndTimeChange: onEndTimeChange,
+    handleSave: onSave,
+  } = leave;
   const t = useTranslations('leaveDays');
-  const fromId = useId();
-  const toId = useId();
+  const isHourly = canChooseHours && mode === 'hours';
+  const preview = isHourly
+    ? t('previewPartial', { hours: formatNumber(hours) })
+    : type === 'sick'
+      ? t('previewSick', { days: dayCount })
+      : t('previewHours', { days: dayCount, hours: formatNumber(hours) });
 
   return (
-    <Dialog open={type !== null} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{type ? t(LEAVE_TYPE_LABEL_KEYS[type].add) : ''}</DialogTitle>
-        </DialogHeader>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="min-w-0 space-y-1">
-            <Label htmlFor={fromId}>{t('from')}</Label>
-            <Input
-              id={fromId}
-              type="date"
+    <FormDialog
+      open={type !== null}
+      onOpenChange={onOpenChange}
+      title={type ? t(LEAVE_TYPE_LABEL_KEYS[type].add) : ''}
+    >
+
+        {canChooseHours && (
+          <SegmentedControl
+            label={t('modeLabel')}
+            options={[
+              { value: 'days', label: t('modeDays') },
+              { value: 'hours', label: t('modeHours') },
+            ]}
+            value={mode}
+            onChange={onModeChange}
+          />
+        )}
+
+        {isHourly ? (
+          <>
+            <DatePickerField
+              id="leave-date"
+              label={t('date')}
               value={from}
-              onChange={(event) => onFromChange(event.target.value)}
+              open={openPicker === 'from'}
+              onOpenChange={(open) => onPickerOpenChange('from', open)}
+              onSelect={onFromSelect}
             />
-          </div>
-          <div className="min-w-0 space-y-1">
-            <Label htmlFor={toId}>{t('to')}</Label>
-            <Input
-              id={toId}
-              type="date"
-              min={from}
+            <TimeRangeFields
+              startLabel={t('timeFrom')}
+              endLabel={t('timeTo')}
+              start={startTime}
+              end={endTime}
+              summary={null}
+              onStartChange={onStartTimeChange}
+              onEndChange={onEndTimeChange}
+            />
+          </>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <DatePickerField
+              id="leave-from"
+              label={t('from')}
+              value={from}
+              open={openPicker === 'from'}
+              onOpenChange={(open) => onPickerOpenChange('from', open)}
+              onSelect={onFromSelect}
+            />
+            <DatePickerField
+              id="leave-to"
+              label={t('to')}
               value={to}
-              onChange={(event) => onToChange(event.target.value)}
+              open={openPicker === 'to'}
+              onOpenChange={(open) => onPickerOpenChange('to', open)}
+              onSelect={onToSelect}
             />
           </div>
-        </div>
+        )}
+
+        {type === 'force_majeure' && (
+          <p className="text-xs text-muted-foreground">{t('forceMajeureHint')}</p>
+        )}
         <p aria-live="polite" className="text-sm text-muted-foreground">
-          {type === 'sick'
-            ? t('previewSick', { days: dayCount })
-            : t('previewHours', { days: dayCount, hours: formatNumber(hours) })}
+          {preview}
         </p>
         <Button type="button" disabled={!canSave} onClick={onSave}>
           {isSaving ? t('saving') : t('save')}
         </Button>
-      </DialogContent>
-    </Dialog>
+    </FormDialog>
   );
 }

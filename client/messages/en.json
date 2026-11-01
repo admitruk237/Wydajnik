@@ -230,7 +230,10 @@
       "net": "Take-home (approx.)",
       "note": "Salary is not paid for sick days — sick pay of 80% of your average pay replaces it. Vacation and childcare are paid at 100%: full salary plus bonus, night and overtime pay at the 3-month average. Amounts are estimates.",
       "salaryWithoutSickDays": "Salary (minus {days, plural, one {# sick day} other {# sick days}})",
-      "dayOffPayout": "Day-off work (paid out)"
+      "dayOffPayout": "Day-off work (paid out)",
+      "salaryWithoutForceMajeure": "Salary (minus {hours} h of force majeure)",
+      "salaryWithoutAbsences": "Salary (minus absence days)",
+      "forceMajeurePay": "Force majeure (50%)"
     },
     "nightBonusRate": "Night hour rate",
     "housingBonusAmount": "Housing bonus per hour",
@@ -395,7 +398,6 @@
     "emptyState": "The schedule is optional. Plan your shifts ahead — or just add entries and their times will show up here.",
     "setupButton": "Set up schedule",
     "editButton": "Edit schedule",
-    "gridLegend": "Dark — planned shift, lighter — time taken from an entry. Grey — day off. Red outline — work on a day off.",
     "shiftDuration": "{hours} h, of which night — {night} h",
     "stampsLabel": "Shift to paint",
     "stampWork": "Work day",
@@ -403,7 +405,11 @@
     "stampClear": "Clear",
     "stampCustom": "Custom shift",
     "addCustomShift": "Add shift",
-    "leaveMarker": "leave"
+    "leaveMarker": "leave",
+    "legendPlanned": "Planned shift",
+    "legendFromEntry": "Worked, not planned",
+    "legendOff": "Day off",
+    "legendDayOffWork": "Work on a day off"
   },
   "firstSteps": {
     "title": "First steps",
@@ -449,6 +455,16 @@
     "removeError": "Could not remove. Please try again.",
     "remove": "Remove",
     "vacationPay": "Vacation from agency",
-    "sickPay": "Sick pay from agency"
+    "sickPay": "Sick pay from agency",
+    "forceMajeure": "Force majeure",
+    "addForceMajeure": "Add force majeure leave",
+    "forceMajeureHint": "Time off for an urgent family matter (illness or accident). Up to 2 days or 16 h a year, paid at 50%.",
+    "modeLabel": "Duration",
+    "modeDays": "Whole day",
+    "modeHours": "Hours",
+    "date": "Date",
+    "timeFrom": "From",
+    "timeTo": "To",
+    "previewPartial": "{hours} h on this day — the rest of the shift counts as work"
   }
 }

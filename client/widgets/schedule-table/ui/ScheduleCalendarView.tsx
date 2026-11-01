@@ -1,7 +1,7 @@
 import { useLocale } from 'next-intl';
 import { formatWeekdayShort } from '@/shared/lib/format';
 import type { ScheduleCalendar } from '../model/buildScheduleCalendar';
-import { WEEKDAY_INDEXES } from '../model/constants';
+import { WEEKDAY_INDEXES } from '@/shared/lib/calendar';
 import { ScheduleDayView } from './ScheduleDayView';
 
 interface Props {

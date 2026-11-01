@@ -19,6 +19,9 @@ function plan(date: string, overrides: Partial<ScheduleDay> = {}): ScheduleDay {
     shiftStart: '18:00',
     shiftEnd: '02:00',
     leaveHours: null,
+    partialLeaveType: null,
+    partialLeaveStart: null,
+    partialLeaveEnd: null,
     ...overrides,
   };
 }

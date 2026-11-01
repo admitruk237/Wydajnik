@@ -13,6 +13,8 @@ function monthly(overrides: Partial<MonthlySummary> = {}): MonthlySummary {
     sickPay: 0,
     sickDeduction: 0,
     sickDays: 0,
+    forceMajeureHours: 0,
+    forceMajeurePay: 0,
     dayOffPayoutTotal: 0,
     total: 5591,
     netTotal: 4100,
@@ -47,6 +49,12 @@ describe('buildPayBreakdown', () => {
   it('adds day-off pay that was marked as received into this month', () => {
     const rows = buildPayBreakdown(monthly({ dayOffPayoutTotal: 504 }));
     expect(rows.find((row) => row.key === 'dayOffPayout')?.amount).toBe(504);
+  });
+
+  it('shows force majeure as reduced salary plus half pay', () => {
+    const rows = buildPayBreakdown(monthly({ basePay: 4457.12, forceMajeureHours: 8, forceMajeurePay: 149.76 }));
+    expect(rows.map((row) => row.key)).toContain('salaryWithoutForceMajeure');
+    expect(rows.find((row) => row.key === 'forceMajeurePay')?.amount).toBe(149.76);
   });
 
   it('omits net when it is unknown', () => {
