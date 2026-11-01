@@ -25,6 +25,7 @@ const buttonVariants = cva(
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8",
         icon: "h-10 w-10",
+        segment: "h-auto min-h-9 min-w-0 whitespace-normal break-words px-2 py-1.5 text-center text-xs leading-tight sm:text-sm",
       },
     },
     defaultVariants: {

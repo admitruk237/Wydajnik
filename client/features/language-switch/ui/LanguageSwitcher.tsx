@@ -32,8 +32,11 @@ export function LanguageSwitcher() {
         router.replace(pathname, { locale: next });
       }}
     >
-      <SelectTrigger className="w-[140px]" aria-label={tCommon('language')}>
-        <SelectValue />
+      <SelectTrigger className="w-auto gap-1.5 sm:w-[140px]" aria-label={tCommon('language')}>
+        <SelectValue>
+          <span className="uppercase sm:hidden">{locale}</span>
+          <span className="hidden sm:inline">{LOCALE_LABELS[locale as AppLocale]}</span>
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {routing.locales.map((loc) => (
