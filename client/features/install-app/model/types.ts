@@ -3,18 +3,23 @@ export interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+declare global {
+  interface WindowEventMap {
+    beforeinstallprompt: BeforeInstallPromptEvent;
+  }
+
+  interface Navigator {
+    standalone?: boolean;
+  }
+}
+
 export interface InstallPromptState {
   promptEvent: BeforeInstallPromptEvent | null;
   isInstalled: boolean;
 }
 
 export type InstallEnvironment =
-  | 'server'
-  | 'standalone'
-  | 'in-app-browser'
-  | 'ios-safari'
-  | 'ios-other-browser'
-  | 'other';
+  'server' | 'standalone' | 'in-app-browser' | 'ios-safari' | 'ios-other-browser' | 'other';
 
 export interface InstallEnvironmentInput {
   userAgent: string;

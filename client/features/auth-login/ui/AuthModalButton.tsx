@@ -2,10 +2,11 @@
 
 import { useState, type ReactNode } from 'react';
 import { Button, type ButtonProps } from '@/shared/ui/button';
+import type { SignInTab } from '../model/useAuthTabs';
 import { AuthDialog } from './AuthDialog';
 
 interface Props {
-  defaultTab: 'login' | 'register';
+  defaultTab: SignInTab;
   variant?: ButtonProps['variant'];
   size?: ButtonProps['size'];
   className?: string;

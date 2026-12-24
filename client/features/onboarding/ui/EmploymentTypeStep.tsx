@@ -1,9 +1,9 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { cva } from 'class-variance-authority';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { useTranslations } from 'next-intl';
 import type { EmploymentType } from '@/entities/settings';
+import { WizardStep } from './WizardStep';
 
 const optionVariants = cva(
   'flex flex-col gap-1 rounded-lg border bg-card p-4 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
@@ -15,8 +15,13 @@ const optionVariants = cva(
       },
     },
     defaultVariants: { selected: false },
-  },
+  }
 );
+
+const EMPLOYMENT_OPTIONS = [
+  { type: 'zlecenie', titleKey: 'employmentTypeZlecenie', hintKey: 'zlecenieExplain' },
+  { type: 'umowa_o_prace', titleKey: 'employmentTypeUmowaOPrace', hintKey: 'umowaExplain' },
+] as const;
 
 interface Props {
   employmentType: EmploymentType;
@@ -27,29 +32,20 @@ export function EmploymentTypeStep({ employmentType, onEmploymentTypeChange }: P
   const t = useTranslations('onboarding');
 
   return (
-    <>
-      <CardHeader>
-        <CardTitle>{t('workTypeTitle')}</CardTitle>
-        <CardDescription>{t('workTypeDescription')}</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-3 sm:grid-cols-2">
-        <button
-          type="button"
-          className={optionVariants({ selected: employmentType === 'zlecenie' })}
-          onClick={() => onEmploymentTypeChange('zlecenie')}
-        >
-          <span className="text-base font-semibold">{t('employmentTypeZlecenie')}</span>
-          <span className="text-sm text-muted-foreground">{t('zlecenieExplain')}</span>
-        </button>
-        <button
-          type="button"
-          className={optionVariants({ selected: employmentType === 'umowa_o_prace' })}
-          onClick={() => onEmploymentTypeChange('umowa_o_prace')}
-        >
-          <span className="text-base font-semibold">{t('employmentTypeUmowaOPrace')}</span>
-          <span className="text-sm text-muted-foreground">{t('umowaExplain')}</span>
-        </button>
-      </CardContent>
-    </>
+    <WizardStep title={t('workTypeTitle')} description={t('workTypeDescription')}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {EMPLOYMENT_OPTIONS.map(({ type, titleKey, hintKey }) => (
+          <button
+            key={type}
+            type="button"
+            className={optionVariants({ selected: employmentType === type })}
+            onClick={() => onEmploymentTypeChange(type)}
+          >
+            <span className="text-base font-semibold">{t(titleKey)}</span>
+            <span className="text-sm text-muted-foreground">{t(hintKey)}</span>
+          </button>
+        ))}
+      </div>
+    </WizardStep>
   );
 }

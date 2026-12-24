@@ -1,4 +1,4 @@
-import { LandingPage } from '@/widgets/landing';
+import { LandingPage } from '@/views/landing';
 
 export default function Page() {
   return <LandingPage />;

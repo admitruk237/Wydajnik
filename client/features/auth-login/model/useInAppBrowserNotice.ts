@@ -1,19 +1,11 @@
-import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { detectInAppBrowser, isAndroidUserAgent } from '@/shared/lib/detectInAppBrowser';
+import { useClientValue } from '@/shared/hooks/useClientValue';
 import { copyToClipboard } from '@/shared/lib/copyToClipboard';
 
-function subscribeNever(): () => void {
-  return () => undefined;
-}
-
-function getUserAgentSnapshot(): string {
+function readUserAgent(): string {
   return navigator.userAgent;
-}
-
-function getServerUserAgentSnapshot(): string {
-  return '';
 }
 
 function buildChromeIntentUrl(): string {
@@ -30,11 +22,7 @@ interface UseInAppBrowserNoticeResult {
 
 export function useInAppBrowserNotice(): UseInAppBrowserNoticeResult {
   const t = useTranslations('inAppBrowser');
-  const userAgent = useSyncExternalStore(
-    subscribeNever,
-    getUserAgentSnapshot,
-    getServerUserAgentSnapshot,
-  );
+  const userAgent = useClientValue(readUserAgent, '');
 
   const isInAppBrowser = detectInAppBrowser(userAgent);
   const chromeIntentUrl =

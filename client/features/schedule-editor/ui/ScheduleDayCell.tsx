@@ -15,7 +15,7 @@ const dayCellVariants = cva(
       },
     },
     defaultVariants: { kind: 'empty' },
-  },
+  }
 );
 
 interface Props {

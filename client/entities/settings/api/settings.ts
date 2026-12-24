@@ -7,9 +7,7 @@ export async function getSettings(): Promise<UserSettings> {
   return data;
 }
 
-export async function updateSettings(
-  dto: UpdateSettingsDto,
-): Promise<UserSettings> {
+export async function updateSettings(dto: UpdateSettingsDto): Promise<UserSettings> {
   const { data } = await apiClient.put<UserSettings>(SETTINGS_ROUTES.ROOT, dto);
   return data;
 }
@@ -18,7 +16,7 @@ export async function completeOnboarding(): Promise<{
   onboardingCompleted: true;
 }> {
   const { data } = await apiClient.post<{ onboardingCompleted: true }>(
-    SETTINGS_ROUTES.COMPLETE_ONBOARDING,
+    SETTINGS_ROUTES.COMPLETE_ONBOARDING
   );
   return data;
 }

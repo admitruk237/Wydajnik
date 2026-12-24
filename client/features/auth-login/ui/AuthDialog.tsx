@@ -2,11 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { FormDialog } from '@/shared/ui/form-dialog';
+import type { SignInTab } from '../model/useAuthTabs';
 import { LoginRegisterCard } from './LoginRegisterCard';
 
 interface Props {
   open: boolean;
-  defaultTab: 'login' | 'register';
+  defaultTab: SignInTab;
   onOpenChange: (open: boolean) => void;
 }
 

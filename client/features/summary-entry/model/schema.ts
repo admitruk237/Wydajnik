@@ -1,28 +1,29 @@
 import { z } from 'zod';
-import type { useTranslations } from 'next-intl';
-import { requiredNumber } from '@/shared/lib/validation';
-
-type Translator = ReturnType<typeof useTranslations>;
+import type { Translator } from '@/shared/i18n/translator';
+import {
+  emptyAsZeroNumberField,
+  nonNegativeNumberField,
+  positiveNumberField,
+} from '@/shared/lib/validation';
 
 export function createSummaryEntrySchema(tv: Translator) {
   return z
     .object({
-      totalValue: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-        z.number().min(0, tv('nonNegative')),
-      ),
-      hoursWorked: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-        z.number().min(0.01, tv('positive')),
-      ),
-      nightHours: requiredNumber({ required: tv('required'), number: tv('number') }).pipe(
-        z.number().min(0, tv('nonNegative')),
-      ),
+      totalValue: nonNegativeNumberField(tv),
+      hoursWorked: positiveNumberField(tv),
+      nightHours: nonNegativeNumberField(tv),
+      managerialHours: emptyAsZeroNumberField(tv),
     })
-    .refine((d) => (d.nightHours as number) <= (d.hoursWorked as number), {
+    .refine((summary) => summary.nightHours <= summary.hoursWorked, {
       message: tv('nightExceedsHours'),
       path: ['nightHours'],
+    })
+    .refine((summary) => summary.managerialHours <= summary.hoursWorked, {
+      message: tv('managerialExceedsHours'),
+      path: ['managerialHours'],
     });
 }
 
-export type SummaryEntrySchema = ReturnType<typeof createSummaryEntrySchema>;
+type SummaryEntrySchema = ReturnType<typeof createSummaryEntrySchema>;
 export type SummaryEntryFormInput = z.input<SummaryEntrySchema>;
 export type SummaryEntryFormOutput = z.output<SummaryEntrySchema>;

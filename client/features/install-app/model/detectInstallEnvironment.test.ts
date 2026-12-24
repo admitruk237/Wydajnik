@@ -46,11 +46,15 @@ describe('detectInstallEnvironment', () => {
   });
 
   it('treats iPadOS in desktop mode as iOS', () => {
-    expect(environmentFor(IPADOS_SAFARI, { platform: 'MacIntel', maxTouchPoints: 5 })).toBe('ios-safari');
+    expect(environmentFor(IPADOS_SAFARI, { platform: 'MacIntel', maxTouchPoints: 5 })).toBe(
+      'ios-safari'
+    );
   });
 
   it('does not treat a real Mac as iOS', () => {
-    expect(environmentFor(IPADOS_SAFARI, { platform: 'MacIntel', maxTouchPoints: 0 })).toBe('other');
+    expect(environmentFor(IPADOS_SAFARI, { platform: 'MacIntel', maxTouchPoints: 0 })).toBe(
+      'other'
+    );
   });
 
   it('reports Android Chrome as other', () => {

@@ -7,7 +7,7 @@ import {
 } from '@/shared/lib/format';
 import { calculateStayOnThreshold, type WidgetData } from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
-import type { StatItem } from '../ui/ThresholdStats';
+import type { StatItem } from './types';
 
 interface Params {
   widgets: WidgetData;
@@ -15,11 +15,7 @@ interface Params {
   remainingWorkingDays: number;
 }
 
-export function useThresholdStats({
-  widgets,
-  settings,
-  remainingWorkingDays,
-}: Params): StatItem[] {
+export function useThresholdStats({ widgets, settings, remainingWorkingDays }: Params): StatItem[] {
   const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');
 
@@ -27,7 +23,7 @@ export function useThresholdStats({
     widgets.currentThreshold,
     widgets.pointsBuffer,
     null,
-    0,
+    0
   );
 
   const items: StatItem[] = [];
@@ -52,7 +48,7 @@ export function useThresholdStats({
       key: 'bufferPerHour',
       label: t('pointsBufferPerHour'),
       value: formatNumber(widgets.pointsBufferPerHour),
-    },
+    }
   );
   if (restableHours !== null) {
     const restable = splitHoursMinutes(restableHours);

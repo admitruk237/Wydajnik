@@ -8,7 +8,6 @@ import { Label } from '@/shared/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { DATE_PICKER_LOCALES } from '@/shared/config/datePickerLocales';
 import { dateStrToTs, formatFullDate } from '@/shared/lib/format';
-import type { AppLocale } from '@/i18n/routing';
 
 interface Props {
   id: string;
@@ -54,7 +53,7 @@ export function DatePickerField({
           <Calendar
             selected={new Date(dateStrToTs(value))}
             onSelect={onSelect}
-            locale={DATE_PICKER_LOCALES[locale as AppLocale]}
+            locale={DATE_PICKER_LOCALES[locale]}
             disabled={disabled}
             onDisabledSelect={onDisabledSelect}
             maxDate={maxDate}

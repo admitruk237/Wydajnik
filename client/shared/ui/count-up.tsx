@@ -15,7 +15,7 @@ function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribeReducedMotion,
     () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
-    () => false,
+    () => false
   );
 }
 

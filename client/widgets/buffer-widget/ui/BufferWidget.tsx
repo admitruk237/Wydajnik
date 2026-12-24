@@ -23,7 +23,7 @@ export function BufferWidget({ widgets, monthly, remainingWorkingDays }: Props) 
     widgets.currentThreshold,
     widgets.pointsBuffer,
     widgets.avgDailyHours,
-    remainingWorkingDays,
+    remainingWorkingDays
   );
 
   const push = calculatePushToNext({

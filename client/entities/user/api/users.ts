@@ -1,11 +1,9 @@
 import { isAxiosError } from 'axios';
-import { apiClient } from '@/shared/api/client';
+import { apiClient, UNAUTHORIZED_STATUS } from '@/shared/api/client';
 import { AUTH_ROUTES } from '@/shared/config/apiRoutes';
 import { USER_ROUTES } from '../model/constants';
 import { rememberSession } from '../model/sessionHint';
 import type { CurrentUser } from '../model/types';
-
-const UNAUTHORIZED_STATUS = 401;
 
 export async function getMe(): Promise<CurrentUser> {
   try {

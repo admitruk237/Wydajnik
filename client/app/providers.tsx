@@ -14,7 +14,7 @@ export function Providers({ children, ...themeProps }: ThemeProviderProps) {
             staleTime: Infinity,
           },
         },
-      }),
+      })
   );
 
   return (

@@ -1,4 +1,9 @@
-import { NO_PARTIAL_LEAVE, shiftKey, type ScheduleDay, type ScheduleDayType } from '@/entities/schedule';
+import {
+  NO_PARTIAL_LEAVE,
+  shiftKey,
+  type ScheduleDay,
+  type ScheduleDayType,
+} from '@/entities/schedule';
 import { TIME_PATTERN } from '@/shared/config/time';
 import { isWorkingWeekday, mondayFirstWeekday, monthDates } from '@/shared/lib/calendar';
 
@@ -10,17 +15,19 @@ export interface ShiftTimes {
 }
 
 export type ScheduleBrush =
-  | ({ kind: 'shift' } & ShiftTimes)
-  | { kind: 'work' }
-  | { kind: 'off' }
-  | { kind: 'clear' };
+  ({ kind: 'shift' } & ShiftTimes) | { kind: 'work' } | { kind: 'off' } | { kind: 'clear' };
 
-export interface DraftChanges {
+interface DraftChanges {
   upserts: ScheduleDay[];
   deletes: string[];
 }
 
-const LEAVE_DAY_TYPES: readonly ScheduleDayType[] = ['vacation', 'childcare', 'sick', 'force_majeure'];
+const LEAVE_DAY_TYPES: readonly ScheduleDayType[] = [
+  'vacation',
+  'childcare',
+  'sick',
+  'force_majeure',
+];
 
 export function isLeaveDay(day: ScheduleDay | undefined): boolean {
   return day !== undefined && LEAVE_DAY_TYPES.includes(day.dayType);
@@ -111,13 +118,11 @@ export function collectShiftStamps(days: ScheduleDay[]): ShiftTimes[] {
 
 export function isValidShiftTimes(shift: ShiftTimes): boolean {
   return (
-    TIME_PATTERN.test(shift.start) &&
-    TIME_PATTERN.test(shift.end) &&
-    shift.start !== shift.end
+    TIME_PATTERN.test(shift.start) && TIME_PATTERN.test(shift.end) && shift.start !== shift.end
   );
 }
 
-export function isValidShift(day: ScheduleDay, isShiftTimeRequired = true): boolean {
+function isValidShift(day: ScheduleDay, isShiftTimeRequired = true): boolean {
   if (day.dayType !== 'work') return true;
   if (day.shiftStart === null && day.shiftEnd === null) return !isShiftTimeRequired;
   if (day.shiftStart === null || day.shiftEnd === null) return false;

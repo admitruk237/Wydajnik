@@ -1,9 +1,9 @@
-import { useLocale, useTranslations } from "next-intl";
-import { FormDialog } from "@/shared/ui/form-dialog";
-import { formatMonthLabel } from "@/shared/lib/format";
-import { useUnsavedChangesGuard } from "../model/useUnsavedChangesGuard";
-import { ScheduleEditorBody } from "./ScheduleEditorBody";
-import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
+import { useLocale, useTranslations } from 'next-intl';
+import { FormDialog } from '@/shared/ui/form-dialog';
+import { formatMonthLabel } from '@/shared/lib/format';
+import { useUnsavedChangesGuard } from '../model/useUnsavedChangesGuard';
+import { ScheduleEditorBody } from './ScheduleEditorBody';
+import { UnsavedChangesDialog } from './UnsavedChangesDialog';
 
 interface Props {
   month: string;
@@ -12,13 +12,8 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-export function ScheduleEditor({
-  month,
-  isShiftTimeRequired,
-  open,
-  onOpenChange,
-}: Props) {
-  const t = useTranslations("schedule");
+export function ScheduleEditor({ month, isShiftTimeRequired, open, onOpenChange }: Props) {
+  const t = useTranslations('schedule');
   const locale = useLocale();
   const {
     isConfirmOpen,
@@ -34,7 +29,7 @@ export function ScheduleEditor({
       open={open}
       onOpenChange={handleOpenChange}
       placement="top"
-      title={t("editorTitle", { month: formatMonthLabel(month, locale) })}
+      title={t('editorTitle', { month: formatMonthLabel(month, locale) })}
     >
       <ScheduleEditorBody
         month={month}

@@ -1,17 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
-import { PasswordInput } from '@/shared/ui/password-input';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/shared/ui/form';
+import { Form } from '@/shared/ui/form';
+import { FormSubmitButton } from '@/shared/ui/form-submit-button';
+import { TextField } from '@/shared/ui/text-field';
 import { useResetPasswordForm } from '../model/useResetPasswordForm';
 
 interface Props {
@@ -28,41 +21,19 @@ export function ResetPasswordForm({ uid, token }: Props) {
       <CardContent className="space-y-4 pt-4 sm:space-y-6 sm:pt-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onValid)} className="space-y-4">
-            <FormField
+            <TextField
               control={form.control}
               name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('newPassword')}</FormLabel>
-                  <FormControl>
-                    <PasswordInput {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              kind="password"
+              label={t('newPassword')}
             />
-            <FormField
+            <TextField
               control={form.control}
               name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('confirmPassword')}</FormLabel>
-                  <FormControl>
-                    <PasswordInput {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              kind="password"
+              label={t('confirmPassword')}
             />
-            <Button
-              type="submit"
-              variant="default"
-              size="lg"
-              className="w-full"
-              disabled={form.formState.isSubmitting}
-            >
-              {t('resetPasswordButton')}
-            </Button>
+            <FormSubmitButton>{t('resetPasswordButton')}</FormSubmitButton>
           </form>
         </Form>
       </CardContent>

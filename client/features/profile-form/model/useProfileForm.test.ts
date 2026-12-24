@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
+import { mockOf } from '@/testing/mockOf';
 import { toast } from 'sonner';
 import { useProfileForm } from './useProfileForm';
 import { useSettingsQuery, useUpdateSettingsMutation } from '@/entities/settings';
@@ -26,7 +27,6 @@ vi.mock('@/entities/settings', () => ({
 vi.mock('@/entities/contract-settings', () => ({
   useContractSettingsQuery: vi.fn(),
   useUpdateContractSettingsMutation: vi.fn(),
-  DEFAULT_SETTLEMENT_PERIOD_MONTHS: 3,
 }));
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -64,18 +64,22 @@ const baseContractSettings = {
 describe('useProfileForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useContractSettingsQuery).mockReturnValue({ data: undefined } as any);
-    vi.mocked(useUpdateSettingsMutation).mockReturnValue({
-      mutate: vi.fn(),
-      mutateAsync: vi.fn(),
-    } as any);
-    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({
-      mutateAsync: vi.fn(),
-    } as any);
+    vi.mocked(useContractSettingsQuery).mockReturnValue(mockOf({ data: undefined }));
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue(
+      mockOf({
+        mutate: vi.fn(),
+        mutateAsync: vi.fn(),
+      })
+    );
+    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue(
+      mockOf({
+        mutateAsync: vi.fn(),
+      })
+    );
   });
 
   it('prefills the form from settings query data', () => {
-    vi.mocked(useSettingsQuery).mockReturnValue({ data: baseSettings, isPending: false } as any);
+    vi.mocked(useSettingsQuery).mockReturnValue(mockOf({ data: baseSettings, isPending: false }));
 
     const { result } = renderHook(() => useProfileForm(), { wrapper });
 
@@ -86,11 +90,13 @@ describe('useProfileForm', () => {
   });
 
   it('prefills the contract form from contract settings query data', () => {
-    vi.mocked(useSettingsQuery).mockReturnValue({
-      data: { ...baseSettings, employmentType: 'umowa_o_prace' },
-      isPending: false,
-    } as any);
-    vi.mocked(useContractSettingsQuery).mockReturnValue({ data: baseContractSettings } as any);
+    vi.mocked(useSettingsQuery).mockReturnValue(
+      mockOf({
+        data: { ...baseSettings, employmentType: 'umowa_o_prace' },
+        isPending: false,
+      })
+    );
+    vi.mocked(useContractSettingsQuery).mockReturnValue(mockOf({ data: baseContractSettings }));
 
     const { result } = renderHook(() => useProfileForm(), { wrapper });
 
@@ -100,26 +106,26 @@ describe('useProfileForm', () => {
     ]);
   });
 
-  it('addThreshold stops appending once MAX_THRESHOLDS is reached', () => {
-    vi.mocked(useSettingsQuery).mockReturnValue({ data: baseSettings, isPending: false } as any);
+  it('addRow stops appending once MAX_THRESHOLDS is reached', () => {
+    vi.mocked(useSettingsQuery).mockReturnValue(mockOf({ data: baseSettings, isPending: false }));
 
     const { result } = renderHook(() => useProfileForm(), { wrapper });
 
-    expect(result.current.thresholdFields).toHaveLength(1);
+    expect(result.current.thresholdRows.fields).toHaveLength(1);
 
     for (let i = 0; i < 15; i++) {
       act(() => {
-        result.current.addThreshold();
+        result.current.thresholdRows.addRow();
       });
     }
 
-    expect(result.current.thresholdFields).toHaveLength(12);
+    expect(result.current.thresholdRows.fields).toHaveLength(12);
   });
 
   it('handleEmploymentTypeChange mutates the employment type', () => {
-    vi.mocked(useSettingsQuery).mockReturnValue({ data: baseSettings, isPending: false } as any);
+    vi.mocked(useSettingsQuery).mockReturnValue(mockOf({ data: baseSettings, isPending: false }));
     const mutate = vi.fn();
-    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutate, mutateAsync: vi.fn() } as any);
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue(mockOf({ mutate, mutateAsync: vi.fn() }));
 
     const { result } = renderHook(() => useProfileForm(), { wrapper });
 
@@ -131,9 +137,9 @@ describe('useProfileForm', () => {
   });
 
   it('onValid saves settings and shows a success toast', async () => {
-    vi.mocked(useSettingsQuery).mockReturnValue({ data: baseSettings, isPending: false } as any);
+    vi.mocked(useSettingsQuery).mockReturnValue(mockOf({ data: baseSettings, isPending: false }));
     const mutateAsync = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutate: vi.fn(), mutateAsync } as any);
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue(mockOf({ mutate: vi.fn(), mutateAsync }));
 
     const { result } = renderHook(() => useProfileForm(), { wrapper });
 
@@ -145,7 +151,9 @@ describe('useProfileForm', () => {
         nightBonusRate: 5,
         housingBonusEnabled: false,
         housingBonusAmount: 10,
+        agencyPaysVacation: false,
         vacationHourlyRate: undefined,
+        agencyPaysSickLeave: false,
         sickLeavePercent: undefined,
         thresholds: [
           { minValue: 0, maxValue: 145.99, rate: 28 },
@@ -173,9 +181,9 @@ describe('useProfileForm', () => {
   });
 
   it('onValidContract saves contract settings and shows a success toast', async () => {
-    vi.mocked(useSettingsQuery).mockReturnValue({ data: baseSettings, isPending: false } as any);
+    vi.mocked(useSettingsQuery).mockReturnValue(mockOf({ data: baseSettings, isPending: false }));
     const mutateAsync = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useProfileForm(), { wrapper });
 

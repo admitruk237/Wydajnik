@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { getOptimalTicks } from './ticks';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const day = (n: number) => new Date(2026, 6, n).getTime(); // July 2026
+const day = (n: number) => new Date(2026, 6, n).getTime();
 
 describe('getOptimalTicks', () => {
   it('returns just min/max when the chart is too narrow to matter', () => {
@@ -20,10 +20,6 @@ describe('getOptimalTicks', () => {
   });
 
   it('spaces ticks by an identical whole-day step, except possibly the first gap', () => {
-    // Ticks are stepped backward from the last day by a fixed step, so every
-    // gap is exactly that step apart except the first one, which absorbs
-    // whatever remainder is left once the earliest tick is clamped to the
-    // first real day.
     const ticks = getOptimalTicks(800, day(1), day(31), 20, false, false);
     const gaps = ticks.slice(1).map((t, i) => t - ticks[i]);
     const regularGaps = gaps.slice(1);
@@ -40,8 +36,6 @@ describe('getOptimalTicks', () => {
   });
 
   it('drops a second tick that would land too close to the first', () => {
-    // 2-day span with a large tick budget: naive stepping could cram a tick
-    // right next to day 1.
     const ticks = getOptimalTicks(800, day(1), day(3), 3, false, false);
     if (ticks.length > 1) {
       expect(ticks[1] - ticks[0]).toBeGreaterThanOrEqual(DAY_MS / 2);
@@ -49,10 +43,6 @@ describe('getOptimalTicks', () => {
   });
 
   it('never produces a tick before the first real day, even when stepping back overshoots by more than one step', () => {
-    // Regression: a 13-day span against the 10-tick desktop budget steps
-    // back in 2-day increments, which used to leave 2-3 ticks stranded
-    // before day 1 (e.g. 30.06 showing up before 01.07) because only the
-    // very first offending tick was clamped/removed.
     const ticks = getOptimalTicks(1200, day(1), day(14), 14, false, false);
     expect(Math.min(...ticks)).toBe(day(1));
     expect(ticks.every((t) => t >= day(1))).toBe(true);

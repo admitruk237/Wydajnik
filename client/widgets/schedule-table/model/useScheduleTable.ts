@@ -15,13 +15,13 @@ export function useScheduleTable(month: string, entries: DailyEntryRow[]): UseSc
 
   const calendar = useMemo(
     () => buildScheduleCalendar(month, scheduleDays ?? [], entries),
-    [month, scheduleDays, entries],
+    [month, scheduleDays, entries]
   );
 
   return {
     calendar,
     hasSchedule: (scheduleDays ?? []).some(
-      (day) => day.dayType === 'work' || day.dayType === 'off',
+      (day) => day.dayType === 'work' || day.dayType === 'off'
     ),
     isFetchingSchedule: scheduleQuery.isPending,
   };

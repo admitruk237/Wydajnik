@@ -1,18 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/shared/ui/form';
-import { Input } from '@/shared/ui/input';
-import { Textarea } from '@/shared/ui/textarea';
+import { Form } from '@/shared/ui/form';
+import { FormSubmitButton } from '@/shared/ui/form-submit-button';
+import { TextField } from '@/shared/ui/text-field';
 import { useContactForm } from '../model/useContactForm';
 
 export function ContactForm() {
@@ -25,54 +17,27 @@ export function ContactForm() {
         <p className="text-center text-muted-foreground">{t('contactDescription')}</p>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onValid)} className="space-y-4">
-            <FormField
+            <TextField
               control={form.control}
               name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('name')}</FormLabel>
-                  <FormControl>
-                    <Input type="text" placeholder={t('namePlaceholder')} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label={t('name')}
+              placeholder={t('namePlaceholder')}
             />
-            <FormField
+            <TextField
               control={form.control}
               name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('email')}</FormLabel>
-                  <FormControl>
-                    <Input type="email" placeholder={t('emailPlaceholder')} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              kind="email"
+              label={t('email')}
+              placeholder={t('emailPlaceholder')}
             />
-            <FormField
+            <TextField
               control={form.control}
               name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('message')}</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder={t('messagePlaceholder')} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              kind="multiline"
+              label={t('message')}
+              placeholder={t('messagePlaceholder')}
             />
-            <Button
-              type="submit"
-              variant="default"
-              size="lg"
-              className="w-full"
-              disabled={form.formState.isSubmitting}
-            >
-              {t('contactButton')}
-            </Button>
+            <FormSubmitButton>{t('contactButton')}</FormSubmitButton>
           </form>
         </Form>
       </CardContent>

@@ -1,9 +1,4 @@
-export interface AkordThreshold {
-  level: number;
-  minValue: number;
-  maxValue: number;
-  rate: number;
-}
+import type { Threshold } from '@/shared/types/pay';
 
 export interface CustomBonus {
   id: string;
@@ -17,20 +12,12 @@ export interface ContractSettings {
   isUnder26: boolean;
   ppkEnabled: boolean;
   elevatedTaxCosts: boolean;
-  akordThresholds: AkordThreshold[];
+  akordThresholds: Threshold[];
   customBonuses: CustomBonus[];
   settlementPeriodMonths: number;
 }
 
-export interface UpdateContractSettingsDto {
-  monthlySalary?: number;
-  minimumWage?: number;
-  isUnder26?: boolean;
-  ppkEnabled?: boolean;
-  elevatedTaxCosts?: boolean;
-  akordThresholds?: AkordThreshold[];
-  settlementPeriodMonths?: number;
-}
+export type UpdateContractSettingsDto = Partial<Omit<ContractSettings, 'customBonuses'>>;
 
 export interface CreateCustomBonusDto {
   name: string;

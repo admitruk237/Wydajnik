@@ -1,4 +1,4 @@
-import { Contact } from '@/widgets/contact';
+import { Contact } from '@/views/contact';
 
 export default function ContactPage() {
   return <Contact />;

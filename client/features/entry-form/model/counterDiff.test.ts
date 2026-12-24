@@ -8,6 +8,7 @@ function makeDay(date: string, totalValue: number): DailyEntryRow {
     date,
     totalValue,
     hoursWorked: 8,
+    managerialHours: 0,
     nightHours: 0,
     overtimeDayHours: 0,
     overtimeNightHours: 0,
@@ -33,11 +34,7 @@ function makeDay(date: string, totalValue: number): DailyEntryRow {
 
 describe('sumPriorDaysTotal', () => {
   it('sums totalValue only for days before the given date', () => {
-    const days = [
-      makeDay('2026-07-15', 100),
-      makeDay('2026-07-16', 50),
-      makeDay('2026-07-17', 30),
-    ];
+    const days = [makeDay('2026-07-15', 100), makeDay('2026-07-16', 50), makeDay('2026-07-17', 30)];
     expect(sumPriorDaysTotal(days, '2026-07-17')).toBe(150);
   });
 
@@ -52,7 +49,11 @@ describe('sumPriorDaysTotal', () => {
   });
 
   it('counts a summary row (null startTime/endTime) like any other day', () => {
-    const summaryDay: DailyEntryRow = { ...makeDay('2026-07-01', 1200), startTime: null, endTime: null };
+    const summaryDay: DailyEntryRow = {
+      ...makeDay('2026-07-01', 1200),
+      startTime: null,
+      endTime: null,
+    };
     const days = [summaryDay, makeDay('2026-07-15', 100)];
     expect(sumPriorDaysTotal(days, '2026-07-16')).toBe(1300);
   });

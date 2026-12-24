@@ -2,19 +2,20 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
+import { mockOf } from '@/testing/mockOf';
 import { useOnboardingWizard } from './useOnboardingWizard';
 import { useUpdateSettingsMutation, useCompleteOnboardingMutation } from '@/entities/settings';
 import {
   useContractSettingsQuery,
   useUpdateContractSettingsMutation,
 } from '@/entities/contract-settings';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/shared/i18n/navigation';
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }));
 
-vi.mock('@/i18n/navigation', () => ({
+vi.mock('@/shared/i18n/navigation', () => ({
   useRouter: vi.fn(),
 }));
 
@@ -38,11 +39,11 @@ describe('useOnboardingWizard', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useRouter).mockReturnValue({ replace } as any);
-    vi.mocked(useContractSettingsQuery).mockReturnValue({ data: undefined } as any);
-    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
-    vi.mocked(useCompleteOnboardingMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
-    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
+    vi.mocked(useRouter).mockReturnValue(mockOf({ replace }));
+    vi.mocked(useContractSettingsQuery).mockReturnValue(mockOf({ data: undefined }));
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue(mockOf({ mutateAsync: vi.fn() }));
+    vi.mocked(useCompleteOnboardingMutation).mockReturnValue(mockOf({ mutateAsync: vi.fn() }));
+    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue(mockOf({ mutateAsync: vi.fn() }));
   });
 
   it('starts on the employment type step of a two step flow', () => {
@@ -80,10 +81,12 @@ describe('useOnboardingWizard', () => {
   it('zlecenie finish on the defaults summary submits the default settings', async () => {
     const updateSettings = vi.fn().mockResolvedValue(undefined);
     const completeOnboarding = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutateAsync: updateSettings } as any);
-    vi.mocked(useCompleteOnboardingMutation).mockReturnValue({
-      mutateAsync: completeOnboarding,
-    } as any);
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue(mockOf({ mutateAsync: updateSettings }));
+    vi.mocked(useCompleteOnboardingMutation).mockReturnValue(
+      mockOf({
+        mutateAsync: completeOnboarding,
+      })
+    );
     const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
 
     act(() => {
@@ -106,7 +109,7 @@ describe('useOnboardingWizard', () => {
           { level: 2, minValue: 146, maxValue: 155.99, rate: 30 },
           { level: 3, minValue: 156, maxValue: 999, rate: 33 },
         ],
-      }),
+      })
     );
     expect(completeOnboarding).toHaveBeenCalled();
   });
@@ -179,9 +182,11 @@ describe('useOnboardingWizard', () => {
 
   it('umowa finish without a salary does not submit and keeps more settings closed', async () => {
     const updateContractSettings = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({
-      mutateAsync: updateContractSettings,
-    } as any);
+    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue(
+      mockOf({
+        mutateAsync: updateContractSettings,
+      })
+    );
     const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
 
     act(() => {
@@ -192,7 +197,7 @@ describe('useOnboardingWizard', () => {
     });
 
     await waitFor(() =>
-      expect(result.current.contractForm.getFieldState('monthlySalary').error).toBeDefined(),
+      expect(result.current.contractForm.getFieldState('monthlySalary').error).toBeDefined()
     );
     expect(updateContractSettings).not.toHaveBeenCalled();
     expect(result.current.moreSettingsOpen).toBe(false);
@@ -202,20 +207,24 @@ describe('useOnboardingWizard', () => {
     const updateSettings = vi.fn().mockResolvedValue(undefined);
     const updateContractSettings = vi.fn().mockResolvedValue(undefined);
     const completeOnboarding = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutateAsync: updateSettings } as any);
-    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({
-      mutateAsync: updateContractSettings,
-    } as any);
-    vi.mocked(useCompleteOnboardingMutation).mockReturnValue({
-      mutateAsync: completeOnboarding,
-    } as any);
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue(mockOf({ mutateAsync: updateSettings }));
+    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue(
+      mockOf({
+        mutateAsync: updateContractSettings,
+      })
+    );
+    vi.mocked(useCompleteOnboardingMutation).mockReturnValue(
+      mockOf({
+        mutateAsync: completeOnboarding,
+      })
+    );
     const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
 
     act(() => {
       result.current.chooseEmploymentType('umowa_o_prace');
     });
     act(() => {
-      result.current.contractForm.setValue('monthlySalary', '5200' as unknown as undefined);
+      result.current.contractForm.setValue('monthlySalary', '5200');
     });
     act(() => {
       result.current.finish();
@@ -224,7 +233,7 @@ describe('useOnboardingWizard', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
     expect(updateSettings).toHaveBeenCalledWith({ employmentType: 'umowa_o_prace' });
     expect(updateContractSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ monthlySalary: 5200, minimumWage: 4806 }),
+      expect.objectContaining({ monthlySalary: 5200, minimumWage: 4806 })
     );
     expect(completeOnboarding).toHaveBeenCalled();
   });
@@ -236,8 +245,8 @@ describe('useOnboardingWizard', () => {
       result.current.chooseEmploymentType('umowa_o_prace');
     });
     act(() => {
-      result.current.contractForm.setValue('monthlySalary', '5200' as unknown as undefined);
-      result.current.contractForm.setValue('minimumWage', '' as unknown as undefined);
+      result.current.contractForm.setValue('monthlySalary', '5200');
+      result.current.contractForm.setValue('minimumWage', '');
     });
     act(() => {
       result.current.finish();
@@ -246,27 +255,29 @@ describe('useOnboardingWizard', () => {
     await waitFor(() => expect(result.current.moreSettingsOpen).toBe(true));
   });
 
-  it('addThreshold stops appending once MAX_THRESHOLDS is reached', () => {
+  it('addRow stops appending once MAX_THRESHOLDS is reached', () => {
     const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
 
-    expect(result.current.thresholdFields).toHaveLength(3);
+    expect(result.current.thresholdRows.fields).toHaveLength(3);
 
     for (let i = 0; i < 15; i++) {
       act(() => {
-        result.current.addThreshold();
+        result.current.thresholdRows.addRow();
       });
     }
 
-    expect(result.current.thresholdFields).toHaveLength(12);
+    expect(result.current.thresholdRows.fields).toHaveLength(12);
   });
 
   it('onValid saves settings, completes onboarding, and redirects to /dashboard', async () => {
     const updateSettings = vi.fn().mockResolvedValue(undefined);
     const completeOnboarding = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutateAsync: updateSettings } as any);
-    vi.mocked(useCompleteOnboardingMutation).mockReturnValue({
-      mutateAsync: completeOnboarding,
-    } as any);
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue(mockOf({ mutateAsync: updateSettings }));
+    vi.mocked(useCompleteOnboardingMutation).mockReturnValue(
+      mockOf({
+        mutateAsync: completeOnboarding,
+      })
+    );
 
     const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
 
@@ -278,7 +289,9 @@ describe('useOnboardingWizard', () => {
         nightBonusRate: undefined,
         housingBonusEnabled: false,
         housingBonusAmount: undefined,
+        agencyPaysVacation: false,
         vacationHourlyRate: undefined,
+        agencyPaysSickLeave: false,
         sickLeavePercent: undefined,
         thresholds: [{ minValue: 0, maxValue: 145.99, rate: 28 }],
       });
@@ -293,13 +306,17 @@ describe('useOnboardingWizard', () => {
     const updateSettings = vi.fn().mockResolvedValue(undefined);
     const updateContractSettings = vi.fn().mockResolvedValue(undefined);
     const completeOnboarding = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useUpdateSettingsMutation).mockReturnValue({ mutateAsync: updateSettings } as any);
-    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue({
-      mutateAsync: updateContractSettings,
-    } as any);
-    vi.mocked(useCompleteOnboardingMutation).mockReturnValue({
-      mutateAsync: completeOnboarding,
-    } as any);
+    vi.mocked(useUpdateSettingsMutation).mockReturnValue(mockOf({ mutateAsync: updateSettings }));
+    vi.mocked(useUpdateContractSettingsMutation).mockReturnValue(
+      mockOf({
+        mutateAsync: updateContractSettings,
+      })
+    );
+    vi.mocked(useCompleteOnboardingMutation).mockReturnValue(
+      mockOf({
+        mutateAsync: completeOnboarding,
+      })
+    );
 
     const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
 

@@ -9,9 +9,6 @@ describe('apiClient refresh-retry interceptor', () => {
   let globalMock: MockAdapter;
 
   beforeEach(() => {
-    // apiClient's interceptor calls a *new* `axios.post` for the refresh
-    // request (not `apiClient`), so both the instance and the global axios
-    // module need mocking.
     mock = new MockAdapter(apiClient);
     globalMock = new MockAdapter(axios);
   });

@@ -1,14 +1,7 @@
 import { memo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Trash2 } from 'lucide-react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { formatShortDate } from '@/shared/lib/format';
@@ -16,7 +9,7 @@ import type { DailyEntryRow, MonthlySummary } from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
 import { dayFigures } from '../model/rowFigures';
 import { RowCells } from './RowCells';
-import { TotalsRow } from './totals-row';
+import { TotalsRow } from './TotalsRow';
 
 interface Props {
   days: DailyEntryRow[];
@@ -36,6 +29,7 @@ export const MonthEntriesTable = memo(function MonthEntriesTable({
   const t = useTranslations('dashboard');
   const tLog = useTranslations('log');
   const locale = useLocale();
+  const showManagerialHours = monthly.totalManagerialHours > 0;
   const isContractType = settings.employmentType === 'umowa_o_prace';
 
   return (
@@ -47,6 +41,7 @@ export const MonthEntriesTable = memo(function MonthEntriesTable({
           <TableHead>{t('tableProductivity')}</TableHead>
           <TableHead>{t('tableThreshold')}</TableHead>
           <TableHead>{t('tableHours')}</TableHead>
+          {showManagerialHours && <TableHead>{t('tableManagerialHours')}</TableHead>}
           {(isContractType || settings.nightBonusEnabled) && (
             <TableHead>{t('tableNightHours')}</TableHead>
           )}
@@ -73,7 +68,11 @@ export const MonthEntriesTable = memo(function MonthEntriesTable({
                 {day.isDayOffWork && <Badge variant="destructive">{t('dayOffBadge')}</Badge>}
               </span>
             </TableCell>
-            <RowCells figures={dayFigures(day)} settings={settings} />
+            <RowCells
+              figures={dayFigures(day)}
+              settings={settings}
+              showManagerialHours={showManagerialHours}
+            />
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
                 <Button variant="ghost" size="sm" onClick={() => onEdit(day.date)}>
@@ -92,7 +91,11 @@ export const MonthEntriesTable = memo(function MonthEntriesTable({
             </TableCell>
           </TableRow>
         ))}
-        <TotalsRow monthly={monthly} settings={settings} />
+        <TotalsRow
+          monthly={monthly}
+          settings={settings}
+          showManagerialHours={showManagerialHours}
+        />
       </TableBody>
     </Table>
   );

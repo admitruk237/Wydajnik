@@ -1,13 +1,13 @@
 'use client';
 
-import { Trash2 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import { formatAmount } from '@/shared/lib/format';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/ui/button';
+import { availableLeaveTypes, type LeaveAvailability } from '../model/availableLeaveTypes';
 import { LEAVE_TYPE_LABEL_KEYS } from '../model/labels';
-import { useLeaveDays, type LeaveAvailability } from '../model/useLeaveDays';
-import { describeRange } from '../model/describeRange';
+import { useLeaveDays } from '../model/useLeaveDays';
 import { AddLeaveDialog } from './AddLeaveDialog';
+import { LeavePay } from './LeavePay';
+import { LeaveRangeList } from './LeaveRangeList';
 
 interface Props {
   month: string;
@@ -19,24 +19,22 @@ interface Props {
 
 export function LeaveDays({ month, availability, vacationPay, sickPay, currency }: Props) {
   const t = useTranslations('leaveDays');
-  const locale = useLocale();
-  const leave = useLeaveDays(month, availability);
+  const leave = useLeaveDays(month);
+  const types = availableLeaveTypes(availability);
 
-  if (leave.availableTypes.length === 0) return null;
-
-  const showAmounts = !availability.isContractEmployment;
+  if (types.length === 0) return null;
 
   return (
     <section className="space-y-3">
       <h3 className="text-sm font-medium">{t('title')}</h3>
       <div className="grid grid-cols-2 gap-2">
-        {leave.availableTypes.map((type) => (
+        {types.map((type) => (
           <Button
             key={type}
             type="button"
             variant="outline"
             size="segment"
-            onClick={() => leave.handleOpen(type)}
+            onClick={() => leave.dialog.open(type)}
           >
             {t(LEAVE_TYPE_LABEL_KEYS[type].name)}
           </Button>
@@ -44,52 +42,24 @@ export function LeaveDays({ month, availability, vacationPay, sickPay, currency 
       </div>
 
       {leave.ranges.length > 0 && (
-        <ul className="divide-y border-y">
-          {leave.ranges.map((range) => (
-            <li key={range.from} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <div className="min-w-0">
-                <p className="font-medium">{t(LEAVE_TYPE_LABEL_KEYS[range.type].name)}</p>
-                <p className="text-xs text-muted-foreground">
-                  {describeRange(range, locale, t)}
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t('remove')}
-                disabled={leave.isRemoving}
-                onClick={() => leave.handleRemove(range)}
-              >
-                <Trash2 aria-hidden />
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <LeaveRangeList
+          ranges={leave.ranges}
+          isRemoving={leave.isRemoving}
+          onRemove={leave.handleRemove}
+        />
       )}
 
-      {showAmounts && (vacationPay > 0 || sickPay > 0) && (
-        <dl className="space-y-1 text-sm">
-          {vacationPay > 0 && (
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">{t('vacationPay')}</dt>
-              <dd className="whitespace-nowrap tabular-nums">
-                {formatAmount(vacationPay)} {currency}
-              </dd>
-            </div>
-          )}
-          {sickPay > 0 && (
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">{t('sickPay')}</dt>
-              <dd className="whitespace-nowrap tabular-nums">
-                {formatAmount(sickPay)} {currency}
-              </dd>
-            </div>
-          )}
-        </dl>
+      {!availability.isContractEmployment && (
+        <LeavePay vacationPay={vacationPay} sickPay={sickPay} currency={currency} />
       )}
 
-      <AddLeaveDialog leave={leave} />
+      <AddLeaveDialog
+        dialog={leave.dialog}
+        preview={leave.preview}
+        canSave={leave.canSave}
+        isSaving={leave.isSaving}
+        onSave={leave.handleSave}
+      />
     </section>
   );
 }

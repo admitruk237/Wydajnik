@@ -14,18 +14,24 @@ interface Params {
   entryDays: DailyEntryRow[] | undefined;
 }
 
-function scheduledShiftTimes(date: string, scheduleDays: ScheduleDay[] | undefined): ShiftTimes | null {
+function scheduledShiftTimes(
+  date: string,
+  scheduleDays: ScheduleDay[] | undefined
+): ShiftTimes | null {
   const scheduled = scheduleDays?.find((day) => day.date === date);
   if (scheduled?.dayType !== 'work' || !scheduled.shiftStart || !scheduled.shiftEnd) return null;
   return { startTime: scheduled.shiftStart, endTime: scheduled.shiftEnd };
 }
 
-function mostRecentEntryTimes(date: string, entryDays: DailyEntryRow[] | undefined): ShiftTimes | null {
+function mostRecentEntryTimes(
+  date: string,
+  entryDays: DailyEntryRow[] | undefined
+): ShiftTimes | null {
   const latest = (entryDays ?? [])
     .filter((day) => day.date !== date && day.startTime && day.endTime)
     .reduce<DailyEntryRow | null>(
       (best, day) => (best === null || day.date > best.date ? day : best),
-      null,
+      null
     );
   if (!latest?.startTime || !latest.endTime) return null;
   return { startTime: latest.startTime, endTime: latest.endTime };

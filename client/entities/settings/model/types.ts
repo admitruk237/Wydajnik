@@ -1,13 +1,7 @@
-export type ProductivityMeasure = 'points' | 'packages';
-export type PaymentType = 'per_hour' | 'per_package';
-export type EmploymentType = 'zlecenie' | 'umowa_o_prace';
+import type { PaymentType, Threshold } from '@/shared/types/pay';
 
-export interface ThresholdDef {
-  level: number;
-  minValue: number;
-  maxValue: number;
-  rate: number;
-}
+export type ProductivityMeasure = 'points' | 'packages';
+export type EmploymentType = 'zlecenie' | 'umowa_o_prace';
 
 export interface UserSettings {
   productivityMeasure: ProductivityMeasure;
@@ -23,7 +17,7 @@ export interface UserSettings {
   agencyPaysSickLeave: boolean;
   sickLeavePercent: number;
   language: string;
-  thresholds: ThresholdDef[];
+  thresholds: Threshold[];
 }
 
 export type UpdateSettingsDto = Partial<UserSettings>;

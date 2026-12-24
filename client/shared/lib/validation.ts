@@ -1,49 +1,35 @@
 import { z } from 'zod';
+import type { Translator } from '@/shared/i18n/translator';
 
-/**
- * A required numeric field for zod v4.
- *
- * - Empty string / null / undefined  -> "required" error
- * - Non-numeric string (e.g. "abc")  -> "number" error
- * - Valid numeric string (e.g. "5")  -> parsed to number
- *
- * The form field holds a raw string; the schema preprocess converts on submit.
- * This prevents the Number('') = 0 bug where clearing an input resets to 0.
- *
- * Usage:
- *   requiredNumber({ required: tv('required'), number: tv('number') })
- *     .pipe(z.number().min(0, tv('nonNegative')))
- */
-export const requiredNumber = (msg: { required: string; number: string }) =>
-  z.preprocess(
-    (v) => (v === '' || v === null || v === undefined ? undefined : v),
-    z
-      .custom<unknown>((v) => v !== undefined, { message: msg.required })
-      .transform((v) => {
-        const n = Number(v);
-        return n;
-      })
-      .refine((n) => !isNaN(n), { message: msg.number }),
-  );
+const SMALLEST_POSITIVE_AMOUNT = 0.01;
 
-/**
- * An optional numeric field for zod v4.
- *
- * - Empty string / null / undefined  -> undefined (valid, no error)
- * - Non-numeric string               -> "number" error
- * - Valid numeric string              -> parsed to number
- *
- * Usage:
- *   optionalNumber({ number: tv('number') })
- */
-export const optionalNumber = (msg: { number: string }) =>
-  z.preprocess(
-    (v) => (v === '' || v === null || v === undefined ? undefined : v),
-    z.union([
-      z.undefined(),
-      z
-        .unknown()
-        .transform((v) => Number(v))
-        .refine((n) => !isNaN(n), { message: msg.number }),
-    ]),
-  );
+function requiredNumberField(tv: Translator) {
+  return z
+    .string({ error: tv('required') })
+    .min(1, tv('required'))
+    .transform(Number)
+    .refine((value) => !Number.isNaN(value), { message: tv('number') });
+}
+
+export function nonNegativeNumberField(tv: Translator) {
+  return requiredNumberField(tv).pipe(z.number().min(0, tv('nonNegative')));
+}
+
+export function positiveNumberField(tv: Translator) {
+  return requiredNumberField(tv).pipe(z.number().min(SMALLEST_POSITIVE_AMOUNT, tv('positive')));
+}
+
+export function emptyAsZeroNumberField(tv: Translator) {
+  return z
+    .string()
+    .transform(Number)
+    .refine((value) => !Number.isNaN(value), { message: tv('number') })
+    .pipe(z.number().min(0, tv('nonNegative')));
+}
+
+export function optionalNumberField(tv: Translator) {
+  return z
+    .string()
+    .transform((value) => (value === '' ? undefined : Number(value)))
+    .refine((value) => value === undefined || !Number.isNaN(value), { message: tv('number') });
+}

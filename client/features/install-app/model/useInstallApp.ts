@@ -8,10 +8,6 @@ import {
 import { STANDALONE_DISPLAY_MODE_QUERY } from './constants';
 import type { InstallEnvironment, InstallMode } from './types';
 
-interface IosNavigator extends Navigator {
-  standalone?: boolean;
-}
-
 function subscribeDisplayMode(listener: () => void): () => void {
   const query = window.matchMedia(STANDALONE_DISPLAY_MODE_QUERY);
   query.addEventListener('change', listener);
@@ -20,8 +16,7 @@ function subscribeDisplayMode(listener: () => void): () => void {
 
 function getEnvironmentSnapshot(): InstallEnvironment {
   const isStandalone =
-    window.matchMedia(STANDALONE_DISPLAY_MODE_QUERY).matches ||
-    (navigator as IosNavigator).standalone === true;
+    window.matchMedia(STANDALONE_DISPLAY_MODE_QUERY).matches || navigator.standalone === true;
   return detectInstallEnvironment({
     userAgent: navigator.userAgent,
     platform: navigator.platform,
@@ -45,7 +40,7 @@ interface UseInstallAppResult {
 function resolveInstallMode(
   environment: InstallEnvironment,
   hasPromptEvent: boolean,
-  isInstalled: boolean,
+  isInstalled: boolean
 ): InstallMode {
   const isBlocked =
     environment === 'server' ||
@@ -62,12 +57,12 @@ export function useInstallApp(): UseInstallAppResult {
   const environment = useSyncExternalStore(
     subscribeDisplayMode,
     getEnvironmentSnapshot,
-    getServerEnvironmentSnapshot,
+    getServerEnvironmentSnapshot
   );
   const { promptEvent, isInstalled } = useSyncExternalStore(
     subscribeInstallPrompt,
     getInstallPromptSnapshot,
-    getInstallPromptSnapshot,
+    getInstallPromptSnapshot
   );
   const [isIosDialogOpen, setIsIosDialogOpen] = useState<boolean>(false);
 

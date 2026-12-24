@@ -1,12 +1,5 @@
+import type { Threshold } from '@/shared/types/pay';
 import type { ScaleSegment } from '@/shared/ui/segmented-scale';
-
-
-export interface LadderThreshold {
-  level: number;
-  minValue: number;
-  maxValue: number;
-  rate: number;
-}
 
 export type LadderMarker =
   | { kind: 'noData' }
@@ -19,11 +12,11 @@ export function formatRate(rate: number): string {
   return Number(rate.toFixed(RATE_FRACTION_DIGITS)).toString();
 }
 
-export function sortThresholds(thresholds: LadderThreshold[]): LadderThreshold[] {
+export function sortThresholds(thresholds: Threshold[]): Threshold[] {
   return [...thresholds].sort((a, b) => a.minValue - b.minValue);
 }
 
-export function findActiveIndex(ladder: LadderThreshold[], productivity: number | null): number | null {
+export function findActiveIndex(ladder: Threshold[], productivity: number | null): number | null {
   if (productivity === null) return null;
   let activeIndex: number | null = null;
   ladder.forEach((threshold, index) => {
@@ -33,9 +26,9 @@ export function findActiveIndex(ladder: LadderThreshold[], productivity: number 
 }
 
 export function calculateActiveProgress(
-  ladder: LadderThreshold[],
+  ladder: Threshold[],
   activeIndex: number | null,
-  productivity: number | null,
+  productivity: number | null
 ): number {
   if (activeIndex === null || productivity === null) return 0;
   const { minValue, maxValue } = ladder[activeIndex];
@@ -44,7 +37,7 @@ export function calculateActiveProgress(
   return Math.min(1, Math.max(0, (productivity - minValue) / range));
 }
 
-export function buildLadderSegments(ladder: LadderThreshold[], currency: string): ScaleSegment[] {
+export function buildLadderSegments(ladder: Threshold[], currency: string): ScaleSegment[] {
   return ladder.map((threshold) => ({
     key: String(threshold.level),
     label: String(threshold.level),
@@ -53,9 +46,9 @@ export function buildLadderSegments(ladder: LadderThreshold[], currency: string)
 }
 
 export function resolveLadderMarker(
-  ladder: LadderThreshold[],
+  ladder: Threshold[],
   activeIndex: number | null,
-  productivity: number | null,
+  productivity: number | null
 ): LadderMarker {
   if (productivity === null || ladder.length === 0) return { kind: 'noData' };
   const nextIndex = activeIndex === null ? 0 : activeIndex + 1;

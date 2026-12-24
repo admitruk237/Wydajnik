@@ -1,6 +1,6 @@
 const FULL_HOUR_SUFFIX = ':00';
 const SHIFT_SEPARATOR = '–';
-const WRAP_OPPORTUNITY = '​';
+const WRAP_OPPORTUNITY = '\u200B';
 
 function compactTime(time: string): string {
   return time.endsWith(FULL_HOUR_SUFFIX) ? time.slice(0, 2) : time;
@@ -9,12 +9,6 @@ function compactTime(time: string): string {
 export function formatShiftLabel(start: string, end: string): string {
   return `${compactTime(start)}${SHIFT_SEPARATOR}${compactTime(end)}`;
 }
-
-export const NO_PARTIAL_LEAVE = {
-  partialLeaveType: null,
-  partialLeaveStart: null,
-  partialLeaveEnd: null,
-} as const;
 
 export function shiftKey(start: string, end: string): string {
   return `${start}-${end}`;

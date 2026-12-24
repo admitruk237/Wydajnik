@@ -13,22 +13,14 @@ export async function getContractSettings(): Promise<ContractSettings> {
 }
 
 export async function updateContractSettings(
-  dto: UpdateContractSettingsDto,
+  dto: UpdateContractSettingsDto
 ): Promise<ContractSettings> {
-  const { data } = await apiClient.put<ContractSettings>(
-    CONTRACT_SETTINGS_ROUTES.ROOT,
-    dto,
-  );
+  const { data } = await apiClient.put<ContractSettings>(CONTRACT_SETTINGS_ROUTES.ROOT, dto);
   return data;
 }
 
-export async function createCustomBonus(
-  dto: CreateCustomBonusDto,
-): Promise<CustomBonus> {
-  const { data } = await apiClient.post<CustomBonus>(
-    CONTRACT_SETTINGS_ROUTES.BONUSES,
-    dto,
-  );
+export async function createCustomBonus(dto: CreateCustomBonusDto): Promise<CustomBonus> {
+  const { data } = await apiClient.post<CustomBonus>(CONTRACT_SETTINGS_ROUTES.BONUSES, dto);
   return data;
 }
 

@@ -1,7 +1,8 @@
 import { NO_PARTIAL_LEAVE, type PartialLeaveType, type ScheduleDay } from '@/entities/schedule';
 import { getShiftDuration } from '@/shared/lib/shiftDuration';
 import { isWorkingWeekday } from '@/shared/lib/calendar';
-import { DEFAULT_LEAVE_HOURS, MAX_RANGE_GAP_DAYS, MS_PER_DAY } from './constants';
+import { MS_PER_DAY } from '@/shared/config/time';
+import { DEFAULT_LEAVE_HOURS, MAX_RANGE_GAP_DAYS } from './constants';
 
 export type LeaveType = 'vacation' | 'childcare' | 'sick' | 'force_majeure';
 

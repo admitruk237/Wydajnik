@@ -1,7 +1,5 @@
 import { z } from 'zod';
-import type { useTranslations } from 'next-intl';
-
-type Translator = ReturnType<typeof useTranslations>;
+import type { Translator } from '@/shared/i18n/translator';
 
 export function createContactSchema(tv: Translator) {
   return z.object({
@@ -11,6 +9,6 @@ export function createContactSchema(tv: Translator) {
   });
 }
 
-export type ContactSchema = ReturnType<typeof createContactSchema>;
+type ContactSchema = ReturnType<typeof createContactSchema>;
 export type ContactFormInput = z.input<ContactSchema>;
 export type ContactFormOutput = z.output<ContactSchema>;

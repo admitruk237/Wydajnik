@@ -1,13 +1,13 @@
 import { apiClient } from '@/shared/api/client';
 import { AUTH_ROUTES } from '@/shared/config/apiRoutes';
 
-export interface RegisterPayload {
+interface RegisterPayload {
   email: string;
   password: string;
   displayName?: string;
 }
 
-export interface LoginPayload {
+interface LoginPayload {
   email: string;
   password: string;
 }
@@ -20,11 +20,11 @@ export async function login(payload: LoginPayload): Promise<void> {
   await apiClient.post(AUTH_ROUTES.LOGIN, payload);
 }
 
-export interface ForgotPasswordPayload {
+interface ForgotPasswordPayload {
   email: string;
 }
 
-export interface ResetPasswordPayload {
+interface ResetPasswordPayload {
   uid: string;
   token: string;
   newPassword: string;

@@ -1,15 +1,15 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Input } from '@/shared/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
-import { Button } from '@/shared/ui/button';
-import { DatePickerField } from '@/shared/ui/date-picker-field';
 import type { ProductivityMeasure } from '@/entities/settings';
-import { START_TIME_PLACEHOLDER, END_TIME_PLACEHOLDER } from '../model/constants';
-import { completeTimeInput, formatTimeInput } from '@/shared/lib/timeInput';
+import { Button } from '@/shared/ui/button';
+import { Form } from '@/shared/ui/form';
+import { NumberField } from '@/shared/ui/number-field';
+import { TimeField } from '@/shared/ui/time-field';
+import { END_TIME_PLACEHOLDER, START_TIME_PLACEHOLDER } from '../model/constants';
 import { useEntryForm } from '../model/useEntryForm';
 import { CounterValueField } from './CounterValueField';
+import { EntryDateField } from './EntryDateField';
 import { SuspiciousValueDialog } from './SuspiciousValueDialog';
 
 interface Props {
@@ -20,15 +20,9 @@ interface Props {
 
 export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) {
   const t = useTranslations('log');
-
   const {
     date,
-    calendarOpen,
-    setCalendarOpen,
-    handleDateSelect,
-    handleFutureDateClick,
-    today,
-    isFutureDate,
+    handleDateChange,
     counterValue,
     handleCounterValueChange,
     form,
@@ -38,100 +32,40 @@ export function EntryForm({ initialDate, productivityMeasure, onSaved }: Props) 
     handleConfirmSuspiciousValue,
   } = useEntryForm(initialDate, onSaved);
 
-  const totalValueLabel =
-    productivityMeasure === 'packages' ? t('totalValuePackages') : t('totalValuePoints');
-
   return (
     <Form {...form}>
       <form className="flex flex-col gap-3 sm:gap-4" onSubmit={form.handleSubmit(onValid)}>
-        <DatePickerField
-          id="entry-date"
-          label={t('date')}
-          value={date}
-          open={calendarOpen}
-          onOpenChange={setCalendarOpen}
-          onSelect={handleDateSelect}
-          disabled={isFutureDate}
-          onDisabledSelect={handleFutureDateClick}
-          maxDate={today}
-        />
-
-        <FormField
+        <EntryDateField date={date} onDateChange={handleDateChange} />
+        <NumberField
           control={form.control}
           name="totalValue"
-          render={({ field }) => (
-            <FormItem className="space-y-1">
-              <FormLabel>{totalValueLabel}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  step="any"
-                  min="0"
-                  {...field}
-                  value={(field.value as string | undefined) ?? ''}
-                  onChange={(e) => field.onChange(e.target.value)}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label={
+            productivityMeasure === 'packages' ? t('totalValuePackages') : t('totalValuePoints')
+          }
+          step="any"
         />
-
         {productivityMeasure === 'points' && (
           <CounterValueField value={counterValue} onValueChange={handleCounterValueChange} />
         )}
-
-        <FormField
+        <TimeField
           control={form.control}
           name="startTime"
-          render={({ field }) => (
-            <FormItem className="space-y-1">
-              <FormLabel>{t('startTime')}</FormLabel>
-              <FormControl>
-                <Input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder={START_TIME_PLACEHOLDER}
-                  maxLength={5}
-                  {...field}
-                  onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
-                  onBlur={(e) => {
-                    field.onChange(completeTimeInput(e.target.value));
-                    field.onBlur();
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label={t('startTime')}
+          placeholder={START_TIME_PLACEHOLDER}
         />
-
-        <FormField
+        <TimeField
           control={form.control}
           name="endTime"
-          render={({ field }) => (
-            <FormItem className="space-y-1">
-              <FormLabel>{t('endTime')}</FormLabel>
-              <FormControl>
-                <Input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder={END_TIME_PLACEHOLDER}
-                  maxLength={5}
-                  {...field}
-                  onChange={(e) => field.onChange(formatTimeInput(e.target.value))}
-                  onBlur={(e) => {
-                    field.onChange(completeTimeInput(e.target.value));
-                    field.onBlur();
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label={t('endTime')}
+          placeholder={END_TIME_PLACEHOLDER}
         />
-
+        <NumberField
+          control={form.control}
+          name="managerialHours"
+          label={t('managerialHours')}
+          hint={t('managerialHoursHint')}
+          step="any"
+        />
         <Button type="submit" disabled={form.formState.isSubmitting}>
           {t('saveButton')}
         </Button>

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { Threshold } from '@/shared/types/pay';
 import type { ScaleSegment } from '@/shared/ui/segmented-scale';
 import { useContractSettingsQuery } from '@/entities/contract-settings';
 import type { UserSettings } from '@/entities/settings';
@@ -9,7 +10,6 @@ import {
   resolveLadderMarker,
   sortThresholds,
   type LadderMarker,
-  type LadderThreshold,
 } from './ladder';
 
 interface UseThresholdLadderResult {
@@ -18,27 +18,27 @@ interface UseThresholdLadderResult {
   activeProgress: number;
   marker: LadderMarker;
   hasLadder: boolean;
-  configuredThresholds: LadderThreshold[] | undefined;
+  configuredThresholds: Threshold[] | undefined;
 }
 
 export function useThresholdLadder(
   settings: UserSettings,
-  productivity: number | null,
+  productivity: number | null
 ): UseThresholdLadderResult {
   const isContract = settings.employmentType === 'umowa_o_prace';
   const contractSettingsQuery = useContractSettingsQuery({ enabled: isContract });
   const contractThresholds = contractSettingsQuery.data?.akordThresholds;
 
-  const ladder = useMemo<LadderThreshold[]>(
+  const ladder = useMemo<Threshold[]>(
     () => sortThresholds(isContract ? (contractThresholds ?? []) : settings.thresholds),
-    [isContract, contractThresholds, settings.thresholds],
+    [isContract, contractThresholds, settings.thresholds]
   );
 
   const activeIndex = findActiveIndex(ladder, productivity);
 
   const segments = useMemo(
     () => buildLadderSegments(ladder, settings.currency),
-    [ladder, settings.currency],
+    [ladder, settings.currency]
   );
 
   return {

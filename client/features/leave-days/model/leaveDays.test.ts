@@ -9,7 +9,17 @@ import {
 } from './leaveDays';
 
 function day(date: string, overrides: Partial<ScheduleDay> = {}): ScheduleDay {
-  return { date, dayType: 'work', shiftStart: '19:00', shiftEnd: '05:00', leaveHours: null, partialLeaveType: null, partialLeaveStart: null, partialLeaveEnd: null, ...overrides };
+  return {
+    date,
+    dayType: 'work',
+    shiftStart: '19:00',
+    shiftEnd: '05:00',
+    leaveHours: null,
+    partialLeaveType: null,
+    partialLeaveStart: null,
+    partialLeaveEnd: null,
+    ...overrides,
+  };
 }
 
 describe('leaveDays', () => {
@@ -25,7 +35,16 @@ describe('leaveDays', () => {
 
   it('turns a planned 19–05 shift into 10 hours of vacation', () => {
     expect(buildLeaveDays('vacation', '2026-11-02', '2026-11-02', [day('2026-11-02')])).toEqual([
-      { date: '2026-11-02', dayType: 'vacation', shiftStart: null, shiftEnd: null, leaveHours: 10, partialLeaveType: null, partialLeaveStart: null, partialLeaveEnd: null },
+      {
+        date: '2026-11-02',
+        dayType: 'vacation',
+        shiftStart: null,
+        shiftEnd: null,
+        leaveHours: 10,
+        partialLeaveType: null,
+        partialLeaveStart: null,
+        partialLeaveEnd: null,
+      },
     ]);
   });
 
@@ -53,8 +72,24 @@ describe('leaveDays', () => {
       day('2026-11-11'),
     ]);
     expect(ranges).toEqual([
-      { type: 'vacation', from: '2026-11-06', to: '2026-11-09', dates: ['2026-11-06', '2026-11-09'], hours: 18, partialStart: null, partialEnd: null },
-      { type: 'sick', from: '2026-11-10', to: '2026-11-10', dates: ['2026-11-10'], hours: 0, partialStart: null, partialEnd: null },
+      {
+        type: 'vacation',
+        from: '2026-11-06',
+        to: '2026-11-09',
+        dates: ['2026-11-06', '2026-11-09'],
+        hours: 18,
+        partialStart: null,
+        partialEnd: null,
+      },
+      {
+        type: 'sick',
+        from: '2026-11-10',
+        to: '2026-11-10',
+        dates: ['2026-11-10'],
+        hours: 0,
+        partialStart: null,
+        partialEnd: null,
+      },
     ]);
   });
 
@@ -77,9 +112,21 @@ describe('leaveDays', () => {
     expect(partial).not.toBeNull();
     if (!partial) return;
     expect(groupLeaveRanges([partial])).toEqual([
-      { type: 'childcare', from: '2026-11-02', to: '2026-11-02', dates: ['2026-11-02'], hours: 2, partialStart: '08:00', partialEnd: '10:00' },
+      {
+        type: 'childcare',
+        from: '2026-11-02',
+        to: '2026-11-02',
+        dates: ['2026-11-02'],
+        hours: 2,
+        partialStart: '08:00',
+        partialEnd: '10:00',
+      },
     ]);
-    expect(withoutPartialLeave(partial)).toMatchObject({ dayType: 'work', partialLeaveType: null, leaveHours: null });
+    expect(withoutPartialLeave(partial)).toMatchObject({
+      dayType: 'work',
+      partialLeaveType: null,
+      leaveHours: null,
+    });
   });
 });
 

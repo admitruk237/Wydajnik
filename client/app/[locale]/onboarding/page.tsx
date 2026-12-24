@@ -1,4 +1,4 @@
-import { Onboarding } from '@/widgets/onboarding';
+import { Onboarding } from '@/views/onboarding';
 
 export default function OnboardingPage() {
   return <Onboarding />;

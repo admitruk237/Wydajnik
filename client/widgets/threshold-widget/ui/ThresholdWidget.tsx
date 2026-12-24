@@ -24,7 +24,13 @@ interface Props {
   remainingWorkingDays: number;
 }
 
-export function ThresholdWidget({ month, widgets, settings, monthly, remainingWorkingDays }: Props) {
+export function ThresholdWidget({
+  month,
+  widgets,
+  settings,
+  monthly,
+  remainingWorkingDays,
+}: Props) {
   const t = useTranslations('dashboard');
   const ladder = useThresholdLadder(settings, widgets.productivity);
   const isThresholdsMissing = isAkordThresholdsMissing(
@@ -75,17 +81,12 @@ export function ThresholdWidget({ month, widgets, settings, monthly, remainingWo
 
         <div>
           <ThresholdStats items={stats} />
-          {hasNet && (
-            <p className="text-xs text-muted-foreground">{t('netSalaryDisclaimer')}</p>
-          )}
+          {hasNet && <p className="text-xs text-muted-foreground">{t('netSalaryDisclaimer')}</p>}
         </div>
 
         {hasNet && <PayBreakdown monthly={monthly} currency={settings.currency} />}
 
-        <PendingDayOffPayouts
-          payouts={monthly.pendingDayOffPayouts}
-          currency={settings.currency}
-        />
+        <PendingDayOffPayouts payouts={monthly.pendingDayOffPayouts} currency={settings.currency} />
 
         <LeaveDays
           month={month}

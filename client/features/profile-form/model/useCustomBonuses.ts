@@ -23,14 +23,14 @@ export function useCustomBonuses(): UseCustomBonusesResult {
     async (name: string, amount: number) => {
       await createMutation.mutateAsync({ name: name.trim(), amount });
     },
-    [createMutation],
+    [createMutation]
   );
 
   const removeBonus = useCallback(
     async (id: string) => {
       await deleteMutation.mutateAsync(id);
     },
-    [deleteMutation],
+    [deleteMutation]
   );
 
   return {

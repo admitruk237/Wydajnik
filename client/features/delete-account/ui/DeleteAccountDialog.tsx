@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { useDeleteMeMutation } from '@/entities/user';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/shared/i18n/navigation';
 
 export function DeleteAccountDialog() {
   const t = useTranslations('profile');

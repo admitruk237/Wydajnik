@@ -1,21 +1,19 @@
 import type { MetadataRoute } from 'next';
-
-const BACKGROUND_COLOR = '#E3E5E1';
-const THEME_COLOR = '#22262A';
+import { APP_NAME, BROWSER_THEME_COLORS } from '@/shared/config/brand';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Wydajnik',
-    short_name: 'Wydajnik',
+    name: APP_NAME,
+    short_name: APP_NAME,
     description: 'Видайність, пороги й заробіток після кожної зміни',
     lang: 'uk',
     start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: BACKGROUND_COLOR,
-    theme_color: THEME_COLOR,
+    background_color: BROWSER_THEME_COLORS.LIGHT,
+    theme_color: BROWSER_THEME_COLORS.APP_ICON,
     categories: ['productivity', 'finance'],
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

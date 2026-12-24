@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMeQuery, type CurrentUser } from '@/entities/user';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/shared/i18n/navigation';
 import { getPostAuthRedirect } from './getPostAuthRedirect';
 
 type AuthGuardMode = 'guest' | 'onboarded' | 'notOnboarded';
@@ -10,10 +10,6 @@ interface UseAuthGuardResult {
   isReady: boolean;
 }
 
-// One guard for every page that needs to redirect based on auth/onboarding
-// state: 'guest' pages (landing) bounce a logged-in user onward, 'onboarded'
-// pages (dashboard, profile) require a user who finished onboarding, and
-// 'notOnboarded' pages (onboarding) require a user who hasn't yet.
 export function useAuthGuard(mode: AuthGuardMode): UseAuthGuardResult {
   const { data: user, isPending: loading } = useMeQuery();
   const router = useRouter();

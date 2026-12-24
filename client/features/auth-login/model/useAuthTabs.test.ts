@@ -2,10 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
+import { mockOf } from '@/testing/mockOf';
 import { toast } from 'sonner';
 import { useAuthTabs } from './useAuthTabs';
 import * as userApi from '@/entities/user';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/shared/i18n/navigation';
 import { useLoginMutation } from './useLoginMutation';
 import { useRegisterMutation } from './useRegisterMutation';
 import { useForgotPasswordMutation } from './useForgotPasswordMutation';
@@ -27,7 +28,7 @@ vi.mock('@/entities/user', async () => {
   };
 });
 
-vi.mock('@/i18n/navigation', () => ({
+vi.mock('@/shared/i18n/navigation', () => ({
   useRouter: vi.fn(),
 }));
 
@@ -64,16 +65,16 @@ describe('useAuthTabs', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useRouter).mockReturnValue({ replace } as any);
-    vi.mocked(userApi.useMeQuery).mockReturnValue({ data: undefined, isPending: false } as any);
-    vi.mocked(useRegisterMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
-    vi.mocked(useForgotPasswordMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
-    vi.mocked(useLoginMutation).mockReturnValue({ mutateAsync: vi.fn() } as any);
+    vi.mocked(useRouter).mockReturnValue(mockOf({ replace }));
+    vi.mocked(userApi.useMeQuery).mockReturnValue(mockOf({ data: undefined, isPending: false }));
+    vi.mocked(useRegisterMutation).mockReturnValue(mockOf({ mutateAsync: vi.fn() }));
+    vi.mocked(useForgotPasswordMutation).mockReturnValue(mockOf({ mutateAsync: vi.fn() }));
+    vi.mocked(useLoginMutation).mockReturnValue(mockOf({ mutateAsync: vi.fn() }));
   });
 
   it('redirects to the post-auth route on successful login', async () => {
     const mutateAsync = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useLoginMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useLoginMutation).mockReturnValue(mockOf({ mutateAsync }));
     vi.mocked(userApi.getMe).mockResolvedValue({
       id: 'u1',
       email: 'a@b.com',
@@ -94,37 +95,31 @@ describe('useAuthTabs', () => {
 
   it('shows the server-error toast when login fails with a response', async () => {
     const mutateAsync = vi.fn().mockRejectedValue(serverError);
-    vi.mocked(useLoginMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useLoginMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useAuthTabs('login'), { wrapper });
     await act(async () => {
       await result.current.handleLogin({ email: 'a@b.com', password: 'wrong' });
     });
 
-    expect(toast.error).toHaveBeenCalledWith(
-      'loginError',
-      expect.objectContaining({ description: expect.stringContaining('HTTP 401') }),
-    );
+    expect(toast.error).toHaveBeenCalledWith('loginError');
   });
 
   it('shows the network-error toast when login fails with no response', async () => {
     const mutateAsync = vi.fn().mockRejectedValue(networkError);
-    vi.mocked(useLoginMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useLoginMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useAuthTabs('login'), { wrapper });
     await act(async () => {
       await result.current.handleLogin({ email: 'a@b.com', password: 'wrong' });
     });
 
-    expect(toast.error).toHaveBeenCalledWith(
-      'networkError',
-      expect.objectContaining({ description: expect.stringContaining('no response') }),
-    );
+    expect(toast.error).toHaveBeenCalledWith('networkError');
   });
 
   it('redirects to the post-auth route on successful registration', async () => {
     const mutateAsync = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useRegisterMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useRegisterMutation).mockReturnValue(mockOf({ mutateAsync }));
     vi.mocked(userApi.getMe).mockResolvedValue({
       id: 'u1',
       email: 'a@b.com',
@@ -153,7 +148,7 @@ describe('useAuthTabs', () => {
 
   it('shows the server-error toast when registration fails with a response', async () => {
     const mutateAsync = vi.fn().mockRejectedValue(serverError);
-    vi.mocked(useRegisterMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useRegisterMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useAuthTabs('register'), { wrapper });
     await act(async () => {
@@ -164,15 +159,12 @@ describe('useAuthTabs', () => {
       });
     });
 
-    expect(toast.error).toHaveBeenCalledWith(
-      'registerError',
-      expect.objectContaining({ description: expect.stringContaining('HTTP 401') }),
-    );
+    expect(toast.error).toHaveBeenCalledWith('registerError');
   });
 
   it('shows the network-error toast when registration fails with no response', async () => {
     const mutateAsync = vi.fn().mockRejectedValue(networkError);
-    vi.mocked(useRegisterMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useRegisterMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useAuthTabs('register'), { wrapper });
     await act(async () => {
@@ -183,15 +175,12 @@ describe('useAuthTabs', () => {
       });
     });
 
-    expect(toast.error).toHaveBeenCalledWith(
-      'networkError',
-      expect.objectContaining({ description: expect.stringContaining('no response') }),
-    );
+    expect(toast.error).toHaveBeenCalledWith('networkError');
   });
 
   it('fetches fresh user data on login even when the cache holds a stale null from a prior logout', async () => {
     const mutateAsync = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useLoginMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useLoginMutation).mockReturnValue(mockOf({ mutateAsync }));
     vi.mocked(userApi.getMe).mockResolvedValue({
       id: 'u1',
       email: 'a@b.com',
@@ -201,8 +190,6 @@ describe('useAuthTabs', () => {
       hasEntries: false,
     });
 
-    // Mirrors production's Providers config (staleTime: Infinity) and the
-    // state useLogoutMutation leaves behind (setQueryData(meQueryKey, null)).
     const staleQueryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: Infinity } },
     });
@@ -221,17 +208,19 @@ describe('useAuthTabs', () => {
   });
 
   it('redirects immediately if the user is already authenticated', () => {
-    vi.mocked(userApi.useMeQuery).mockReturnValue({
-      data: {
-        id: 'u1',
-        email: 'a@b.com',
-        displayName: 'A',
-        provider: 'local',
-        onboardingCompleted: true,
-        hasEntries: false,
-      },
-      isPending: false,
-    } as any);
+    vi.mocked(userApi.useMeQuery).mockReturnValue(
+      mockOf({
+        data: {
+          id: 'u1',
+          email: 'a@b.com',
+          displayName: 'A',
+          provider: 'local',
+          onboardingCompleted: true,
+          hasEntries: false,
+        },
+        isPending: false,
+      })
+    );
 
     renderHook(() => useAuthTabs('login'), { wrapper });
 
@@ -240,7 +229,7 @@ describe('useAuthTabs', () => {
 
   it('requests a reset link, shows a success toast, and returns to the login tab', async () => {
     const mutateAsync = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useForgotPasswordMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useForgotPasswordMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useAuthTabs('login'), { wrapper });
     act(() => {
@@ -257,7 +246,7 @@ describe('useAuthTabs', () => {
 
   it('shows the same success toast even if the request fails (anti-enumeration)', async () => {
     const mutateAsync = vi.fn().mockRejectedValue(networkError);
-    vi.mocked(useForgotPasswordMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useForgotPasswordMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useAuthTabs('login'), { wrapper });
     await act(async () => {

@@ -1,36 +1,25 @@
-export const REALISTIC_MAX_RATE_PER_HOUR = 300;
+import type { PaymentType, Threshold } from '@/shared/types/pay';
 
-export interface ThresholdSummary {
-  level: number;
-  minValue: number;
-  maxValue: number;
-  rate: number;
-}
+const REALISTIC_MAX_RATE_PER_HOUR = 300;
 
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
-export interface StayOnThresholdProjection {
+interface StayOnThresholdProjection {
   restableHours: number | null;
   restableDays: number | null;
-  /** true when restableHours alone covers all remaining working hours
-   *  (the buffer is enough to coast to month end). */
   fullyCovered: boolean;
   minSustainableRate: number | null;
 }
 
 export function calculateStayOnThreshold(
-  currentThreshold: ThresholdSummary | null,
+  currentThreshold: Threshold | null,
   pointsBuffer: number | null,
   avgDailyHours: number | null,
-  remainingWorkingDays: number,
+  remainingWorkingDays: number
 ): StayOnThresholdProjection {
-  if (
-    !currentThreshold ||
-    pointsBuffer === null ||
-    currentThreshold.minValue <= 0
-  ) {
+  if (!currentThreshold || pointsBuffer === null || currentThreshold.minValue <= 0) {
     return {
       restableHours: null,
       restableDays: null,
@@ -48,11 +37,9 @@ export function calculateStayOnThreshold(
   if (avgDailyHours && avgDailyHours > 0 && remainingWorkingDays > 0) {
     const remainingWorkHours = remainingWorkingDays * avgDailyHours;
     fullyCovered = restableHours >= remainingWorkHours;
-    restableDays = round2(
-      Math.min(restableHours / avgDailyHours, remainingWorkingDays),
-    );
+    restableDays = round2(Math.min(restableHours / avgDailyHours, remainingWorkingDays));
     minSustainableRate = round2(
-      Math.max(0, currentThreshold.minValue - pointsBuffer / remainingWorkHours),
+      Math.max(0, currentThreshold.minValue - pointsBuffer / remainingWorkHours)
     );
   }
 
@@ -64,31 +51,25 @@ export function calculateStayOnThreshold(
   };
 }
 
-export interface PushToNextInput {
-  currentThreshold: ThresholdSummary | null;
-  nextThreshold: ThresholdSummary | null;
+interface PushToNextInput {
+  currentThreshold: Threshold | null;
+  nextThreshold: Threshold | null;
   pointsToNext: number | null;
   avgDailyHours: number | null;
   remainingWorkingDays: number;
-  paymentType: 'per_hour' | 'per_package';
+  paymentType: PaymentType;
   totalHours: number;
   totalValue: number;
 }
 
-export interface PushToNextProjection {
+interface PushToNextProjection {
   achievable: boolean;
   totalPointsNeeded: number | null;
   requiredRatePerHour: number | null;
-  /** Extra PLN earned by month end purely from closing the next threshold —
-   *  projected pay at the next threshold's rate minus projected pay at the
-   *  current threshold's rate, for the same projected totals. Not the whole
-   *  month's salary. */
   thresholdBonus: number | null;
 }
 
-export function calculatePushToNext(
-  input: PushToNextInput,
-): PushToNextProjection {
+export function calculatePushToNext(input: PushToNextInput): PushToNextProjection {
   const {
     currentThreshold,
     nextThreshold,
@@ -118,8 +99,7 @@ export function calculatePushToNext(
   }
 
   const remainingWorkHours = remainingWorkingDays * avgDailyHours;
-  const requiredRatePerHour =
-    nextThreshold.minValue + pointsToNext / remainingWorkHours;
+  const requiredRatePerHour = nextThreshold.minValue + pointsToNext / remainingWorkHours;
 
   if (requiredRatePerHour > REALISTIC_MAX_RATE_PER_HOUR) {
     return notAchievable;
@@ -141,8 +121,6 @@ export function calculatePushToNext(
     totalPointsNeeded: round2(totalPointsNeeded),
     requiredRatePerHour: round2(requiredRatePerHour),
     thresholdBonus:
-      projectedAtCurrentRate !== null
-        ? round2(projectedAtNextRate - projectedAtCurrentRate)
-        : null,
+      projectedAtCurrentRate !== null ? round2(projectedAtNextRate - projectedAtCurrentRate) : null,
   };
 }

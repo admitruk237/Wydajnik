@@ -1,10 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
-import {
-  calculatePushToNext,
-  type MonthlySummary,
-  type WidgetData,
-} from '@/entities/entry';
+import { calculatePushToNext, type MonthlySummary, type WidgetData } from '@/entities/entry';
 
 interface Props {
   widgets: WidgetData;

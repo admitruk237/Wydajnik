@@ -52,7 +52,9 @@ describe('buildPayBreakdown', () => {
   });
 
   it('shows force majeure as reduced salary plus half pay', () => {
-    const rows = buildPayBreakdown(monthly({ basePay: 4457.12, forceMajeureHours: 8, forceMajeurePay: 149.76 }));
+    const rows = buildPayBreakdown(
+      monthly({ basePay: 4457.12, forceMajeureHours: 8, forceMajeurePay: 149.76 })
+    );
     expect(rows.map((row) => row.key)).toContain('salaryWithoutForceMajeure');
     expect(rows.find((row) => row.key === 'forceMajeurePay')?.amount).toBe(149.76);
   });

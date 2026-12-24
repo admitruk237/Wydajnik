@@ -1,15 +1,6 @@
-import { cn } from "@/shared/lib/cn"
+import type { ComponentProps } from 'react';
+import { cn } from '@/shared/lib/cn';
 
-function Skeleton({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn("animate-pulse rounded-md bg-muted", className)}
-      {...props}
-    />
-  )
+export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
+  return <div className={cn('animate-pulse rounded-md bg-muted', className)} {...props} />;
 }
-
-export { Skeleton }

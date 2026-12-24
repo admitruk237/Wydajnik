@@ -27,8 +27,12 @@ describe('first steps checklist', () => {
   });
 
   it('is visible until an entry exists', () => {
-    expect(isFirstStepsVisible(buildFirstStepsChecklist([dayRow(null)], 0), false, true)).toBe(true);
-    expect(isFirstStepsVisible(buildFirstStepsChecklist([dayRow('06:00')], 0), false, true)).toBe(false);
+    expect(isFirstStepsVisible(buildFirstStepsChecklist([dayRow(null)], 0), false, true)).toBe(
+      true
+    );
+    expect(isFirstStepsVisible(buildFirstStepsChecklist([dayRow('06:00')], 0), false, true)).toBe(
+      false
+    );
   });
 
   it('is hidden once dismissed', () => {

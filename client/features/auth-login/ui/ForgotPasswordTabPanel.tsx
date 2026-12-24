@@ -2,17 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import type { UseFormReturn } from 'react-hook-form';
-import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
+import { Form } from '@/shared/ui/form';
+import { FormSubmitButton } from '@/shared/ui/form-submit-button';
 import { TabsContent } from '@/shared/ui/tabs';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/shared/ui/form';
+import { TextField } from '@/shared/ui/text-field';
 import type { ForgotPasswordFormInput, ForgotPasswordFormOutput } from '../model/schema';
 
 interface Props {
@@ -28,28 +21,14 @@ export function ForgotPasswordTabPanel({ form, onSubmit, onBackToLoginClick }: P
     <TabsContent value="forgot-password" className="space-y-4">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <FormField
+          <TextField
             control={form.control}
             name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('email')}</FormLabel>
-                <FormControl>
-                  <Input type="email" placeholder={t('emailPlaceholder')} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            kind="email"
+            label={t('email')}
+            placeholder={t('emailPlaceholder')}
           />
-          <Button
-            type="submit"
-            variant="default"
-            size="lg"
-            className="w-full"
-            disabled={form.formState.isSubmitting}
-          >
-            {t('forgotPasswordButton')}
-          </Button>
+          <FormSubmitButton>{t('forgotPasswordButton')}</FormSubmitButton>
         </form>
       </Form>
       <button

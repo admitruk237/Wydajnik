@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { debugDetail, isNetworkError } from './authRequestError';
+import { isNetworkError } from './authRequestError';
 
 const serverError = {
   isAxiosError: true,
@@ -11,33 +11,6 @@ const networkError = {
   message: 'Network Error',
   request: {},
 };
-
-const setupError = {
-  isAxiosError: true,
-  message: 'bad config',
-};
-
-describe('debugDetail', () => {
-  it('formats a server response error', () => {
-    expect(debugDetail(serverError)).toBe('HTTP 401: {"message":"Invalid credentials"}');
-  });
-
-  it('formats a network error with no response', () => {
-    expect(debugDetail(networkError)).toBe('no response (network/CORS): Network Error');
-  });
-
-  it('formats a request setup error', () => {
-    expect(debugDetail(setupError)).toBe('request setup error: bad config');
-  });
-
-  it('falls back to the Error message for a plain Error', () => {
-    expect(debugDetail(new Error('boom'))).toBe('boom');
-  });
-
-  it('stringifies anything else', () => {
-    expect(debugDetail('oops')).toBe('oops');
-  });
-});
 
 describe('isNetworkError', () => {
   it('returns true for an axios error with no response', () => {

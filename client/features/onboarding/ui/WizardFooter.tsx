@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/ui/button';
 import { CardContent } from '@/shared/ui/card';
-import type { OnboardingStage } from '../model/stage';
+import { isDetailedStage, type OnboardingStage } from '../model/stage';
 
 interface Props {
   stage: OnboardingStage;
@@ -53,10 +53,9 @@ export function WizardFooter({
             {t('finishButton')}
           </Button>
         )}
-        {(stage === 'measure' ||
-          stage === 'payment' ||
-          stage === 'nightBonus' ||
-          stage === 'housingBonus') && <Button onClick={onNext}>{tCommon('continue')}</Button>}
+        {isDetailedStage(stage) && stage !== 'thresholds' && (
+          <Button onClick={onNext}>{tCommon('continue')}</Button>
+        )}
       </div>
     </CardContent>
   );

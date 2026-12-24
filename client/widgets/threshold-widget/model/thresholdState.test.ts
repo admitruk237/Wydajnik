@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isAkordThresholdsMissing } from './thresholdState';
 
-const configured = [
-  { rate: 0 },
-  { rate: 0.03 },
-];
+const configured = [{ rate: 0 }, { rate: 0.03 }];
 
 describe('thresholdState', () => {
   it('reports missing thresholds for umowa without any threshold', () => {

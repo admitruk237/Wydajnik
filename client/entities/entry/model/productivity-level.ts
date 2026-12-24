@@ -2,11 +2,9 @@ export const PRODUCTIVITY_LOW_MAX = 136;
 export const PRODUCTIVITY_HIGH_MIN = 201;
 export const SUSPICIOUS_DAILY_POINTS = 3000;
 
-// Above this many points in a single day, ask the user to confirm the value
-// before saving — a likely typo (e.g. an extra digit) rather than a real shift.
 export const IMPLAUSIBLE_DAILY_POINTS = 3500;
 
-export type ProductivityLevel = 'low' | 'normal' | 'high';
+type ProductivityLevel = 'low' | 'normal' | 'high';
 
 export function getProductivityLevel(productivity: number | null): ProductivityLevel {
   if (productivity === null) return 'normal';

@@ -8,6 +8,7 @@ function buildDay(totalValue: number): DailyEntryRow {
     date: '2026-10-01',
     totalValue,
     hoursWorked: 8,
+    managerialHours: 0,
     nightHours: 0,
     overtimeDayHours: 0,
     overtimeNightHours: 0,

@@ -2,32 +2,24 @@ import type { EmploymentType } from '@/entities/settings';
 
 export type OnboardingPath = 'quick' | 'detailed';
 
-export type OnboardingStage =
-  | 'employmentType'
-  | 'zlecenieDefaults'
-  | 'umowaSalary'
-  | 'measure'
-  | 'payment'
-  | 'nightBonus'
-  | 'housingBonus'
-  | 'thresholds';
+const DETAILED_STAGES = ['measure', 'payment', 'nightBonus', 'housingBonus', 'thresholds'] as const;
 
-const DETAILED_STAGES: OnboardingStage[] = [
-  'measure',
-  'payment',
-  'nightBonus',
-  'housingBonus',
-  'thresholds',
-];
+export type DetailedStage = (typeof DETAILED_STAGES)[number];
+
+export type OnboardingStage = 'employmentType' | 'zlecenieDefaults' | 'umowaSalary' | DetailedStage;
+
+export function isDetailedStage(stage: OnboardingStage): stage is DetailedStage {
+  return DETAILED_STAGES.some((detailedStage) => detailedStage === stage);
+}
 
 export const FIRST_DETAILED_STEP = 2;
-export const QUICK_TOTAL_STEPS = 2;
-export const DETAILED_TOTAL_STEPS = FIRST_DETAILED_STEP + DETAILED_STAGES.length - 1;
+const QUICK_TOTAL_STEPS = 2;
+const DETAILED_TOTAL_STEPS = FIRST_DETAILED_STEP + DETAILED_STAGES.length - 1;
 
 export function resolveStage(
   employmentType: EmploymentType,
   path: OnboardingPath,
-  step: number,
+  step: number
 ): OnboardingStage {
   if (step <= 1) return 'employmentType';
   if (employmentType === 'umowa_o_prace') return 'umowaSalary';

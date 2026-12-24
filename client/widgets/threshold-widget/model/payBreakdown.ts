@@ -1,6 +1,6 @@
 import type { MonthlySummary } from '@/entities/entry';
 
-export type PayBreakdownKey =
+type PayBreakdownKey =
   | 'salary'
   | 'salaryWithoutSickDays'
   | 'salaryWithoutForceMajeure'
@@ -16,7 +16,7 @@ export type PayBreakdownKey =
   | 'gross'
   | 'net';
 
-export interface PayBreakdownRow {
+interface PayBreakdownRow {
   key: PayBreakdownKey;
   amount: number;
   isTotal: boolean;

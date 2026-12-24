@@ -19,15 +19,11 @@ interface Props {
   onSetupSchedule: () => void;
 }
 
-export const ScheduleTable = memo(function ScheduleTable({
-  month,
-  data,
-  onSetupSchedule,
-}: Props) {
+export const ScheduleTable = memo(function ScheduleTable({ month, data, onSetupSchedule }: Props) {
   const t = useTranslations('schedule');
   const { calendar, hasSchedule, isFetchingSchedule } = useScheduleTable(
     month,
-    data?.days ?? NO_ENTRIES,
+    data?.days ?? NO_ENTRIES
   );
 
   return (

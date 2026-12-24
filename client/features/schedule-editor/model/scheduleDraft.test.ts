@@ -17,7 +17,16 @@ const EVENING: ScheduleBrush = { kind: 'shift', start: '18:00', end: '02:00' };
 const NIGHT: ScheduleBrush = { kind: 'shift', start: '22:00', end: '06:00' };
 
 function work(date: string, shiftStart: string | null, shiftEnd: string | null): ScheduleDay {
-  return { date, dayType: 'work', shiftStart, shiftEnd, leaveHours: null, partialLeaveType: null, partialLeaveStart: null, partialLeaveEnd: null };
+  return {
+    date,
+    dayType: 'work',
+    shiftStart,
+    shiftEnd,
+    leaveHours: null,
+    partialLeaveType: null,
+    partialLeaveStart: null,
+    partialLeaveEnd: null,
+  };
 }
 
 const VACATION: ScheduleDay = {
@@ -98,7 +107,11 @@ describe('scheduleDraft', () => {
 
   it('diffs drafts into upserts and deletes', () => {
     const initial = draftFromDays([work('2026-07-06', '18:00', '02:00')]);
-    const current = applyBrush(applyBrush(initial, ['2026-07-06'], { kind: 'clear' }), ['2026-07-07'], NIGHT);
+    const current = applyBrush(
+      applyBrush(initial, ['2026-07-06'], { kind: 'clear' }),
+      ['2026-07-07'],
+      NIGHT
+    );
     expect(diffDrafts(initial, current)).toEqual({
       upserts: [work('2026-07-07', '22:00', '06:00')],
       deletes: ['2026-07-06'],

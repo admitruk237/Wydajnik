@@ -1,3 +1,5 @@
+import { MINUTES_PER_HOUR } from '@/shared/config/time';
+
 export function formatCurrency(value: number, currency = 'PLN'): string {
   return `${value.toFixed(2)} ${currency}`;
 }
@@ -10,7 +12,6 @@ export function formatNumber(value: number | null): string {
   if (value === null || Number.isNaN(value)) return '—';
   const rounded = Math.round(value * 100) / 100;
   if (Number.isInteger(rounded)) return rounded.toString();
-  // Trim trailing zero from two-decimal values like 155.50 -> 155.5
   return rounded.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
 }
 
@@ -47,12 +48,9 @@ export function formatFullDate(dateStr: string, locale: string): string {
 }
 
 export function formatShortDateFromTs(timestamp: number, locale: string): string {
-  // Recharts can call tooltip/axis formatters with a stale or empty label
-  // (e.g. mid-transition when the chart's data just changed) — guard
-  // against that producing an Invalid Date instead of a formatted string.
   if (!Number.isFinite(timestamp)) return '';
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
-    new Date(timestamp),
+    new Date(timestamp)
   );
 }
 
@@ -65,17 +63,17 @@ export function formatAxisDate(timestamp: number): string {
 }
 
 export function splitHoursMinutes(hours: number): { hours: number; minutes: number } {
-  const totalMinutes = Math.round(hours * 60);
+  const totalMinutes = Math.round(hours * MINUTES_PER_HOUR);
   return {
-    hours: Math.floor(totalMinutes / 60),
-    minutes: totalMinutes % 60,
+    hours: Math.floor(totalMinutes / MINUTES_PER_HOUR),
+    minutes: totalMinutes % MINUTES_PER_HOUR,
   };
 }
 
 export function formatMonthLabel(month: string, locale: string): string {
   const [year, monthNumber] = month.split('-').map(Number);
   return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
-    new Date(year, monthNumber - 1, 1),
+    new Date(year, monthNumber - 1, 1)
   );
 }
 
@@ -84,6 +82,6 @@ const MONDAY_REFERENCE_DATE = { year: 2024, monthIndex: 0, day: 1 } as const;
 export function formatWeekdayShort(mondayFirstIndex: number, locale: string): string {
   const { year, monthIndex, day } = MONDAY_REFERENCE_DATE;
   return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(
-    new Date(year, monthIndex, day + mondayFirstIndex),
+    new Date(year, monthIndex, day + mondayFirstIndex)
   );
 }

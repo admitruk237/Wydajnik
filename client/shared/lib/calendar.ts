@@ -1,14 +1,22 @@
-export const DAYS_IN_WEEK = 7;
+const DAYS_IN_WEEK = 7;
 export const WEEKDAY_INDEXES = [0, 1, 2, 3, 4, 5, 6] as const;
-export const LAST_WORKING_WEEKDAY_INDEX = 4;
+const LAST_WORKING_WEEKDAY_INDEX = 4;
 
 const MONDAY_FIRST_OFFSET = 6;
+const MONTH_STRING_LENGTH = 'YYYY-MM'.length;
+
+export function monthOf(date: string): string {
+  return date.slice(0, MONTH_STRING_LENGTH);
+}
+
+export function daysInMonth(month: string): number {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return new Date(year, monthNumber, 0).getDate();
+}
 
 export function monthDates(month: string): string[] {
-  const [year, monthNumber] = month.split('-').map(Number);
-  const daysInMonth = new Date(year, monthNumber, 0).getDate();
   return Array.from(
-    { length: daysInMonth },
+    { length: daysInMonth(month) },
     (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`
   );
 }

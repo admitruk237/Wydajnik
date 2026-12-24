@@ -1,14 +1,11 @@
-import {
-  SUSPICIOUS_DAILY_POINTS,
-  type DailyEntryRow,
-  type MonthlySummary,
-} from '@/entities/entry';
+import { SUSPICIOUS_DAILY_POINTS, type DailyEntryRow, type MonthlySummary } from '@/entities/entry';
 
 export interface RowFigures {
   points: number;
   productivity: number | null;
   threshold: DailyEntryRow['result']['threshold'];
   hours: number;
+  managerialHours: number;
   nightHours: number;
   nightBonus: number;
   housingBonus: number;
@@ -25,6 +22,7 @@ export function dayFigures(day: DailyEntryRow): RowFigures {
     productivity: day.result.productivity,
     threshold: day.result.threshold,
     hours: day.hoursWorked,
+    managerialHours: day.managerialHours,
     nightHours: day.nightHours,
     nightBonus: day.result.nightBonus,
     housingBonus: day.result.housingBonus,
@@ -42,6 +40,7 @@ export function monthFigures(monthly: MonthlySummary): RowFigures {
     productivity: monthly.productivity,
     threshold: monthly.threshold,
     hours: monthly.totalHours,
+    managerialHours: monthly.totalManagerialHours,
     nightHours: monthly.totalNightHours,
     nightBonus: monthly.nightBonus,
     housingBonus: monthly.housingBonus,

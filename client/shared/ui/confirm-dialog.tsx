@@ -51,7 +51,12 @@ export function ConfirmDialog({
           <Button type="button" variant={cancelVariant} onClick={() => onOpenChange(false)}>
             {cancelLabel}
           </Button>
-          <Button type="button" variant={confirmVariant} onClick={onConfirm} disabled={isConfirming}>
+          <Button
+            type="button"
+            variant={confirmVariant}
+            onClick={onConfirm}
+            disabled={isConfirming}
+          >
             {confirmLabel}
           </Button>
         </DialogFooter>

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Skeleton } from '@/shared/ui/skeleton';
 import { Button } from '@/shared/ui/button';
+import { Skeleton } from '@/shared/ui/skeleton';
 import { useScheduleEditor } from '../model/useScheduleEditor';
 import { CustomShiftForm } from './CustomShiftForm';
 import { ScheduleCalendar } from './ScheduleCalendar';
@@ -17,8 +17,12 @@ interface Props {
 
 export function ScheduleEditorBody({ month, isShiftTimeRequired, onSaved, onDirtyChange }: Props) {
   const t = useTranslations('schedule');
-  const editor = useScheduleEditor(month, isShiftTimeRequired, onSaved);
-  const { canReset } = editor;
+  const { grid, shifts, painting, ...editor } = useScheduleEditor(
+    month,
+    isShiftTimeRequired,
+    onSaved
+  );
+  const { canReset } = painting;
 
   useEffect(() => {
     onDirtyChange(canReset);
@@ -29,22 +33,22 @@ export function ScheduleEditorBody({ month, isShiftTimeRequired, onSaved, onDirt
       <p className="text-sm text-muted-foreground">{t('editorHint')}</p>
 
       <ScheduleStampPicker
-        stamps={editor.stamps}
-        brush={editor.brush}
-        canMarkWorkWithoutTime={!editor.isShiftTimeRequired}
-        isCustomFormOpen={editor.isCustomFormOpen}
-        onBrushSelect={editor.handleBrushSelect}
-        onCustomFormToggle={editor.handleCustomFormToggle}
+        stamps={shifts.stamps}
+        brush={shifts.brush}
+        canMarkWorkWithoutTime={!isShiftTimeRequired}
+        isCustomFormOpen={shifts.isCustomFormOpen}
+        onBrushSelect={shifts.handleBrushSelect}
+        onCustomFormToggle={shifts.handleCustomFormToggle}
       />
 
-      {editor.isCustomFormOpen && (
+      {shifts.isCustomFormOpen && (
         <CustomShiftForm
-          shift={editor.customShift}
-          duration={editor.customShiftDuration}
-          canAdd={editor.canAddCustomShift}
-          onStartChange={editor.handleCustomStartChange}
-          onEndChange={editor.handleCustomEndChange}
-          onAdd={editor.handleCustomShiftAdd}
+          shift={shifts.customShift}
+          duration={shifts.customShiftDuration}
+          canAdd={shifts.canAddCustomShift}
+          onStartChange={shifts.handleCustomStartChange}
+          onEndChange={shifts.handleCustomEndChange}
+          onAdd={shifts.handleCustomShiftAdd}
         />
       )}
 
@@ -52,22 +56,22 @@ export function ScheduleEditorBody({ month, isShiftTimeRequired, onSaved, onDirt
         <Skeleton className="h-64 w-full" />
       ) : (
         <ScheduleCalendar
-          grid={editor.grid}
-          draft={editor.draft}
-          onStrokeStart={editor.handleStrokeStart}
-          onStrokeEnter={editor.handleStrokeEnter}
-          onKeyboardActivate={editor.handleDayActivate}
+          grid={grid}
+          draft={painting.draft}
+          onStrokeStart={painting.handleStrokeStart}
+          onStrokeEnter={painting.handleStrokeEnter}
+          onKeyboardActivate={painting.handleDayActivate}
         />
       )}
 
       <ScheduleToolbar
-        isUndoAvailable={editor.isUndoAvailable}
-        canReset={editor.canReset}
+        isUndoAvailable={painting.isUndoAvailable}
+        canReset={canReset}
         canFillWeekdays={editor.canFillWeekdays}
-        onUndo={editor.handleUndo}
-        onReset={editor.handleReset}
-        onFillWeekdays={editor.handleFillWeekdays}
-        onClearMonth={editor.handleClearMonth}
+        onUndo={painting.handleUndo}
+        onReset={painting.handleReset}
+        onFillWeekdays={painting.handleFillWeekdays}
+        onClearMonth={painting.handleClearMonth}
       />
 
       <Button type="button" disabled={!editor.canSave} onClick={editor.handleSave}>

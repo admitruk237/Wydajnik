@@ -24,9 +24,9 @@ export function clearInstallPromptEvent(): void {
 }
 
 export function startInstallPromptCapture(): () => void {
-  function handleBeforeInstallPrompt(event: Event): void {
+  function handleBeforeInstallPrompt(event: BeforeInstallPromptEvent): void {
     event.preventDefault();
-    publish({ ...snapshot, promptEvent: event as BeforeInstallPromptEvent });
+    publish({ ...snapshot, promptEvent: event });
   }
 
   function handleAppInstalled(): void {

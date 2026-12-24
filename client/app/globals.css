@@ -3,10 +3,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Next.js App Router scrolls the newly-rendered route segment flush to
-   the viewport top on navigation. It doesn't know .header-base is fixed
-   and out of flow, so without this the new page's content lands under
-   the header instead of below it. */
 html {
   scroll-padding-top: 3.5rem;
 }
@@ -16,10 +12,6 @@ html {
   }
 }
 
-/* ===== Palette: warehouse floor =====
-   concrete — page, label — surfaces, graphite — ink and primary actions,
-   hi-vis — the single accent (current threshold, main action),
-   night — night hours, signal — overtime, day-off work, errors. */
 :root {
   --font-size: 16px;
   --font-weight-medium: 500;
@@ -35,7 +27,6 @@ html {
   --hivis-deep: oklch(0.665 0.136 90.8);
   --hivis-ink: oklch(0.47 0.1 85);
   --night: oklch(0.371 0.089 277);
-  --rest: oklch(0.52 0.08 205);
   --signal: oklch(0.55 0.178 29);
   --go: oklch(0.529 0.106 154.6);
 
@@ -55,7 +46,6 @@ html {
   --accent-foreground: var(--graphite);
   --hivis-foreground: var(--graphite);
   --night-foreground: var(--label);
-  --rest-foreground: var(--label);
   --destructive: var(--signal);
   --destructive-foreground: var(--label);
   --success: var(--go);
@@ -64,20 +54,10 @@ html {
   --input-background: var(--label);
   --switch-background: var(--concrete-deep);
   --ring: var(--graphite);
+  --overlay: oklch(0 0 0);
+  --tab-indicator: var(--background);
   --chart-1: var(--hivis-deep);
   --chart-2: var(--night);
-  --chart-3: var(--go);
-  --chart-4: var(--signal);
-  --chart-5: var(--graphite-soft);
-  --sidebar: var(--label);
-  --sidebar-foreground: var(--graphite);
-  --sidebar-primary: var(--graphite);
-  --sidebar-primary-foreground: var(--label);
-  --sidebar-accent: var(--concrete);
-  --sidebar-accent-foreground: var(--graphite);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-
 }
 
 .dark {
@@ -87,22 +67,20 @@ html {
   --graphite: oklch(0.944 0.005 117.9);
   --graphite-soft: oklch(0.728 0.012 141.3);
   --night: oklch(0.737 0.097 280.4);
-  --rest: oklch(0.75 0.09 205);
   --hivis-ink: oklch(0.833 0.17 90.6);
   --signal: oklch(0.654 0.169 29.7);
   --go: oklch(0.72 0.12 156.4);
 
   --primary-foreground: oklch(0.233 0.007 248.1);
   --night-foreground: oklch(0.233 0.007 248.1);
-  --rest-foreground: oklch(0.233 0.007 248.1);
   --destructive-foreground: oklch(0.233 0.007 248.1);
   --hivis-foreground: oklch(0.233 0.007 248.1);
+  --tab-indicator: oklch(1 0 0 / 0.1);
   --border: oklch(0.944 0.005 117.9 / 0.12);
   --input: oklch(0.944 0.005 117.9 / 0.2);
 }
 
 @theme {
-  /* ===== Shadcn bridge ===== */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -126,8 +104,6 @@ html {
   --color-hivis-foreground: var(--hivis-foreground);
   --color-night: var(--night);
   --color-night-foreground: var(--night-foreground);
-  --color-rest: var(--rest);
-  --color-rest-foreground: var(--rest-foreground);
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-unbounded), var(--font-onest), ui-sans-serif, sans-serif;
   --color-border: var(--border);
@@ -135,24 +111,14 @@ html {
   --color-input-background: var(--input-background);
   --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-tab-indicator: var(--tab-indicator);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-
 }
 
 @layer base {
@@ -175,12 +141,8 @@ html {
     font-feature-settings: 'tnum' 1;
   }
 
-  /* Radix (Select/Dialog/Popover) locks scroll by forcing margin-right on
-     body[data-scroll-locked] via an !important inline stylesheet. scrollbar-gutter:
-     stable above already reserves that space, so Radix's own compensation just
-     shifts the page an extra scrollbar-width to the left every time a popup opens. */
-  body[data-scroll-locked] {
-    margin-right: 0 !important;
+  html:has(body[data-scroll-locked]) {
+    scrollbar-gutter: auto;
   }
 
   h1,
@@ -238,21 +200,12 @@ html {
   }
 }
 
-@layer utilities {
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 @layer components {
   .header-base {
     @apply fixed top-0 z-50 w-full;
     @apply bg-background/90 backdrop-blur-md border-b border-border;
     @apply transition-colors duration-300;
+    padding-right: var(--removed-body-scroll-bar-size, 0px);
   }
 
   .workspace-root {
@@ -260,8 +213,6 @@ html {
     @apply font-sans text-foreground selection:bg-hivis selection:text-hivis-foreground;
   }
 }
-
-/* ===== Animations ===== */
 
 ::view-transition-old(root),
 ::view-transition-new(root) {

@@ -21,7 +21,9 @@ export function ThresholdFigures({ productivity, measure, moneyLabel, money, cur
           <span className="font-display text-4xl font-semibold leading-none sm:text-5xl">
             {formatNumber(productivity)}
           </span>
-          <span className="text-sm text-muted-foreground">{t('productivityUnit', { measure })}</span>
+          <span className="text-sm text-muted-foreground">
+            {t('productivityUnit', { measure })}
+          </span>
         </p>
       </div>
       <div className="min-w-0 sm:text-right">

@@ -1,6 +1,8 @@
+import { SECONDS_PER_DAY } from './time';
+
 export const SESSION_HINT_COOKIE = 'wydajnik_session';
 
-export const SESSION_HINT_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+export const SESSION_HINT_MAX_AGE_SECONDS = 30 * SECONDS_PER_DAY;
 
 export const SESSION_HINT = {
   ONBOARDED: 'onboarded',

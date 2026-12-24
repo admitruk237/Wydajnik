@@ -1,19 +1,14 @@
 import { useId } from 'react';
-import { completeTimeInput } from '@/shared/lib/timeInput';
-import { Input } from '@/shared/ui/input';
+import { TIME_PLACEHOLDER_END, TIME_PLACEHOLDER_START } from '@/shared/config/time';
 import { Label } from '@/shared/ui/label';
-import {
-  TIME_INPUT_MAX_LENGTH,
-  TIME_PLACEHOLDER_END,
-  TIME_PLACEHOLDER_START,
-} from '@/shared/config/time';
+import { TimeInput } from '@/shared/ui/time-input';
 
 interface Props {
   startLabel: string;
   endLabel: string;
   start: string;
   end: string;
-  summary: string | null;
+  summary?: string | null;
   onStartChange: (value: string) => void;
   onEndChange: (value: string) => void;
 }
@@ -23,7 +18,7 @@ export function TimeRangeFields({
   endLabel,
   start,
   end,
-  summary,
+  summary = null,
   onStartChange,
   onEndChange,
 }: Props) {
@@ -35,28 +30,20 @@ export function TimeRangeFields({
       <div className="grid grid-cols-2 items-end gap-3">
         <div className="space-y-1">
           <Label htmlFor={startId}>{startLabel}</Label>
-          <Input
+          <TimeInput
             id={startId}
-            type="text"
-            inputMode="numeric"
             placeholder={TIME_PLACEHOLDER_START}
-            maxLength={TIME_INPUT_MAX_LENGTH}
             value={start}
-            onChange={(e) => onStartChange(e.target.value)}
-            onBlur={(e) => onStartChange(completeTimeInput(e.target.value))}
+            onValueChange={onStartChange}
           />
         </div>
         <div className="space-y-1">
           <Label htmlFor={endId}>{endLabel}</Label>
-          <Input
+          <TimeInput
             id={endId}
-            type="text"
-            inputMode="numeric"
             placeholder={TIME_PLACEHOLDER_END}
-            maxLength={TIME_INPUT_MAX_LENGTH}
             value={end}
-            onChange={(e) => onEndChange(e.target.value)}
-            onBlur={(e) => onEndChange(completeTimeInput(e.target.value))}
+            onValueChange={onEndChange}
           />
         </div>
       </div>

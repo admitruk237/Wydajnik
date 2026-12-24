@@ -33,25 +33,24 @@ export function IosInstallDialog({ open, isNonSafariIos, onOpenChange }: Props) 
       title={t('iosTitle')}
       description={t('iosDescription')}
     >
+      <ol className="flex flex-col gap-3">
+        {STEPS.map(({ icon: Icon, messageKey }) => (
+          <li key={messageKey} className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-secondary text-foreground">
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="text-sm">{t(messageKey)}</span>
+          </li>
+        ))}
+      </ol>
 
-        <ol className="flex flex-col gap-3">
-          {STEPS.map(({ icon: Icon, messageKey }) => (
-            <li key={messageKey} className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-secondary text-foreground">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="text-sm">{t(messageKey)}</span>
-            </li>
-          ))}
-        </ol>
+      {isNonSafariIos && (
+        <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">
+          {t('iosOtherBrowser')}
+        </p>
+      )}
 
-        {isNonSafariIos && (
-          <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">
-            {t('iosOtherBrowser')}
-          </p>
-        )}
-
-        <Button onClick={() => onOpenChange(false)}>{t('iosClose')}</Button>
+      <Button onClick={() => onOpenChange(false)}>{t('iosClose')}</Button>
     </FormDialog>
   );
 }

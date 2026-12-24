@@ -1,5 +1,4 @@
 import { cva } from 'class-variance-authority';
-import { wrapShiftLabel } from '@/entities/schedule';
 import type { ScheduleCell } from '../model/buildScheduleCalendar';
 
 const dayCellVariants = cva(
@@ -21,7 +20,7 @@ const dayCellVariants = cva(
       },
     },
     defaultVariants: { kind: 'none', isFromEntry: false, isDayOffWork: false },
-  },
+  }
 );
 
 interface Props {

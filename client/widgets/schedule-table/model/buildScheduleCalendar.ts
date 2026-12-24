@@ -2,7 +2,7 @@ import type { DailyEntryRow } from '@/entities/entry';
 import { formatShiftLabel, type ScheduleDay } from '@/entities/schedule';
 import { mondayFirstWeekday, monthDates } from '@/shared/lib/calendar';
 
-export type ScheduleCellKind = 'work' | 'off' | 'none';
+type ScheduleCellKind = 'work' | 'off' | 'none';
 
 export interface ScheduleCell {
   date: string;
@@ -37,7 +37,7 @@ function cellKind(day: ScheduleDay | undefined, entryLabel: string | null): Sche
 export function buildScheduleCalendar(
   month: string,
   scheduleDays: ScheduleDay[],
-  entries: DailyEntryRow[],
+  entries: DailyEntryRow[]
 ): ScheduleCalendar {
   const dates = monthDates(month);
   const cells = dates.map((date) => {

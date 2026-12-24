@@ -1,7 +1,7 @@
 import { apiClient } from '@/shared/api/client';
 import { CONTACT_ROUTES } from '@/shared/config/apiRoutes';
 
-export interface ContactPayload {
+interface ContactPayload {
   name: string;
   email: string;
   message: string;

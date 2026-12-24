@@ -1,10 +1,8 @@
-import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { AUTH_ROUTES } from '@/shared/config/apiRoutes';
 
-// Always same-origin: next.config.mjs proxies /api/* to the real backend
-// server-side, so the browser only ever talks to this app's own domain —
-// auth cookies stay first-party instead of cross-site (Safari/iOS blocks
-// cross-site cookies outright, breaking login there otherwise).
+export const UNAUTHORIZED_STATUS = 401;
+
 export const API_URL = '/api';
 
 export const apiClient = axios.create({
@@ -16,15 +14,17 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
+const SESSION_ROUTES = [AUTH_ROUTES.REFRESH, AUTH_ROUTES.LOGIN, AUTH_ROUTES.REGISTER];
+
+function isSessionRequest(url = ''): boolean {
+  return SESSION_ROUTES.some((route) => url.includes(route));
+}
+
 let refreshPromise: Promise<boolean> | null = null;
 
 async function refreshAccessToken(): Promise<boolean> {
   try {
-    await axios.post(
-      `${API_URL}${AUTH_ROUTES.REFRESH}`,
-      {},
-      { withCredentials: true },
-    );
+    await axios.post(`${API_URL}${AUTH_ROUTES.REFRESH}`, {}, { withCredentials: true });
     return true;
   } catch {
     return false;
@@ -37,12 +37,10 @@ apiClient.interceptors.response.use(
     const original = error.config as RetryableConfig | undefined;
 
     if (
-      error.response?.status === 401 &&
+      error.response?.status === UNAUTHORIZED_STATUS &&
       original &&
       !original._retry &&
-      !original.url?.includes(AUTH_ROUTES.REFRESH) &&
-      !original.url?.includes(AUTH_ROUTES.LOGIN) &&
-      !original.url?.includes(AUTH_ROUTES.REGISTER)
+      !isSessionRequest(original.url)
     ) {
       original._retry = true;
 
@@ -59,5 +57,5 @@ apiClient.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  },
+  }
 );

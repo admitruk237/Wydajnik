@@ -1,4 +1,4 @@
-import { Profile } from '@/widgets/profile';
+import { Profile } from '@/views/profile';
 
 export default function ProfilePage() {
   return <Profile />;

@@ -11,10 +11,11 @@ import type { RowFigures } from '../model/rowFigures';
 interface Props {
   figures: RowFigures;
   settings: UserSettings;
+  showManagerialHours: boolean;
   animateTotal?: boolean;
 }
 
-export function RowCells({ figures, settings, animateTotal = false }: Props) {
+export function RowCells({ figures, settings, showManagerialHours, animateTotal = false }: Props) {
   const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');
   const isContractType = settings.employmentType === 'umowa_o_prace';
@@ -39,6 +40,7 @@ export function RowCells({ figures, settings, animateTotal = false }: Props) {
         {figures.threshold ? `${tCommon('level')} ${figures.threshold.level}` : t('noThreshold')}
       </TableCell>
       <TableCell>{formatHours(figures.hours)}</TableCell>
+      {showManagerialHours && <TableCell>{formatHours(figures.managerialHours)}</TableCell>}
       {(isContractType || settings.nightBonusEnabled) && (
         <TableCell className="text-night">
           {formatHours(figures.nightHours)} ({formatAmount(figures.nightBonus)})

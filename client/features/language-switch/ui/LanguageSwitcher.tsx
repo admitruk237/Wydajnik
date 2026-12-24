@@ -1,16 +1,9 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/ui/select';
-import { usePathname, useRouter } from '@/i18n/navigation';
-import { routing } from '@/i18n/routing';
-import type { AppLocale } from '@/i18n/routing';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { usePathname, useRouter } from '@/shared/i18n/navigation';
+import { isAppLocale, routing, type AppLocale } from '@/shared/i18n/routing';
 
 const LOCALE_LABELS: Record<AppLocale, string> = {
   uk: 'Українська',
@@ -29,13 +22,13 @@ export function LanguageSwitcher() {
     <Select
       value={locale}
       onValueChange={(next) => {
-        router.replace(pathname, { locale: next });
+        if (isAppLocale(next)) router.replace(pathname, { locale: next });
       }}
     >
       <SelectTrigger className="w-auto gap-1.5 sm:w-[140px]" aria-label={tCommon('language')}>
         <SelectValue>
           <span className="uppercase sm:hidden">{locale}</span>
-          <span className="hidden sm:inline">{LOCALE_LABELS[locale as AppLocale]}</span>
+          <span className="hidden sm:inline">{LOCALE_LABELS[locale]}</span>
         </SelectValue>
       </SelectTrigger>
       <SelectContent>

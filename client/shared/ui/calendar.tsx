@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   addMonths,
@@ -28,7 +29,15 @@ interface Props {
   maxDate?: Date;
 }
 
-export function Calendar({ selected, onSelect, locale, disabled, onDisabledSelect, maxDate }: Props) {
+export function Calendar({
+  selected,
+  onSelect,
+  locale,
+  disabled,
+  onDisabledSelect,
+  maxDate,
+}: Props) {
+  const t = useTranslations('common');
   const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(selected));
 
   const weekStartsOn = locale.options?.weekStartsOn ?? 1;
@@ -51,7 +60,7 @@ export function Calendar({ selected, onSelect, locale, disabled, onDisabledSelec
           variant="ghost"
           size="icon"
           className="h-8 w-8"
-          aria-label="Previous month"
+          aria-label={t('previousMonth')}
           onClick={() => setVisibleMonth((month) => subMonths(month, 1))}
         >
           <ChevronLeft className="h-4 w-4" />
@@ -64,7 +73,7 @@ export function Calendar({ selected, onSelect, locale, disabled, onDisabledSelec
           variant="ghost"
           size="icon"
           className="h-8 w-8"
-          aria-label="Next month"
+          aria-label={t('nextMonth')}
           disabled={isNextMonthDisabled}
           onClick={() => setVisibleMonth((month) => addMonths(month, 1))}
         >
@@ -101,7 +110,8 @@ export function Calendar({ selected, onSelect, locale, disabled, onDisabledSelec
                 isToday(day) && !active && 'bg-accent text-accent-foreground',
                 active &&
                   'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground',
-                isDayDisabled && 'cursor-not-allowed text-muted-foreground opacity-40 hover:bg-transparent',
+                isDayDisabled &&
+                  'cursor-not-allowed text-muted-foreground opacity-40 hover:bg-transparent'
               )}
               onClick={() => {
                 if (isDayDisabled) {

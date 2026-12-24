@@ -1,3 +1,4 @@
+import type { Threshold } from '@/shared/types/pay';
 import { describe, expect, it } from 'vitest';
 import {
   buildLadderSegments,
@@ -6,10 +7,9 @@ import {
   findActiveIndex,
   resolveLadderMarker,
   sortThresholds,
-  type LadderThreshold,
 } from './ladder';
 
-const ladder: LadderThreshold[] = [
+const ladder: Threshold[] = [
   { level: 1, minValue: 100, maxValue: 119.99, rate: 0.03 },
   { level: 2, minValue: 120, maxValue: 139.99, rate: 0.04 },
   { level: 3, minValue: 140, maxValue: 159.99, rate: 0.05 },

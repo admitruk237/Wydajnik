@@ -1,7 +1,6 @@
-import { TIME_PATTERN } from '@/shared/config/time';
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, TIME_PATTERN } from '@/shared/config/time';
 
-const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 const NIGHT_START_MINUTE = 22 * MINUTES_PER_HOUR;
 const NIGHT_END_MINUTE = 30 * MINUTES_PER_HOUR;
 const NEIGHBOURING_DAY_OFFSETS = [-1, 0, 1];

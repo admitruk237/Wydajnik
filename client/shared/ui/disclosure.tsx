@@ -40,7 +40,7 @@ export function Disclosure({ label, open, onOpenChange, children, inset = 'none'
           <ChevronDown
             className={cn(
               'size-4 shrink-0 transition-transform motion-reduce:transition-none',
-              open && 'rotate-180',
+              open && 'rotate-180'
             )}
             aria-hidden
           />

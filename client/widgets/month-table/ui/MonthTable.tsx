@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { DailyEntryRow, MonthlySummary } from '@/entities/entry';
 import type { UserSettings } from '@/entities/settings';
 import { useMonthTable } from '../model/useMonthTable';
-import { ProductivityLegend } from './productivity-legend';
+import { ProductivityLegend } from './ProductivityLegend';
 import { DeleteEntryDialog } from './DeleteEntryDialog';
 import { MonthEntriesTable } from './MonthEntriesTable';
 

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { toast } from 'sonner';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/shared/i18n/navigation';
+import { mockOf } from '@/testing/mockOf';
 import { useResetPasswordForm } from './useResetPasswordForm';
 import { useResetPasswordMutation } from './useResetPasswordMutation';
 
@@ -13,7 +14,7 @@ vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }));
 
-vi.mock('@/i18n/navigation', () => ({
+vi.mock('@/shared/i18n/navigation', () => ({
   useRouter: vi.fn(),
 }));
 
@@ -26,12 +27,12 @@ describe('useResetPasswordForm', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useRouter).mockReturnValue({ replace } as any);
+    vi.mocked(useRouter).mockReturnValue(mockOf({ replace }));
   });
 
   it('submits the new password and redirects on success', async () => {
     const mutateAsync = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(useResetPasswordMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useResetPasswordMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useResetPasswordForm({ uid: 'u1', token: 'tok' }));
 
@@ -50,7 +51,7 @@ describe('useResetPasswordForm', () => {
 
   it('shows an error toast when the link is invalid or expired', async () => {
     const mutateAsync = vi.fn().mockRejectedValue(new Error('Bad Request'));
-    vi.mocked(useResetPasswordMutation).mockReturnValue({ mutateAsync } as any);
+    vi.mocked(useResetPasswordMutation).mockReturnValue(mockOf({ mutateAsync }));
 
     const { result } = renderHook(() => useResetPasswordForm({ uid: 'u1', token: 'tok' }));
 

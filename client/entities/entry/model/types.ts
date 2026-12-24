@@ -1,18 +1,8 @@
-// Local mirrors of settings' ThresholdDef/PaymentType shapes — entities must
-// not import from other entities (see .claude/rules/entities.md), so these
-// stay duplicated here rather than reaching into `@/entities/settings`.
-export type PaymentType = 'per_hour' | 'per_package';
+import type { PaymentType, Threshold } from '@/shared/types/pay';
 
-export interface ThresholdDef {
-  level: number;
-  minValue: number;
-  maxValue: number;
-  rate: number;
-}
-
-export interface DailyResult {
+interface DailyResult {
   productivity: number | null;
-  threshold: ThresholdDef | null;
+  threshold: Threshold | null;
   basePay: number;
   nightBonus: number;
   housingBonus: number;
@@ -22,7 +12,7 @@ export interface DailyResult {
   total: number;
 }
 
-export interface SettlementPeriod {
+interface SettlementPeriod {
   startMonth: string;
   endMonth: string;
   dayOffHours: number;
@@ -45,12 +35,13 @@ export interface DayOffPayoutResult {
 export interface MonthlySummary {
   totalValue: number;
   totalHours: number;
+  totalManagerialHours: number;
   totalNightHours: number;
   totalOvertimeDayHours: number;
   totalOvertimeNightHours: number;
   customBonusesTotal: number;
   productivity: number | null;
-  threshold: ThresholdDef | null;
+  threshold: Threshold | null;
   basePay: number;
   nightBonus: number;
   housingBonus: number;
@@ -76,8 +67,8 @@ export interface MonthlySummary {
 }
 
 export interface WidgetData {
-  currentThreshold: ThresholdDef | null;
-  nextThreshold: ThresholdDef | null;
+  currentThreshold: Threshold | null;
+  nextThreshold: Threshold | null;
   productivity: number | null;
   paymentType: PaymentType;
   avgDailyHours: number | null;
@@ -91,6 +82,7 @@ export interface DailyEntryRow {
   date: string;
   totalValue: number;
   hoursWorked: number;
+  managerialHours: number;
   nightHours: number;
   overtimeDayHours: number;
   overtimeNightHours: number;
@@ -114,11 +106,13 @@ export interface UpsertEntryDto {
   totalValue: number;
   startTime: string;
   endTime: string;
+  managerialHours: number;
 }
 
 export interface CreateSummaryEntryDto {
   totalValue: number;
   hoursWorked: number;
+  managerialHours: number;
   nightHours: number;
 }
 

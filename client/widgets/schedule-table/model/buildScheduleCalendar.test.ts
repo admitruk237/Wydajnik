@@ -7,7 +7,7 @@ function entry(
   date: string,
   startTime: string,
   endTime: string,
-  isDayOffWork = false,
+  isDayOffWork = false
 ): DailyEntryRow {
   return { date, startTime, endTime, isDayOffWork } as DailyEntryRow;
 }
@@ -46,7 +46,7 @@ describe('buildScheduleCalendar', () => {
     const { cells } = buildScheduleCalendar(
       '2026-10',
       [plan('2026-10-05', { shiftStart: null, shiftEnd: null })],
-      [entry('2026-10-05', '22:00', '06:00'), entry('2026-10-06', '19:00', '05:00')],
+      [entry('2026-10-05', '22:00', '06:00'), entry('2026-10-06', '19:00', '05:00')]
     );
     expect(cells[4]).toMatchObject({
       kind: 'work',
@@ -64,7 +64,7 @@ describe('buildScheduleCalendar', () => {
     const { cells } = buildScheduleCalendar(
       '2026-10',
       [plan('2026-10-05')],
-      [entry('2026-10-05', '18:00', '04:00')],
+      [entry('2026-10-05', '18:00', '04:00')]
     );
     expect(cells[4].shiftLabel).toBe('18–02');
   });
@@ -79,7 +79,7 @@ describe('buildScheduleCalendar', () => {
           shiftEnd: null,
         }),
       ],
-      [entry('2026-10-10', '08:00', '16:00', true)],
+      [entry('2026-10-10', '08:00', '16:00', true)]
     );
     expect(cells[9]).toMatchObject({ kind: 'off', isDayOffWork: true });
   });
@@ -95,7 +95,7 @@ describe('buildScheduleCalendar', () => {
           leaveHours: 8,
         }),
       ],
-      [],
+      []
     );
     expect(cells[11]).toMatchObject({ kind: 'none', shiftLabel: null });
   });

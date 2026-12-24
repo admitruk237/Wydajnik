@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Plus, X } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { Link } from '@/shared/i18n/navigation';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import type { FirstStepsChecklist } from '../model/checklist';

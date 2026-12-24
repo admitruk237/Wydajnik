@@ -1,10 +1,5 @@
+import type { StatItem } from '../model/types';
 import { statsGridClass } from '../model/statsGrid';
-
-export interface StatItem {
-  key: string;
-  label: string;
-  value: string;
-}
 
 interface Props {
   items: StatItem[];

@@ -3,7 +3,7 @@ import { isLeaveDay } from './scheduleDraft';
 
 export type ScheduleDayCellKind = 'empty' | 'work' | 'off' | 'leave';
 
-export interface DayCellView {
+interface DayCellView {
   kind: ScheduleDayCellKind;
   shiftLabel: string | null;
 }

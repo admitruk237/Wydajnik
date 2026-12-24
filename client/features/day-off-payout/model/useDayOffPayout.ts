@@ -19,7 +19,9 @@ export function useDayOffPayout(): UseDayOffPayoutResult {
   }
 
   return {
-    payingEntryId: markDayOffPaidMutation.isPending ? (markDayOffPaidMutation.variables ?? null) : null,
+    payingEntryId: markDayOffPaidMutation.isPending
+      ? (markDayOffPaidMutation.variables ?? null)
+      : null,
     handlePaidClick,
   };
 }
