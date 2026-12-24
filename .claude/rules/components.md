@@ -11,7 +11,6 @@ Every component is a **Server Component by default**. Add `'use client'` only wh
 - React hooks (`useState`, `useEffect`, `useRef`, etc.)
 - Browser APIs (`window`, `document`, etc.)
 - Event handlers (`onClick`, `onChange`, etc.)
-- Zustand stores
 
 Never add `'use client'` to a component just because its parent is a client component — Next.js propagates it automatically.
 
@@ -26,13 +25,16 @@ export function EntryForm({ initialDate, onSaved }: Props) { ... }
 // ✅ Next.js pages/layouts — export default is correct here
 export default function DashboardPage() { ... }
 
+// ✅ memo needs a const, but the component inside stays a named function
+export const MonthTable = memo(function MonthTable({ days }: Props) { ... });
+
 // ❌ never use arrow components
 export const EntryForm = () => {}
 ```
 
 ## Props
 
-Interface is always named `Props`, all fields explicitly typed:
+Interface is always named `Props`, all fields explicitly typed. A `shared/ui` file with several components names each one `<Component>Props`:
 
 ```ts
 interface Props {
@@ -47,7 +49,7 @@ Components render only. Logic lives elsewhere:
 
 | What                         | Where                                          |
 | ---------------------------- | ----------------------------------------------- |
-| State, effects, store reads  | `model/useSliceName.ts` in the same slice        |
+| State, effects, queries      | `model/useSliceName.ts` in the same slice        |
 | Data transformations         | `entities/*/model` or `shared/lib/` utils        |
 | API calls                    | `api/` in the slice                              |
 | Constants                    | `model/constants.ts` or `shared/config/`         |

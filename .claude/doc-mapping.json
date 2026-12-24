@@ -3,6 +3,7 @@
   "description": "Maps file path patterns to their rules files.",
   "mappings": [
     { "pattern": "client/app/**", "rules": ".claude/rules/app.md", "layer": "client/app" },
+    { "pattern": "client/views/**", "rules": ".claude/rules/views.md", "layer": "client/views" },
     { "pattern": "client/widgets/**", "rules": ".claude/rules/widgets.md", "layer": "client/widgets" },
     { "pattern": "client/features/**", "rules": ".claude/rules/features.md", "layer": "client/features" },
     { "pattern": "client/entities/**", "rules": ".claude/rules/entities.md", "layer": "client/entities" },

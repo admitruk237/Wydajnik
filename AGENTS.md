@@ -29,24 +29,24 @@ Monorepo: `client/` (Next.js, Feature-Sliced Design) + `server/` (NestJS). Rules
 
 - Follow Feature-Sliced Design STRICTLY. Layers live directly under `client/` (no `src/` wrapper):
   - `app` → Next.js App Router: routing, root layout, global providers, global styles
+  - `views` → one slice per route: page composition, auth guard, page-level state (the FSD `pages` layer; named `views` because Next.js reserves `pages/`)
   - `widgets` → complex UI blocks composed from features/entities (e.g. header, month-table)
   - `features` → interactive features with business logic (e.g. entry-form, onboarding)
-  - `entities` → business entities and their Zustand stores (user, entry, settings)
-  - `shared` → generic UI (shadcn primitives), utils, API client — zero domain knowledge
-- Imports go downward only: `app → widgets → features → entities → shared`.
-- Entities MUST NOT import from other entities. Coordinate cross-entity logic in `features/`.
+  - `entities` → business entities: types, pure calculations, TanStack Query hooks (user, entry, settings, contract-settings, schedule)
+  - `shared` → generic UI (shadcn primitives, form fields), utils, API client, i18n — zero domain knowledge
+- Imports go downward only: `app → views → widgets → features → entities → shared`.
+- Views and widgets MUST NOT import from their own layer. Entities MUST NOT import from other entities. Coordinate cross-entity logic in `features/`.
 - Business logic MUST NOT live inside UI components — move it to `model/` hooks.
 - Every slice exposes a public `index.ts`. Never import internal paths (`widgets/header/ui/Header`) — always the slice barrel (`@/widgets/header`).
 - **No layer-level barrels** — there is no `@/widgets/index.ts`. Import slices directly.
-- See `.claude/rules/{app,widgets,features,entities,shared,components,api}.md`.
+- See `.claude/rules/{app,views,widgets,features,entities,shared,components,api}.md`.
 
 ---
 
 # Client State
 
-- Use **Zustand** for global client state (e.g. `entities/user/model/useAuthStore.ts`). Keep stores simple, one per entity.
+- Server state lives in **TanStack Query** (`entities/*/api`). There is no global client store.
 - Local/ephemeral UI state stays as component `useState`.
-- Object/array selectors use `useShallow`; primitive selectors don't need it.
 - Do NOT use `useEffect` to mirror props/store into local state (cascading renders).
 
 ---
@@ -63,8 +63,8 @@ Monorepo: `client/` (Next.js, Feature-Sliced Design) + `server/` (NestJS). Rules
 
 # Server Architecture (NestJS)
 
-- One module per domain (`auth`, `entries`, `settings`, `users`, `calculation`, ...), each with `dto/`, `entities/`, `constants/` subfolders where it has content for them.
-- `common/` holds cross-module code: `config/`, `constants/`, `decorators/`, `enums/`, `filters/`, `guards/`, `types/`.
+- One module per domain (`auth`, `entries`, `settings`, `users`, `calculation`, ...), each split into `controller/`, `services/`, `repository/`, `dto/`, `entities/`, `constants/`, `types/`, `utils/` where it has content for them.
+- `common/` holds cross-module code: `config/`, `constants/`, `decorators/`, `dto/`, `filters/`, `guards/`, `mailer/`, `middleware/`, `transformers/`, `utils/`.
 - Controllers stay thin — delegate to services. Services hold business logic.
 - See `.claude/rules/nest-module.md` and `.claude/rules/nest-common.md`.
 
@@ -80,9 +80,10 @@ Monorepo: `client/` (Next.js, Feature-Sliced Design) + `server/` (NestJS). Rules
 
 # Components & Naming
 
+- No comments in code: name the variable, extract the function, pick the type instead.
 - **Regular function declarations ONLY** for React components and hooks (`export function Component()` / `export function useThing()`). No arrow-function components/hooks.
 - No `export default` except Next.js file conventions (page/layout/loading/error).
-- See `.claude/rules/naming.md` for the full naming table (folders, hooks, stores, constants, handlers).
+- See `.claude/rules/naming.md` for the full naming table (folders, hooks, constants, handlers).
 
 ---
 

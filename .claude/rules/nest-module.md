@@ -4,34 +4,34 @@ paths: ['server/src/**']
 
 # NestJS Module Layout
 
-Reference: HousesCRM's module structure. One module per domain.
+One module per domain.
 
 ## Structure
 
 ```
 entries/
-  dto/
-    upsert-entry.dto.ts
-  entities/
-    daily-entry.entity.ts
-  constants/
-    entries.routes.ts   ← ENTRIES_ROUTES = { ROOT, BY_ID, ... }, referenced by @Controller()/@Get() etc.
-  entries.controller.ts
+  controller/entries.controller.ts
+  services/entries.service.ts          ← one service per responsibility
+  repository/entries.repository.ts     ← TypeORM queries, when they are more than a find by id
+  dto/request/body/upsert-entry.body.ts
+  dto/request/{query,param}/...
+  dto/response/month.response.ts
+  dto/index.ts
+  entities/daily-entry.entity.ts
+  constants/entries.routes.ts          ← ENTRIES_ROUTES, referenced by @Controller()/@Get()
+  types/entries.types.ts
+  utils/shift-time.util.ts             ← pure functions
   entries.module.ts
-  entries.service.ts
-  entries.service.spec.ts
 ```
 
-- `dto/` — request/response DTOs (`class-validator` decorated).
-- `entities/` — TypeORM entities. A module with a single entity still gets this subfolder for consistency.
-- `constants/<module>.routes.ts` — every module has one, holding its route path strings (`ROOT`, `BY_ID`, ...). Controllers reference the constant, never a literal string, in `@Controller()`/`@Get()`/`@Post()`/etc.
-- Pure calculation/util files (e.g. `shift-time.util.ts`) stay at the module root next to their `.spec.ts`, they are not entities or DTOs.
-- The `auth` module additionally has `auth/guard/` (JwtAuthGuard, JwtRefreshGuard — auth-specific, not `common/`) and `auth/strategies/`.
+- Create a subfolder only when it has content.
+- Specs sit next to the unit they test.
+- `auth` additionally has `guards/`, `strategies/`, `filters/` and `templates/`.
 
 ## Rules
 
 - Controllers are thin: validate via DTOs, delegate to the service, return.
-- Business logic and TypeORM queries live in the service.
+- Business logic lives in services, TypeORM queries in the service or the module's repository.
 - A module never imports another module's internals directly — only via the module's exported providers/`imports`.
 - No magic strings/numbers for routes or error messages — name them in that module's `constants/` (or `common/constants/` if shared across modules).
 
@@ -44,4 +44,4 @@ entries/
 ## Database schema changes
 
 - Entity changes need a migration: `npm run migration:generate -- src/db/migrations/DescriptiveName` (server must be able to reach the dev DB). Never hand-edit a migration that's already been applied anywhere — add a new one.
-- Local dev still auto-syncs from entities (`synchronize` is on whenever `NODE_ENV !== 'production'`); migrations only govern production, which runs them on boot. Still generate and commit the migration for every schema change — that's what a future prod deploy applies.
+- Local dev still auto-syncs from entities (`synchronize` is on only when `NODE_ENV` is `development`); migrations only govern production, which runs them on boot. Still generate and commit the migration for every schema change — that's what a future prod deploy applies.

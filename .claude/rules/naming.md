@@ -15,7 +15,6 @@ Names must reflect **what happens in this domain**, not what pattern was used to
 | Folders                       | kebab-case           | `entry-form/`, `month-table/`        |
 | Components                    | PascalCase            | `EntryForm`, `MonthTable`            |
 | Hooks                          | `useSomething`        | `useEntryForm`, `useMonthTable`      |
-| Zustand stores                 | `use<Domain>Store`    | `useAuthStore`                       |
 | Constants                       | UPPER_SNAKE_CASE      | `MAX_ENTRY_HOURS`                    |
 | Boolean props/state             | positive form         | `canSubmit`, `isVisible`             |
 | DOM/library event handlers      | `handle*`             | `handleSubmit`, `handleKeyDown`      |
@@ -32,9 +31,11 @@ Names must reflect **what happens in this domain**, not what pattern was used to
 | Modules     | `<domain>.module.ts`            | `entries.module.ts`              |
 | Services    | `<domain>.service.ts`            | `entries.service.ts`             |
 | Controllers | `<domain>.controller.ts`         | `entries.controller.ts`          |
-| DTOs        | `<action>-<domain>.dto.ts`        | `upsert-entry.dto.ts`            |
+| DTOs        | `<action>-<domain>.{body,query,param,response}.ts` | `upsert-entry.body.ts` |
 | Entities    | `<domain>.entity.ts`              | `daily-entry.entity.ts`          |
-| Constants   | `<domain>.constant.ts`             | `entries.routes.ts`             |
+| Constants   | `<domain>.constants.ts`, `<domain>.routes.ts` | `entries.routes.ts`  |
+| Repositories | `<domain>.repository.ts`       | `entries.repository.ts`          |
+| Utils       | `<what-it-does>.util.ts`         | `shift-time.util.ts`             |
 
 ## Anti-patterns — never use these
 

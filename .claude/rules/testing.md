@@ -9,7 +9,7 @@ paths: ['client/**/*.test.ts', 'client/**/*.test.tsx', 'server/src/**/*.spec.ts'
 | Layer               | Test target             | Skip                    |
 | -------------------- | ------------------------ | ------------------------ |
 | `shared/lib`          | Pure functions            | shadcn wrappers          |
-| `entities/*/model`     | Zustand store actions, pure calc helpers | state shape |
+| `entities/*/model`     | Pure calc helpers | state shape |
 | `features/*/model`      | Hooks via `renderHook`   | internal state details   |
 | `widgets`               | Integration smoke tests  | CSS, exact text           |
 
@@ -17,6 +17,7 @@ Do NOT test `shared/ui`, `app/` layout, or `index.ts` barrels.
 
 - One `describe` per file, one `it` per behaviour.
 - Mock at the module boundary (`vi.mock('@/shared/api/client')`) — never mock internal helpers.
+- Partial mocks go through `mockOf` from `@/testing/mockOf` — never `as any`.
 - Co-locate `*.test.ts(x)` next to the unit.
 
 ## Server — Jest

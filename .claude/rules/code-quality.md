@@ -17,6 +17,10 @@ paths: ['client/**', 'server/src/**']
 - NEVER hardcode hex/rgb/hsl/oklch — use semantic tokens.
 - No magic numbers/strings. App-wide values → `shared/config/*`; slice-local values → that slice's `model/constants.ts`.
 
+## Comments
+
+- No comments in code. Make the code explain itself; the reason for a change goes in the commit message.
+
 ## Dead code
 
 - No unused imports, variables, functions, types.
@@ -29,7 +33,6 @@ paths: ['client/**', 'server/src/**']
 ## State (client)
 
 - No `useEffect` mirroring props/store into local state (cascading renders) — derive or render-phase sync.
-- No `useStore()` without a selector; object/array selectors use `useShallow`.
 
 ## Architecture
 

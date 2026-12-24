@@ -10,14 +10,20 @@ Cross-module code that isn't specific to any one domain.
 
 ```
 common/
-  config/        ← factory functions for CORS, validation pipe, JWT secrets/TTL, DB options
+  config/        ← factory functions for CORS, cookies, validation pipe, JWT secrets/TTL, mail
   constants/     ← app-wide constant values used by more than one module (public-route marker key, DB error codes, ...)
   decorators/    ← @CurrentUser(), @Public(), etc.
   filters/       ← global exception filters (DB constraint violations, TypeORM not-found)
-  types/         ← shared type-only definitions
+  dto/           ← request params and queries used by several modules (uuid id, month)
+  guards/        ← guards with no owning domain (client IP throttler)
+  mailer/        ← mail transport module
+  middleware/    ← response cache headers
+  transformers/  ← TypeORM column transformers
+  utils/         ← pure helpers
+  testing/       ← typed mocks for specs
 ```
 
-- **Auth-specific guards live in `auth/guard/`, not here.** `JwtAuthGuard`/`JwtRefreshGuard` belong to the auth module, not `common/` — `common/` is for code with no single owning domain.
+- **Auth-specific guards live in `auth/guards/`, not here.** `JwtAuthGuard`/`JwtRefreshGuard` belong to the auth module, not `common/` — `common/` is for code with no single owning domain.
 - Only create a subfolder once it has real content to hold — don't add empty scaffolding (no `enums/` yet — add it the day something needs one).
 
 ## Rules

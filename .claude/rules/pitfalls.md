@@ -11,22 +11,7 @@ Import named exports directly from `'react'` (`useState`, `useEffect`, ...). `im
 ## Public API — always through index.ts
 
 Never import internal paths (`model/`, `ui/`, `api/`). Import slices via their `index.ts`:
-`import { useAuthStore } from '@/entities/user'` — not `.../model/useAuthStore`.
-
-## Zustand — useShallow for object selectors
-
-A selector returning an object/array creates a new reference each render → infinite re-renders. Use `useShallow` for non-primitive selectors; primitives don't need it.
-
-```ts
-import { useShallow } from 'zustand/react/shallow';
-
-const { user, signOut } = useAuthStore(useShallow((s) => ({ user: s.user, signOut: s.signOut })));
-const user = useAuthStore((s) => s.user); // primitive-ish single field — no useShallow needed
-```
-
-## Zustand — no cross-entity imports
-
-Entities must not import each other. Coordinate in `features/`.
+`import { useMeQuery } from '@/entities/user'` — not `.../api/useMeQuery`.
 
 ## useEffect anti-pattern
 
