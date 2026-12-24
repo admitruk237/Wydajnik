@@ -1,23 +1,8 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { activateLocale, type LocaleParams } from '@/shared/i18n/activateLocale';
+import { TermsOfService } from '@/views/legal';
 
-export default async function TermsPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations('legal');
+export default async function TermsPage({ params }: LocaleParams) {
+  await activateLocale(params);
 
-  return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 py-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t('termsTitle')}</h1>
-      <p>{t('termsIntro')}</p>
-      <p>{t('termsUsage')}</p>
-      <p>{t('termsAccounts')}</p>
-      <p>{t('termsLiability')}</p>
-
-      <p className="text-sm text-muted-foreground">{t('lastUpdated')}</p>
-    </div>
-  );
+  return <TermsOfService />;
 }

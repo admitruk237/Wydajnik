@@ -3,8 +3,8 @@
 Full-stack app for warehouse workers to track daily productivity and estimate
 pay based on configurable productivity thresholds.
 
-- `server/` — NestJS + TypeORM + PostgreSQL API (JWT + Google/Facebook OAuth)
-- `client/` — Next.js app (see client plan)
+- `server/` — NestJS + TypeORM + PostgreSQL API (JWT cookies + Google OAuth)
+- `client/` — Next.js app (Feature-Sliced Design)
 
 ## Quick start (Docker)
 
@@ -13,8 +13,8 @@ pay based on configurable productivity thresholds.
 3. `docker compose up --build`
 4. API: http://localhost:4000 — Client: http://localhost:3000
 
-OAuth is optional: with empty `GOOGLE_*` / `FACEBOOK_*` values the server still
-boots and email/password auth works; the Google/Facebook buttons activate once
+OAuth is optional: with empty `GOOGLE_*` values the server still
+boots and email/password auth works; the Google button activates once
 you add real credentials.
 
 ### Port overrides
@@ -42,5 +42,5 @@ npm test            # unit tests
 
 ## Environment variables
 
-See `server/.env.example` for the full list (DB, JWT secrets, Google/Facebook
+See `server/.env.example` for the full list (DB, JWT secrets, Google
 OAuth credentials). Never commit real `.env` files.

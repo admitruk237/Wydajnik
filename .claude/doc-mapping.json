@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "description": "Maps file path patterns to their rules files.",
+  "mappings": [
+    { "pattern": "client/app/**", "rules": ".claude/rules/app.md", "layer": "client/app" },
+    { "pattern": "client/views/**", "rules": ".claude/rules/views.md", "layer": "client/views" },
+    { "pattern": "client/widgets/**", "rules": ".claude/rules/widgets.md", "layer": "client/widgets" },
+    { "pattern": "client/features/**", "rules": ".claude/rules/features.md", "layer": "client/features" },
+    { "pattern": "client/entities/**", "rules": ".claude/rules/entities.md", "layer": "client/entities" },
+    { "pattern": "client/shared/**", "rules": ".claude/rules/shared.md", "layer": "client/shared" },
+    { "pattern": "client/shared/api/**", "rules": ".claude/rules/api.md", "layer": "client/shared/api" },
+    { "pattern": "client/**/api/**", "rules": ".claude/rules/api.md", "layer": "client/api" },
+    { "pattern": "client/**/*.tsx", "rules": ".claude/rules/components.md", "layer": "client/components" },
+    { "pattern": "client/**", "rules": ".claude/rules/naming.md", "layer": "client/global" },
+    { "pattern": "client/**", "rules": ".claude/rules/code-quality.md", "layer": "client/global" },
+    { "pattern": "client/**", "rules": ".claude/rules/pitfalls.md", "layer": "client/global" },
+    { "pattern": "client/**/*.test.ts", "rules": ".claude/rules/testing.md", "layer": "client/tests" },
+    { "pattern": "client/**/*.test.tsx", "rules": ".claude/rules/testing.md", "layer": "client/tests" },
+    { "pattern": "server/src/common/**", "rules": ".claude/rules/nest-common.md", "layer": "server/common" },
+    { "pattern": "server/src/**", "rules": ".claude/rules/nest-module.md", "layer": "server/module" },
+    { "pattern": "server/src/**", "rules": ".claude/rules/naming.md", "layer": "server/global" },
+    { "pattern": "server/src/**", "rules": ".claude/rules/code-quality.md", "layer": "server/global" },
+    { "pattern": "server/src/**/*.spec.ts", "rules": ".claude/rules/testing.md", "layer": "server/tests" },
+    { "pattern": "**", "rules": ".claude/rules/git.md", "layer": "global" }
+  ]
+}

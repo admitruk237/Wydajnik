@@ -1,0 +1,28 @@
+# fly.toml app configuration file generated for client-dawn-tree-4641 on 2026-07-18T10:33:02+02:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'client-dawn-tree-4641'
+primary_region = 'fra'
+
+[build]
+  # Baked into the Next build (see next.config.mjs rewrites) — with this here
+  # a plain `fly deploy` works; no --build-arg needed.
+  [build.args]
+    API_PROXY_TARGET = 'https://server-cool-valley-6474.fly.dev'
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  # 'suspend' snapshots RAM and resumes in ~1s instead of a full cold boot.
+  auto_stop_machines = 'suspend'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
+  memory_mb = 1024

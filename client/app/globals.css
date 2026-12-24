@@ -3,121 +3,84 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Next.js App Router scrolls the newly-rendered route segment flush to
-   the viewport top on navigation. It doesn't know .header-base is fixed
-   and out of flow, so without this the new page's content lands under
-   the header instead of below it. */
 html {
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 3.5rem;
+}
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
 }
 
-/* ===== Shadcn tokens ===== */
 :root {
   --font-size: 16px;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.13 0.04 264);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0.006 264.53);
-  --secondary-foreground: oklch(0.13 0.04 264);
-  --muted: oklch(0.93 0.004 264);
-  --muted-foreground: oklch(0.48 0.008 264);
-  --accent: oklch(0.92 0.005 264);
-  --accent-foreground: oklch(0.13 0.04 264);
-  --destructive: oklch(51.301% 0.20283 21.258);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0 0 0 / 0.1);
-  --input: transparent;
-  --input-background: oklch(0.96 0.002 264);
-  --switch-background: oklch(0.82 0.005 264);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.13 0.04 264);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --concrete: oklch(0.919 0.006 128.5);
+  --concrete-deep: oklch(0.878 0.009 128.6);
+  --label: oklch(0.984 0.004 106.5);
+  --graphite: oklch(0.266 0.009 248.2);
+  --graphite-soft: oklch(0.486 0.012 248.1);
+  --hivis: oklch(0.833 0.17 90.6);
+  --hivis-deep: oklch(0.665 0.136 90.8);
+  --hivis-ink: oklch(0.47 0.1 85);
+  --night: oklch(0.371 0.089 277);
+  --signal: oklch(0.55 0.178 29);
+  --go: oklch(0.529 0.106 154.6);
 
-  /* ===== QuizForge tokens ===== */
-  --qf-primary: oklch(0.55 0.2 264);
-  --qf-primary-hover: oklch(0.5 0.2 264);
-  --qf-secondary: oklch(0.65 0.15 175);
-  --qf-bg: oklch(0.94 0.015 240);
-  --qf-border: oklch(0.9 0.005 240);
-  --qf-card: oklch(1 0 0);
-  --qf-card-border: oklch(0.95 0.005 240);
-  --qf-text-main: oklch(0.15 0.02 264);
-  --qf-text-muted: oklch(0.5 0.01 240);
-  --qf-text-inverse: oklch(1 0 0);
-  --qf-shadow: 0 4px 20px -2px oklch(0 0 0 / 0.05);
-  --qf-dot: oklch(0.5 0.01 240);
-  --qf-dot-opacity: 0.15;
+  --background: var(--concrete);
+  --foreground: var(--graphite);
+  --card: var(--label);
+  --card-foreground: var(--graphite);
+  --popover: var(--label);
+  --popover-foreground: var(--graphite);
+  --primary: var(--graphite);
+  --primary-foreground: var(--label);
+  --secondary: var(--concrete-deep);
+  --secondary-foreground: var(--graphite);
+  --muted: var(--concrete);
+  --muted-foreground: var(--graphite-soft);
+  --accent: var(--concrete-deep);
+  --accent-foreground: var(--graphite);
+  --hivis-foreground: var(--graphite);
+  --night-foreground: var(--label);
+  --destructive: var(--signal);
+  --destructive-foreground: var(--label);
+  --success: var(--go);
+  --border: oklch(0.266 0.009 248.2 / 0.14);
+  --input: oklch(0.266 0.009 248.2 / 0.22);
+  --input-background: var(--label);
+  --switch-background: var(--concrete-deep);
+  --ring: var(--graphite);
+  --overlay: oklch(0 0 0);
+  --tab-indicator: var(--background);
+  --chart-1: var(--hivis-deep);
+  --chart-2: var(--night);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(57.233% 0.21441 26.811);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.269 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --concrete: oklch(0.233 0.007 248.1);
+  --concrete-deep: oklch(0.318 0.01 242);
+  --label: oklch(0.274 0.009 248.2);
+  --graphite: oklch(0.944 0.005 117.9);
+  --graphite-soft: oklch(0.728 0.012 141.3);
+  --night: oklch(0.737 0.097 280.4);
+  --hivis-ink: oklch(0.833 0.17 90.6);
+  --signal: oklch(0.654 0.169 29.7);
+  --go: oklch(0.72 0.12 156.4);
 
-  /* ===== QuizForge dark tokens ===== */
-  --qf-bg: oklch(0.15 0.02 264);
-  --qf-border: oklch(0.25 0.02 264);
-  --qf-card: oklch(0.2 0.02 264);
-  --qf-card-border: oklch(0.25 0.02 264);
-  --qf-text-main: oklch(0.97 0.01 240);
-  --qf-text-muted: oklch(0.7 0.01 240);
-  --qf-text-inverse: oklch(0.15 0.02 264);
-  --qf-shadow: 0 4px 20px -2px oklch(0 0 0 / 0.2);
-  --qf-dot: oklch(0.8 0.01 240);
-  --qf-dot-opacity: 0.1;
+  --primary-foreground: oklch(0.233 0.007 248.1);
+  --night-foreground: oklch(0.233 0.007 248.1);
+  --destructive-foreground: oklch(0.233 0.007 248.1);
+  --hivis-foreground: oklch(0.233 0.007 248.1);
+  --tab-indicator: oklch(1 0 0 / 0.1);
+  --border: oklch(0.944 0.005 117.9 / 0.12);
+  --input: oklch(0.944 0.005 117.9 / 0.2);
 }
 
 @theme {
-  /* ===== Shadcn bridge ===== */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -134,42 +97,28 @@ html {
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-hivis: var(--hivis);
+  --color-hivis-deep: var(--hivis-deep);
+  --color-hivis-ink: var(--hivis-ink);
+  --color-hivis-foreground: var(--hivis-foreground);
+  --color-night: var(--night);
+  --color-night-foreground: var(--night-foreground);
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-onest), ui-sans-serif, sans-serif;
   --color-border: var(--border);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
   --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-tab-indicator: var(--tab-indicator);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-
-  /* ===== QuizForge bridge ===== */
-  --color-qf-primary: var(--qf-primary);
-  --color-qf-primary-hover: var(--qf-primary-hover);
-  --color-qf-secondary: var(--qf-secondary);
-  --color-qf-bg: var(--qf-bg);
-  --color-qf-border: var(--qf-border);
-  --color-qf-card: var(--qf-card);
-  --color-qf-card-border: var(--qf-card-border);
-  --color-qf-text-main: var(--qf-text-main);
-  --color-qf-text-muted: var(--qf-text-muted);
-  --color-qf-text-inverse: var(--qf-text-inverse);
-  --shadow-qf: var(--qf-shadow);
-  --opacity-dot: var(--qf-dot-opacity);
 }
 
 @layer base {
@@ -186,9 +135,14 @@ html {
   }
 
   body {
-    background-color: var(--qf-bg);
-    color: var(--qf-text-main);
-    font-family: var(--font-sans), sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: 'tnum' 1;
+  }
+
+  html:has(body[data-scroll-locked]) {
+    scrollbar-gutter: auto;
   }
 
   h1,
@@ -246,180 +200,18 @@ html {
   }
 }
 
-@layer utilities {
-  .bg-dot-pattern {
-    background-image: radial-gradient(var(--qf-dot) 1px, transparent 1px);
-    background-size: 24px 24px;
-    opacity: var(--qf-dot-opacity);
-  }
-
-  .shadow-qf {
-    box-shadow: var(--qf-shadow);
-  }
-
-  .logo-glow {
-    filter: drop-shadow(0 0 10px oklch(0.62 0.2 264 / 0.3));
-  }
-
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 @layer components {
   .header-base {
     @apply fixed top-0 z-50 w-full;
-    @apply bg-qf-bg/80 backdrop-blur-md border-b border-qf-border;
+    @apply bg-background/90 backdrop-blur-md border-b border-border;
     @apply transition-colors duration-300;
-  }
-
-  .preloader-overlay {
-    @apply fixed inset-0 z-100 flex flex-col items-center justify-center;
+    padding-right: var(--removed-body-scroll-bar-size, 0px);
   }
 
   .workspace-root {
     @apply min-h-screen overflow-x-hidden;
-    @apply font-sans text-qf-text-main selection:bg-qf-primary selection:text-white;
+    @apply font-sans text-foreground selection:bg-hivis selection:text-hivis-foreground;
   }
-
-  .workspace-header {
-    @apply fixed top-0 inset-x-0 z-40 h-14;
-    @apply bg-qf-bg/80 backdrop-blur-md border-b border-qf-border;
-  }
-
-  .workspace-mobile-trigger {
-    @apply lg:hidden p-1.5 ml-4 rounded-lg;
-    @apply text-qf-text-main hover:bg-qf-border;
-    @apply transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qf-primary;
-  }
-
-  .workspace-sidebar {
-    @apply fixed top-0 left-0 h-screen py-4;
-    @apply bg-qf-card/95 backdrop-blur-xl border-r border-qf-card-border;
-    @apply transition-all duration-300 ease-in-out;
-  }
-
-  .workspace-sidebar-toggle {
-    @apply hidden lg:flex absolute top-1/2 -right-5 -translate-y-1/2 z-50 items-center justify-center;
-    @apply w-10 h-10 rounded-xl bg-qf-bg border border-qf-border shadow-sm;
-    @apply text-qf-text-muted hover:text-qf-primary hover:bg-qf-card transition-colors;
-  }
-
-  .sidebar-item {
-    @apply relative flex items-center w-full px-3 py-2.5 rounded-xl;
-    @apply transition-all duration-200;
-  }
-
-  .sidebar-item-collapsed {
-    @apply lg:justify-center lg:p-2.5 lg:mx-auto lg:w-10 lg:h-10;
-  }
-
-  .sidebar-label {
-    @apply ml-3 w-auto opacity-100 font-medium whitespace-nowrap overflow-hidden;
-    @apply transition-all duration-300;
-  }
-
-  .sidebar-label-collapsed {
-    @apply lg:opacity-0 lg:w-0 lg:ml-0;
-  }
-
-  .sidebar-active-indicator {
-    @apply hidden absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-qf-primary rounded-r-full;
-  }
-
-  .workspace-panel-header {
-    @apply shrink-0 overflow-hidden rounded-2xl shadow-qf;
-    @apply bg-qf-card/80 backdrop-blur-md border border-qf-card-border;
-  }
-
-  .workspace-panel-body {
-    @apply flex-1 flex flex-col overflow-hidden rounded-2xl shadow-qf;
-    @apply bg-qf-card/90 backdrop-blur-md border border-qf-card-border;
-  }
-
-  .workspace-panel-header-avatar {
-    @apply shrink-0 overflow-hidden rounded-2xl shadow-sm bg-qf-primary/10;
-  }
-
-  .workspace-toolbar {
-    @apply shrink-0 flex flex-col min-[820px]:flex-row items-start min-[820px]:items-center justify-between;
-    @apply p-4 sm:p-5 gap-4;
-    @apply bg-qf-border/10 border-b border-qf-border;
-  }
-
-  .workspace-base-card {
-    @apply h-full rounded-xl border border-qf-border bg-qf-bg/60;
-    @apply hover:bg-qf-border/20 hover:border-qf-primary/50 hover:shadow-md hover:shadow-qf-primary/10 transition-all;
-  }
-}
-
-/* ===== Animations ===== */
-
-@keyframes blob {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(30px, -50px) scale(1.1);
-  }
-  66% {
-    transform: translate(-20px, 20px) scale(0.9);
-  }
-  100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-}
-.animate-blob {
-  animation: blob 7s infinite;
-}
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-.animation-delay-4000 {
-  animation-delay: 4s;
-}
-
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
-}
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-.animate-float-delayed {
-  animation: float 6s ease-in-out infinite;
-  animation-delay: 2s;
-}
-.animate-float-slow {
-  animation: float 8s ease-in-out infinite;
-  animation-delay: 1s;
-}
-
-@keyframes attention-pulse {
-  0%,
-  85%,
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 var(--primary);
-  }
-  92% {
-    transform: scale(1.06);
-    box-shadow: 0 0 0 6px color-mix(in oklch, var(--primary) 25%, transparent);
-  }
-}
-.animate-attention-pulse {
-  animation: attention-pulse 3.5s ease-in-out infinite;
 }
 
 ::view-transition-old(root),

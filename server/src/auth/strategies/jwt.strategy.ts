@@ -1,19 +1,25 @@
 import { Injectable } from '@nestjs/common';
-import { PassportStrategy } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
-import { ExtractJwt, Strategy } from 'passport-jwt';
+import { PassportStrategy } from '@nestjs/passport';
+import type { Request } from 'express';
+import { Strategy } from 'passport-jwt';
+import { jwtConfig } from '../../common/config/jwt.config';
+import { ACCESS_TOKEN_COOKIE } from '../../common/constants/auth-cookies.constants';
+import type { JwtUser } from '../../common/decorators/current-user.decorator';
+import type { JwtPayload } from '../types/auth.types';
+import { readCookie } from '../utils/read-cookie.util';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(config: ConfigService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: (req: Request) => readCookie(req, ACCESS_TOKEN_COOKIE),
       ignoreExpiration: false,
-      secretOrKey: config.get<string>('JWT_ACCESS_SECRET'),
+      secretOrKey: jwtConfig(config).accessSecret,
     });
   }
 
-  async validate(payload: { sub: string; email: string }) {
-    return { userId: payload.sub, email: payload.email };
+  public validate({ sub, email }: JwtPayload): JwtUser {
+    return { userId: sub, email };
   }
 }

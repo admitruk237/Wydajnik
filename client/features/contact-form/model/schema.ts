@@ -1,0 +1,14 @@
+import { z } from 'zod';
+import type { Translator } from '@/shared/i18n/translator';
+
+export function createContactSchema(tv: Translator) {
+  return z.object({
+    name: z.string().min(1, tv('required')),
+    email: z.string().email(tv('email')),
+    message: z.string().min(1, tv('required')),
+  });
+}
+
+type ContactSchema = ReturnType<typeof createContactSchema>;
+export type ContactFormInput = z.input<ContactSchema>;
+export type ContactFormOutput = z.output<ContactSchema>;

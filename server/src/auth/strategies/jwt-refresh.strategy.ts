@@ -1,27 +1,25 @@
 import { Injectable } from '@nestjs/common';
-import { PassportStrategy } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
-import { ExtractJwt, Strategy } from 'passport-jwt';
-import { Request } from 'express';
+import { PassportStrategy } from '@nestjs/passport';
+import type { Request } from 'express';
+import { Strategy } from 'passport-jwt';
+import { jwtConfig } from '../../common/config/jwt.config';
+import { REFRESH_TOKEN_COOKIE } from '../../common/constants/auth-cookies.constants';
+import type { JwtPayload, RefreshJwtUser } from '../types/auth.types';
+import { readCookie } from '../utils/read-cookie.util';
 
 @Injectable()
-export class JwtRefreshStrategy extends PassportStrategy(
-  Strategy,
-  'jwt-refresh',
-) {
+export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
   constructor(config: ConfigService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: (req: Request) => readCookie(req, REFRESH_TOKEN_COOKIE),
       ignoreExpiration: false,
-      secretOrKey: config.get<string>('JWT_REFRESH_SECRET'),
+      secretOrKey: jwtConfig(config).refreshSecret,
       passReqToCallback: true,
     });
   }
 
-  async validate(req: Request, payload: { sub: string; email: string }) {
-    const refreshToken = (req.headers.authorization ?? '')
-      .replace('Bearer', '')
-      .trim();
-    return { userId: payload.sub, email: payload.email, refreshToken };
+  public validate(req: Request, { sub, email }: JwtPayload): RefreshJwtUser {
+    return { userId: sub, email, refreshToken: readCookie(req, REFRESH_TOKEN_COOKIE) ?? '' };
   }
 }

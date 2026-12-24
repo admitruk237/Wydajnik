@@ -1,35 +1,36 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import { json } from 'express';
 import { AppModule } from './app.module';
+import { corsConfig } from './common/config/cors.config';
+import { validationPipeConfig } from './common/config/validation-pipe.config';
+import { disableResponseCache } from './common/middleware/disable-response-cache.middleware';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const config = app.get(ConfigService);
-  app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, transform: true }),
-  );
-  // CLIENT_URL may hold a comma-separated list of allowed origins. Any
-  // localhost/127.0.0.1 origin is also allowed so the frontend can run on any
-  // dev port without a CORS error.
-  const allowedOrigins = (config.get<string>('CLIENT_URL', 'http://localhost:3000') ?? '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-  app.enableCors({
-    origin: (origin, callback) => {
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-      ) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
-    credentials: true,
-  });
-  await app.listen(parseInt(config.get<string>('PORT', '4000'), 10));
+const TRUSTED_PROXY_HOPS = 1;
+const DEFAULT_PORT = '4000';
+const LISTEN_HOST = '0.0.0.0';
+
+function configureJsonOnlyApp(app: NestExpressApplication, config: ConfigService): void {
+  app.set('etag', false);
+  app.use(disableResponseCache);
+  app.set('trust proxy', TRUSTED_PROXY_HOPS);
+  app.use(helmet());
+  app.use(cookieParser());
+  app.use(json());
+  app.useGlobalPipes(new ValidationPipe(validationPipeConfig));
+  app.enableCors(corsConfig(config));
 }
-bootstrap();
+
+async function bootstrap(): Promise<void> {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
+  const config = app.get(ConfigService);
+  configureJsonOnlyApp(app, config);
+  await app.listen(parseInt(config.get<string>('PORT', DEFAULT_PORT), 10), LISTEN_HOST);
+}
+
+void bootstrap();
