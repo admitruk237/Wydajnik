@@ -1,5 +1,6 @@
 import { Composition, Folder } from "remotion";
 import { HowToVideo } from "./howto/HowToVideo";
+import { PortfolioPromo } from "./portfolio/PortfolioPromo";
 import { WydajnikPromo } from "./WydajnikPromo";
 
 export const RemotionRoot: React.FC = () => {
@@ -12,6 +13,14 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="PortfolioPromo"
+        component={PortfolioPromo}
+        durationInFrames={702}
+        fps={30}
+        width={1920}
+        height={864}
       />
       <Folder name="HowTo">
         <Composition

@@ -52,7 +52,7 @@ export const ChooseScene = ({ copy }: { readonly copy: HowToCopy }) => {
 
 const FRAMES_PER_CHAR = 2;
 
-const TypedRow = ({ label, value, startSecond }: { readonly label: string; readonly value: string; readonly startSecond: number }) => {
+export const TypedRow = ({ label, value, startSecond }: { readonly label: string; readonly value: string; readonly startSecond: number }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const start = startSecond * fps;
