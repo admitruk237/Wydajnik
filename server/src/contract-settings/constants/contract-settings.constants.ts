@@ -1,0 +1,11 @@
+export const ALLOWED_SETTLEMENT_PERIOD_MONTHS = [1, 2, 3, 4, 6, 12];
+export const DEFAULT_SETTLEMENT_PERIOD_MONTHS = 3;
+
+export const OFFICIAL_MINIMUM_WAGE_2026 = 4806;
+
+export const MAX_AKORD_THRESHOLDS = 12;
+export const MAX_BONUS_NAME_LENGTH = 100;
+
+export const CONTRACT_SETTINGS_ERRORS = {
+  BONUS_NOT_FOUND: 'Bonus not found',
+};

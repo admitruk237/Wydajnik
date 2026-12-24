@@ -1,14 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { UsersController } from './controller/users.controller';
 import { User } from './entities/user.entity';
-import { UsersService } from './users.service';
-import { UsersController } from './users.controller';
-import { ContractSettings } from '../contract-settings/entities/contract-settings.entity';
-import { AkordThreshold } from '../contract-settings/entities/akord-threshold.entity';
-import { CustomBonus } from '../contract-settings/entities/custom-bonus.entity';
+import { UsersService } from './services/users.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, ContractSettings, AkordThreshold, CustomBonus])],
+  imports: [TypeOrmModule.forFeature([User])],
   providers: [UsersService],
   controllers: [UsersController],
   exports: [UsersService],

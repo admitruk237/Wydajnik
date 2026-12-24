@@ -1,11 +1,10 @@
 import { ConfigService } from '@nestjs/config';
+import { mockOf } from '../testing/mock-of';
 import { cookieConfig } from './cookie.config';
 
 describe('cookieConfig', () => {
   function makeConfig(values: Record<string, string>): ConfigService {
-    return {
-      get: (key: string, fallback?: string) => values[key] ?? fallback,
-    } as unknown as ConfigService;
+    return mockOf<ConfigService>({ get: (key: string, fallback?: string) => values[key] ?? fallback });
   }
 
   const requiredSecrets = {
@@ -30,7 +29,6 @@ describe('cookieConfig', () => {
     expect(result.refresh.secure).toBe(true);
     expect(result.refresh.sameSite).toBe('lax');
   });
-
 
   it('derives maxAge in milliseconds from the JWT TTL env vars', () => {
     const config = makeConfig({

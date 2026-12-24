@@ -1,55 +1,48 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  OneToMany,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { AkordThreshold } from './akord-threshold.entity';
 import { CustomBonus } from './custom-bonus.entity';
-import { NumericTransformer } from '../../common/types/numeric.transformer';
-import { DEFAULT_SETTLEMENT_PERIOD_MONTHS } from '../constants/settlement-period.constants';
+import { NumericTransformer } from '../../common/transformers/numeric.transformer';
+import { DEFAULT_SETTLEMENT_PERIOD_MONTHS } from '../constants/contract-settings.constants';
 
 @Entity('contract_settings')
 export class ContractSettings {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  public id!: string;
 
   @OneToOne(() => User, (u) => u.contractSettings, { onDelete: 'CASCADE' })
   @JoinColumn()
-  user: User;
+  public user!: User;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  monthlySalary: number;
+  public monthlySalary!: number;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  minimumWage: number;
+  public minimumWage!: number;
 
   @Column({ default: false })
-  isUnder26: boolean;
+  public isUnder26!: boolean;
 
   @Column({ default: false })
-  ppkEnabled: boolean;
+  public ppkEnabled!: boolean;
 
   @Column({ default: false })
-  elevatedTaxCosts: boolean;
+  public elevatedTaxCosts!: boolean;
 
   @Column({ type: 'int', default: DEFAULT_SETTLEMENT_PERIOD_MONTHS })
-  settlementPeriodMonths: number;
+  public settlementPeriodMonths!: number;
 
   @OneToMany(() => AkordThreshold, (t) => t.contractSettings, {
     cascade: true,
     eager: true,
     orphanedRowAction: 'delete',
   })
-  akordThresholds: AkordThreshold[];
+  public akordThresholds!: AkordThreshold[];
 
   @OneToMany(() => CustomBonus, (b) => b.contractSettings, {
     cascade: true,
     eager: true,
     orphanedRowAction: 'delete',
   })
-  customBonuses: CustomBonus[];
+  public customBonuses!: CustomBonus[];
 }

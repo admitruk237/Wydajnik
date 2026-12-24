@@ -1,28 +1,16 @@
 import { ConfigService } from '@nestjs/config';
 import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
+import { allowedClientOrigins } from './client-url.config';
 
-// CLIENT_URL may hold a comma-separated list of allowed origins. Any
-// localhost/127.0.0.1 origin is also allowed so the frontend can run on any
-// dev port without a CORS error.
-export function corsConfig(configService: ConfigService): CorsOptions {
-  const allowedOrigins = (
-    configService.get<string>('CLIENT_URL', 'http://localhost:3000') ?? ''
-  )
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+const LOCAL_ORIGIN_PATTERN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+export function corsConfig(config: ConfigService): CorsOptions {
+  const allowedOrigins = allowedClientOrigins(config);
 
   return {
     origin: (origin, callback) => {
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-      ) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
+      const isAllowed = !origin || allowedOrigins.includes(origin) || LOCAL_ORIGIN_PATTERN.test(origin);
+      callback(isAllowed ? null : new Error('Not allowed by CORS'), isAllowed);
     },
     credentials: true,
   };

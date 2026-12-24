@@ -1,26 +1,32 @@
-import { Module } from '@nestjs/common';
+import { Module, type Provider } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { ConfigModule } from '@nestjs/config';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { UsersModule } from '../users/users.module';
 import { MailerModule } from '../common/mailer/mailer.module';
-import { JwtStrategy } from './strategies/jwt.strategy';
-import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
+import { UsersModule } from '../users/users.module';
+import { AuthController } from './controller/auth.controller';
+import { AuthCookieService } from './services/auth-cookie.service';
+import { AuthService } from './services/auth.service';
+import { PasswordResetService } from './services/password-reset.service';
+import { TokenService } from './services/token.service';
 import { GoogleStrategy } from './strategies/google.strategy';
+import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
+import { JwtStrategy } from './strategies/jwt.strategy';
 
-// Register the Google strategy only when its credentials are configured.
-// passport-oauth2 throws at construction if clientID is missing, so without
-// this guard an empty GOOGLE_ env would crash the whole server.
-const oauthProviders = [
-  ...(process.env.GOOGLE_CLIENT_ID ? [GoogleStrategy] : []),
-];
+const isGoogleAuthConfigured = Boolean(process.env.GOOGLE_CLIENT_ID);
+const oauthStrategies: Provider[] = isGoogleAuthConfigured ? [GoogleStrategy] : [];
 
 @Module({
   imports: [PassportModule, JwtModule.register({}), ConfigModule, UsersModule, MailerModule],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, JwtRefreshStrategy, ...oauthProviders],
-  exports: [AuthService],
+  providers: [
+    AuthService,
+    AuthCookieService,
+    PasswordResetService,
+    TokenService,
+    JwtStrategy,
+    JwtRefreshStrategy,
+    ...oauthStrategies,
+  ],
 })
 export class AuthModule {}

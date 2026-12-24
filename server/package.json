@@ -7,6 +7,9 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main.js",
+    "lint": "eslint \"src/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
     "typeorm": "typeorm-ts-node-commonjs -d src/db/data-source.ts",
@@ -42,8 +45,9 @@
     "typeorm": "0.3.31"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@flydotio/dockerfile": "^0.7.10",
-    "@nestjs/cli": "11.0.24",
+    "@nestjs/cli": "12.1.0",
     "@nestjs/testing": "11.2.8",
     "@types/bcryptjs": "^2.4.6",
     "@types/cookie-parser": "^1.4.10",
@@ -53,10 +57,16 @@
     "@types/nodemailer": "^8.0.2",
     "@types/passport-google-oauth20": "^2.0.14",
     "@types/passport-jwt": "^4.0.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-prettier": "5.5.5",
+    "globals": "17.4.0",
     "jest": "^29.7.0",
+    "prettier": "3.8.1",
     "ts-jest": "^29.1.2",
     "ts-node": "^10.9.2",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "typescript-eslint": "8.77.0"
   },
   "jest": {
     "moduleFileExtensions": [
@@ -74,8 +84,8 @@
   "overrides": {
     "multer": "2.5.0",
     "typeorm": {
-      "minimatch": "11.0.3",
-      "glob": "14.0.3"
+      "minimatch": "11.0.22",
+      "glob": "14.0.9"
     }
   }
 }

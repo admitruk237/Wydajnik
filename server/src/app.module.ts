@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { GLOBAL_THROTTLE } from './common/constants/throttle.constants';
 import { ClientIpThrottlerGuard } from './common/guards/client-ip-throttler.guard';
 import { buildDataSourceOptions } from './config/data-source.options';
 import { CalculationModule } from './calculation/calculation.module';
@@ -13,20 +14,17 @@ import { EntriesModule } from './entries/entries.module';
 import { ScheduleModule } from './schedule/schedule.module';
 import { AuthModule } from './auth/auth.module';
 import { ContactModule } from './contact/contact.module';
-import { JwtAuthGuard } from './auth/guard/jwt-auth.guard';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { DbExceptionFilter } from './common/filters/db-exception.filter';
 import { TypeOrmNotFoundFilter } from './common/filters/typeorm-not-found.filter';
-
-const GLOBAL_THROTTLE_TTL_MS = 60_000;
-const GLOBAL_THROTTLE_LIMIT = 120;
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ThrottlerModule.forRoot([{ ttl: GLOBAL_THROTTLE_TTL_MS, limit: GLOBAL_THROTTLE_LIMIT }]),
+    ThrottlerModule.forRoot([GLOBAL_THROTTLE]),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => buildDataSourceOptions(config),
+      useFactory: buildDataSourceOptions,
     }),
     CalculationModule,
     UsersModule,
@@ -38,8 +36,6 @@ const GLOBAL_THROTTLE_LIMIT = 120;
     ContactModule,
   ],
   providers: [
-    // Order matters: rate-limit before auth, so brute-force attempts get
-    // rejected before spending time on JWT validation.
     { provide: APP_GUARD, useClass: ClientIpThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_FILTER, useClass: DbExceptionFilter },

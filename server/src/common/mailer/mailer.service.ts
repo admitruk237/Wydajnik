@@ -14,7 +14,7 @@ export interface SendMailOptions {
 @Injectable()
 export class MailerService {
   private readonly transporter: nodemailer.Transporter;
-  readonly senderAddress: string;
+  public readonly senderAddress: string;
 
   constructor(config: ConfigService) {
     const { user, appPassword } = mailConfig(config);
@@ -25,7 +25,7 @@ export class MailerService {
     });
   }
 
-  async sendMail(options: SendMailOptions): Promise<void> {
+  public async sendMail(options: SendMailOptions): Promise<void> {
     await this.transporter.sendMail({
       from: this.senderAddress,
       to: options.to,

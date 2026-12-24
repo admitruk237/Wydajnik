@@ -1,4 +1,6 @@
+import type { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
+import { mockOf } from '../testing/mock-of';
 import { MailerService } from './mailer.service';
 
 jest.mock('nodemailer', () => ({
@@ -14,13 +16,13 @@ describe('MailerService', () => {
   });
 
   function makeService(): MailerService {
-    const config = {
+    const config = mockOf<ConfigService>({
       get: jest.fn((key: string) => {
         if (key === 'GMAIL_USER') return 'owner@example.com';
         if (key === 'GMAIL_APP_PASSWORD') return 'app-password';
         return undefined;
       }),
-    } as any;
+    });
     return new MailerService(config);
   }
 
@@ -43,7 +45,7 @@ describe('MailerService', () => {
   });
 
   it('throws at construction when GMAIL_USER is missing', () => {
-    const config = { get: jest.fn().mockReturnValue(undefined) } as any;
+    const config = mockOf<ConfigService>({ get: jest.fn().mockReturnValue(undefined) });
     expect(() => new MailerService(config)).toThrow('Missing required env var GMAIL_USER');
   });
 });

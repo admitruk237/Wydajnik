@@ -1,71 +1,62 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  OneToMany,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
+import { DEFAULT_SICK_LEAVE_PERCENT } from '../constants/settings.constants';
+import type { EmploymentType, Language, PaymentType, ProductivityMeasure } from '../types/settings.types';
 import { Threshold } from './threshold.entity';
-import { NumericTransformer } from '../../common/types/numeric.transformer';
-
-export type ProductivityMeasure = 'points' | 'packages';
-export type PaymentType = 'per_hour' | 'per_package';
-export type EmploymentType = 'zlecenie' | 'umowa_o_prace';
+import { NumericTransformer } from '../../common/transformers/numeric.transformer';
 
 @Entity('user_settings')
 export class UserSettings {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  public id!: string;
 
   @OneToOne(() => User, (u) => u.settings, { onDelete: 'CASCADE' })
   @JoinColumn()
-  user: User;
+  public user!: User;
 
   @Column({ type: 'varchar', default: 'points' })
-  productivityMeasure: ProductivityMeasure;
+  public productivityMeasure!: ProductivityMeasure;
 
   @Column({ type: 'varchar', default: 'per_hour' })
-  paymentType: PaymentType;
+  public paymentType!: PaymentType;
 
   @Column({ default: 'PLN' })
-  currency: string;
+  public currency!: string;
 
   @Column({ type: 'varchar', default: 'zlecenie' })
-  employmentType: EmploymentType;
+  public employmentType!: EmploymentType;
 
   @Column({ default: false })
-  nightBonusEnabled: boolean;
+  public nightBonusEnabled!: boolean;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  nightBonusRate: number;
+  public nightBonusRate!: number;
 
   @Column({ default: false })
-  housingBonusEnabled: boolean;
+  public housingBonusEnabled!: boolean;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  housingBonusAmount: number;
+  public housingBonusAmount!: number;
 
   @Column({ default: false })
-  agencyPaysVacation: boolean;
+  public agencyPaysVacation!: boolean;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  vacationHourlyRate: number;
+  public vacationHourlyRate!: number;
 
   @Column({ default: false })
-  agencyPaysSickLeave: boolean;
+  public agencyPaysSickLeave!: boolean;
 
-  @Column({ type: 'numeric', default: 80, transformer: NumericTransformer })
-  sickLeavePercent: number;
+  @Column({ type: 'numeric', default: DEFAULT_SICK_LEAVE_PERCENT, transformer: NumericTransformer })
+  public sickLeavePercent!: number;
 
-  @Column({ default: 'uk' })
-  language: string;
+  @Column({ type: 'varchar', default: 'uk' })
+  public language!: Language;
 
   @OneToMany(() => Threshold, (t) => t.settings, {
     cascade: true,
     eager: true,
     orphanedRowAction: 'delete',
   })
-  thresholds: Threshold[];
+  public thresholds!: Threshold[];
 }

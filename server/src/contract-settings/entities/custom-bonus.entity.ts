@@ -1,29 +1,23 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { ContractSettings } from './contract-settings.entity';
-import { NumericTransformer } from '../../common/types/numeric.transformer';
+import { NumericTransformer } from '../../common/transformers/numeric.transformer';
 
 @Entity('custom_bonuses')
 export class CustomBonus {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  public id!: string;
 
   @ManyToOne(() => ContractSettings, (s) => s.customBonuses, {
     onDelete: 'CASCADE',
   })
-  contractSettings: ContractSettings;
+  public contractSettings!: ContractSettings;
 
   @Column()
-  name: string;
+  public name!: string;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  amount: number;
+  public amount!: number;
 
   @CreateDateColumn()
-  createdAt: Date;
+  public createdAt!: Date;
 }

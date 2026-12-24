@@ -1,29 +1,24 @@
-import {
-  Column,
-  Entity,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { UserSettings } from './user-settings.entity';
-import { NumericTransformer } from '../../common/types/numeric.transformer';
+import { NumericTransformer } from '../../common/transformers/numeric.transformer';
 
 @Entity('thresholds')
 export class Threshold {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  public id!: string;
 
   @ManyToOne(() => UserSettings, (s) => s.thresholds, { onDelete: 'CASCADE' })
-  settings: UserSettings;
+  public settings!: UserSettings;
 
   @Column({ type: 'int' })
-  level: number;
+  public level!: number;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  minValue: number;
+  public minValue!: number;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  maxValue: number;
+  public maxValue!: number;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  rate: number;
+  public rate!: number;
 }

@@ -4,7 +4,7 @@ import { EntityNotFoundError } from 'typeorm';
 
 @Catch(EntityNotFoundError)
 export class TypeOrmNotFoundFilter implements ExceptionFilter {
-  catch(_exception: EntityNotFoundError, host: ArgumentsHost): void {
+  public catch(_exception: EntityNotFoundError, host: ArgumentsHost): void {
     const res = host.switchToHttp().getResponse<Response>();
     res.status(HttpStatus.NOT_FOUND).json({
       status: HttpStatus.NOT_FOUND,

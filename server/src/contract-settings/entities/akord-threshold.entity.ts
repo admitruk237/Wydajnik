@@ -1,26 +1,26 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { ContractSettings } from './contract-settings.entity';
-import { NumericTransformer } from '../../common/types/numeric.transformer';
+import { NumericTransformer } from '../../common/transformers/numeric.transformer';
 
 @Entity('akord_thresholds')
 export class AkordThreshold {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  public id!: string;
 
   @ManyToOne(() => ContractSettings, (s) => s.akordThresholds, {
     onDelete: 'CASCADE',
   })
-  contractSettings: ContractSettings;
+  public contractSettings!: ContractSettings;
 
   @Column({ type: 'int' })
-  level: number;
+  public level!: number;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  minValue: number;
+  public minValue!: number;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  maxValue: number;
+  public maxValue!: number;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  rate: number;
+  public rate!: number;
 }

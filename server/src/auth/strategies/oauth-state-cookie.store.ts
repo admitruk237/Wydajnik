@@ -1,23 +1,14 @@
-import { randomBytes, timingSafeEqual } from 'crypto';
+import { randomBytes } from 'crypto';
 import type { Request } from 'express';
-import type {
-  Metadata,
-  StateStore,
-  StateStoreStoreCallback,
-  StateStoreVerifyCallback,
-} from 'passport-oauth2';
+import type { Metadata, StateStore, StateStoreStoreCallback, StateStoreVerifyCallback } from 'passport-oauth2';
+import { isSameSecret } from '../../common/utils/safe-equal.util';
+import { readCookie } from '../utils/read-cookie.util';
 
 export const OAUTH_STATE_COOKIE_NAME = 'oauthState';
 export const OAUTH_STATE_COOKIE_PATH = '/api/auth/google';
 const OAUTH_STATE_BYTES = 24;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
 const INVALID_STATE_MESSAGE = 'Invalid authorization request state.';
-
-function isSameState(expected: string, provided: string): boolean {
-  const expectedBuffer = Buffer.from(expected);
-  const providedBuffer = Buffer.from(provided);
-  return expectedBuffer.length === providedBuffer.length && timingSafeEqual(expectedBuffer, providedBuffer);
-}
 
 function pickCallback<T>(metaOrCallback: Metadata | T, callback: T | undefined): T {
   return (callback ?? metaOrCallback) as T;
@@ -26,9 +17,9 @@ function pickCallback<T>(metaOrCallback: Metadata | T, callback: T | undefined):
 export class OAuthStateCookieStore implements StateStore {
   constructor(private readonly secure: boolean) {}
 
-  store(req: Request, callback: StateStoreStoreCallback): void;
-  store(req: Request, meta: Metadata, callback: StateStoreStoreCallback): void;
-  store(
+  public store(req: Request, callback: StateStoreStoreCallback): void;
+  public store(req: Request, meta: Metadata, callback: StateStoreStoreCallback): void;
+  public store(
     req: Request,
     metaOrCallback: Metadata | StateStoreStoreCallback,
     callback?: StateStoreStoreCallback,
@@ -45,19 +36,18 @@ export class OAuthStateCookieStore implements StateStore {
     done(null, state);
   }
 
-  verify(req: Request, state: string, callback: StateStoreVerifyCallback): void;
-  verify(req: Request, state: string, meta: Metadata, callback: StateStoreVerifyCallback): void;
-  verify(
+  public verify(req: Request, state: string, callback: StateStoreVerifyCallback): void;
+  public verify(req: Request, state: string, meta: Metadata, callback: StateStoreVerifyCallback): void;
+  public verify(
     req: Request,
     providedState: string,
     metaOrCallback: Metadata | StateStoreVerifyCallback,
     callback?: StateStoreVerifyCallback,
   ): void {
     const done = pickCallback(metaOrCallback, callback);
-    const cookies: Record<string, string | undefined> = req.cookies ?? {};
-    const expectedState = cookies[OAUTH_STATE_COOKIE_NAME];
+    const expectedState = readCookie(req, OAUTH_STATE_COOKIE_NAME);
     req.res?.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: OAUTH_STATE_COOKIE_PATH });
-    if (!expectedState || !providedState || !isSameState(expectedState, providedState)) {
+    if (!expectedState || !providedState || !isSameSecret(expectedState, providedState)) {
       done(null, false, { message: INVALID_STATE_MESSAGE });
       return;
     }

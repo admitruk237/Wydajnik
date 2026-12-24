@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ScheduleDayEntity } from './entities/schedule-day.entity';
-import { ScheduleService } from './schedule.service';
+import { ScheduleService } from './services/schedule.service';
 import { SettingsModule } from '../settings/settings.module';
-import { ScheduleController } from './schedule.controller';
+import { ScheduleController } from './controller/schedule.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([ScheduleDayEntity]), SettingsModule],

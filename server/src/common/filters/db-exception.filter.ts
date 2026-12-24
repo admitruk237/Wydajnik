@@ -1,10 +1,4 @@
-import {
-  ArgumentsHost,
-  Catch,
-  ExceptionFilter,
-  HttpStatus,
-  Logger,
-} from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus, Logger } from '@nestjs/common';
 import { Response } from 'express';
 import { QueryFailedError } from 'typeorm';
 import { DATABASE_ERRORS } from '../constants/database-errors.constant';
@@ -17,11 +11,11 @@ interface PostgresDriverError {
 export class DbExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(DbExceptionFilter.name);
 
-  catch(exception: QueryFailedError, host: ArgumentsHost): void {
+  public catch(exception: QueryFailedError, host: ArgumentsHost): void {
     const res = host.switchToHttp().getResponse<Response>();
-    const driver = exception.driverError as unknown as PostgresDriverError;
+    const driver = exception.driverError as PostgresDriverError;
 
-    const mapped = Object.values(DATABASE_ERRORS).find((e) => e.code === driver?.code);
+    const mapped = Object.values(DATABASE_ERRORS).find((e) => e.code === driver.code);
 
     if (mapped) {
       res.status(mapped.status).json({ message: mapped.message });

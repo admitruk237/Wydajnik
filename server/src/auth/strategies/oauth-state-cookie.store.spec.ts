@@ -1,9 +1,6 @@
 import type { Request, Response } from 'express';
-import {
-  OAUTH_STATE_COOKIE_NAME,
-  OAUTH_STATE_COOKIE_PATH,
-  OAuthStateCookieStore,
-} from './oauth-state-cookie.store';
+import { mockOf } from '../../common/testing/mock-of';
+import { OAUTH_STATE_COOKIE_NAME, OAUTH_STATE_COOKIE_PATH, OAuthStateCookieStore } from './oauth-state-cookie.store';
 
 interface FakeResponse {
   cookie: jest.Mock;
@@ -12,7 +9,7 @@ interface FakeResponse {
 
 function buildRequest(cookies: Record<string, string>): { req: Request; res: FakeResponse } {
   const res: FakeResponse = { cookie: jest.fn(), clearCookie: jest.fn() };
-  const req = { cookies, res: res as unknown as Response } as unknown as Request;
+  const req = mockOf<Request>({ cookies, res: mockOf<Response>({ cookie: res.cookie, clearCookie: res.clearCookie }) });
   return { req, res };
 }
 
@@ -24,7 +21,7 @@ describe('OAuthStateCookieStore', () => {
     const { req, res } = buildRequest({});
     const done = jest.fn();
     store.store(req, meta, done);
-    const state = done.mock.calls[0][1];
+    const [, state] = done.mock.lastCall as [null, string];
     expect(state).toMatch(/^[0-9a-f]{48}$/);
     expect(res.cookie).toHaveBeenCalledWith(
       OAUTH_STATE_COOKIE_NAME,
@@ -45,13 +42,13 @@ describe('OAuthStateCookieStore', () => {
     const { req } = buildRequest({ [OAUTH_STATE_COOKIE_NAME]: 'abc123' });
     const done = jest.fn();
     store.verify(req, 'attacker', meta, done);
-    expect(done).toHaveBeenCalledWith(null, false, expect.objectContaining({ message: expect.any(String) }));
+    expect(done).toHaveBeenCalledWith(null, false, { message: 'Invalid authorization request state.' });
   });
 
   it('rejects a callback that arrives without the state cookie', () => {
     const { req } = buildRequest({});
     const done = jest.fn();
     store.verify(req, 'abc123', meta, done);
-    expect(done).toHaveBeenCalledWith(null, false, expect.objectContaining({ message: expect.any(String) }));
+    expect(done).toHaveBeenCalledWith(null, false, { message: 'Invalid authorization request state.' });
   });
 });

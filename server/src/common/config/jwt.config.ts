@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import type { StringValue } from 'ms';
+import { requiredEnv } from '../utils/required-env.util';
 
 export interface JwtConfig {
   accessSecret: string;
@@ -8,19 +9,11 @@ export interface JwtConfig {
   refreshTtl: StringValue;
 }
 
-function required(config: ConfigService, key: string): string {
-  const value = config.get<string>(key);
-  if (!value) {
-    throw new Error(`Missing required env var ${key}`);
-  }
-  return value;
-}
-
 export function jwtConfig(config: ConfigService): JwtConfig {
   return {
-    accessSecret: required(config, 'JWT_ACCESS_SECRET'),
+    accessSecret: requiredEnv(config, 'JWT_ACCESS_SECRET'),
     accessTtl: config.get<StringValue>('JWT_ACCESS_TTL', '900s'),
-    refreshSecret: required(config, 'JWT_REFRESH_SECRET'),
+    refreshSecret: requiredEnv(config, 'JWT_REFRESH_SECRET'),
     refreshTtl: config.get<StringValue>('JWT_REFRESH_TTL', '7d'),
   };
 }

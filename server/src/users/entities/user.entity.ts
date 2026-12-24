@@ -1,58 +1,50 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  OneToMany,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { UserSettings } from '../../settings/entities/user-settings.entity';
 import { DailyEntry } from '../../entries/entities/daily-entry.entity';
 import { ContractSettings } from '../../contract-settings/entities/contract-settings.entity';
-
-export type AuthProvider = 'local' | 'google';
+import type { AuthProvider } from '../types/users.types';
 
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  public id!: string;
 
   @Column({ unique: true })
-  email: string;
+  public email!: string;
 
   @Column({ nullable: true })
-  displayName: string;
+  public displayName!: string;
 
   @Column({ type: 'varchar', default: 'local' })
-  provider: AuthProvider;
+  public provider!: AuthProvider;
 
   @Column({ type: 'varchar', nullable: true })
-  passwordHash: string | null;
+  public passwordHash!: string | null;
 
   @Column({ type: 'varchar', nullable: true })
-  googleId: string | null;
+  public googleId!: string | null;
 
   @Column({ type: 'varchar', nullable: true })
-  refreshTokenHash: string | null;
+  public refreshTokenHash!: string | null;
 
   @Column({ type: 'varchar', nullable: true })
-  passwordResetTokenHash: string | null;
+  public passwordResetTokenHash!: string | null;
 
   @Column({ type: 'timestamptz', nullable: true })
-  passwordResetTokenExpiresAt: Date | null;
+  public passwordResetTokenExpiresAt!: Date | null;
 
   @Column({ default: false })
-  onboardingCompleted: boolean;
+  public onboardingCompleted!: boolean;
 
   @CreateDateColumn()
-  createdAt: Date;
+  public createdAt!: Date;
 
   @OneToOne(() => UserSettings, (s) => s.user, { cascade: true })
-  settings: UserSettings;
+  public settings!: UserSettings;
 
   @OneToOne(() => ContractSettings, (c) => c.user, { cascade: true })
-  contractSettings: ContractSettings;
+  public contractSettings!: ContractSettings;
 
   @OneToMany(() => DailyEntry, (e) => e.user, { cascade: true })
-  entries: DailyEntry[];
+  public entries!: DailyEntry[];
 }

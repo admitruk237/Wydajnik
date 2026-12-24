@@ -1,8 +1,9 @@
 import type { Request } from 'express';
+import { mockOf } from '../testing/mock-of';
 import { CLIENT_IP_HEADER, PROXY_SECRET_HEADER, resolveClientIp } from './client-ip.util';
 
 function buildRequest(headers: Record<string, string>, ip = '10.0.0.1'): Request {
-  return { headers, ip } as unknown as Request;
+  return mockOf<Request>({ headers, ip });
 }
 
 describe('resolveClientIp', () => {

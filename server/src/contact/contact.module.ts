@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MailerModule } from '../common/mailer/mailer.module';
-import { ContactController } from './contact.controller';
-import { ContactService } from './contact.service';
+import { ContactController } from './controller/contact.controller';
+import { ContactService } from './services/contact.service';
 
 @Module({
   imports: [MailerModule],

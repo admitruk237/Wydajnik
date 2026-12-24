@@ -1,57 +1,52 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  Unique,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
-import { NumericTransformer } from '../../common/types/numeric.transformer';
+import { NumericTransformer } from '../../common/transformers/numeric.transformer';
 
 @Entity('daily_entries')
 @Unique(['user', 'date'])
 export class DailyEntry {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  public id!: string;
 
   @ManyToOne(() => User, (u) => u.entries, { onDelete: 'CASCADE' })
-  user: User;
+  public user!: User;
 
   @Column({ type: 'date' })
-  date: string;
+  public date!: string;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  totalValue: number;
+  public totalValue!: number;
 
   @Column({ type: 'time', nullable: true })
-  startTime: string | null;
+  public startTime!: string | null;
 
   @Column({ type: 'time', nullable: true })
-  endTime: string | null;
+  public endTime!: string | null;
 
   @Column({ type: 'numeric', transformer: NumericTransformer })
-  hoursWorked: number;
+  public hoursWorked!: number;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  nightHours: number;
+  public managerialHours!: number;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  overtimeDayHours: number;
+  public nightHours!: number;
 
   @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
-  overtimeNightHours: number;
+  public overtimeDayHours!: number;
+
+  @Column({ type: 'numeric', default: 0, transformer: NumericTransformer })
+  public overtimeNightHours!: number;
 
   @Column({ type: 'varchar', length: 7, nullable: true })
-  dayOffPaidMonth: string | null;
+  public dayOffPaidMonth!: string | null;
 
   @Column({ type: 'numeric', nullable: true, transformer: NumericTransformer })
-  dayOffPaidAmount: number | null;
+  public dayOffPaidAmount!: number | null;
 
   @CreateDateColumn()
-  createdAt: Date;
+  public createdAt!: Date;
 
   @UpdateDateColumn()
-  updatedAt: Date;
+  public updatedAt!: Date;
 }
